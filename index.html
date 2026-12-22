@@ -38,7 +38,7 @@
 <option value="ehrenamt">🙋 Ehrenamtlich – Aufgaben & Dienstplan nach Freigabe</option>
 <option value="praktikant">🎓 Praktikant – Aufgaben & Dienstplan nach Freigabe</option>
 </select><p id="regRoleInfo" class="event" aria-live="polite"></p>
-<p class="small">Leitung (Felix, Sybila, Dustin), Monika und Micha werden von der Leitung eingerichtet – keine Selbstregistrierung als Leitung.</p>
+<p class="small">Leitung (Felix, Sybila, Dustin), Monika und Micha werden von der Leitung eingerichtet – keine Selbstregistrierung als Leitung. Yvonne (Mädchen-Tag) registriert sich als Mitarbeiterin, die Leitung gibt sie frei.</p>
 <label>Alter (nur Kind)</label><input id="regAge" type="number" min="0" max="99" placeholder="z. B. 12">
 <label>Passwort</label><input id="regPassword" type="password" autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
 <label>Passwort wiederholen</label><input id="regPassword2" type="password" autocomplete="new-password" placeholder="Passwort wiederholen">
@@ -66,7 +66,7 @@
 <p class="small">Rollen, Aufgaben und Zuständigkeiten im Felix Kids Club. Hier werden keine echten Konten oder Passwörter angelegt.</p>
 <div id="teamList" class="grid"></div></div>
 <div class="card"><h2>📌 Zuständigkeiten & Berechtigungen</h2><div id="teamResponsibilities"></div>
-<p class="small">Leitung/Admin: Felix (Leitung), Sybila (2. Leitung) und Dustin (Co-Leitung). Monika ist für Nachhilfe zuständig, Micha für Organisation, Termine und Aufgaben. Die Leitung kann bei Bedarf vertreten.</p></div>
+<p class="small">Leitung/Admin: Felix (Leitung), Sybila (2. Leitung) und Dustin (Co-Leitung). Monika ist für Nachhilfe zuständig, Micha für Organisation, Termine und Aufgaben, Yvonne für den Mädchen-Tag jeden Freitag 16–18 Uhr. Die Leitung kann bei Bedarf vertreten.</p></div>
 </section>
 
 <section id="eventsView">
@@ -164,10 +164,10 @@
 <section id="moreView">
 <div class="card"><h2>🗳️ <span data-i18n="polls">Umfragen</span></h2><div id="polls"></div>
 <label>Neue Umfrage</label><input id="pollText" placeholder="Frage eingeben"><button type="button" id="addPoll" class="secondary">Umfrage erstellen</button></div>
-<div class="card"><h2>✅ <span data-i18n="tasks">Aufgaben für Mitarbeiter</span></h2><p class="small">Organisation, Termine und Aufgaben gehen an <b>Micha</b>. Nachhilfe geht an <b>Monika</b>, Geschenke an <b>Felix</b>.</p><div id="tasks"></div>
+<div class="card"><h2>✅ <span data-i18n="tasks">Aufgaben für Mitarbeiter</span></h2><p class="small">Organisation, Termine und Aufgaben gehen an <b>Micha</b>. Nachhilfe geht an <b>Monika</b>, Mädchen-Tag an <b>Yvonne</b>, Geschenke an <b>Felix</b>.</p><div id="tasks"></div>
 <label>Neue Aufgabe</label><input id="taskText" placeholder="Aufgabe eingeben">
-<label>Bereich</label><select id="taskCategory"><option>Organisation</option><option>Termine</option><option>Nachhilfe</option><option>Geschenk</option><option>Leitung</option><option>Sonstiges</option></select>
-<label>Zuständig</label><select id="taskAssignee"><option>Micha</option><option>Monika</option><option>Felix</option><option>Sybila</option><option>Dustin</option></select>
+<label>Bereich</label><select id="taskCategory"><option>Organisation</option><option>Termine</option><option>Nachhilfe</option><option>Mädchen-Tag</option><option>Geschenk</option><option>Leitung</option><option>Sonstiges</option></select>
+<label>Zuständig</label><select id="taskAssignee"><option>Micha</option><option>Monika</option><option>Yvonne</option><option>Felix</option><option>Sybila</option><option>Dustin</option></select>
 <button type="button" id="addTask">Aufgabe hinzufügen</button><p id="taskInfo" class="small" aria-live="polite"></p></div>
 <div class="card"><h2>🧑‍🏫 Dienstplan</h2><div id="dutyList"></div>
 <label>Tag / Zeit</label><input id="dutyWhen" placeholder="z. B. Mittwoch 15–18 Uhr">
@@ -364,7 +364,7 @@
 <p class="small">Benachrichtigungen erlauben und Push-Abo erstellen. Das Abo wird in Supabase <b>push_subscriptions</b> gespeichert, sobald VAPID-Public-Key in config.js eingetragen und du eingeloggt bist. Versand braucht zusätzlich einen Push-Server mit VAPID-Privatschlüssel – ohne ihn ehrlich nur vorbereitet.</p>
 <label class="check"><input type="checkbox" id="pushToggle"> Push gewünscht</label>
 <button type="button" id="pushSubscribeBtn" class="purple">🔔 Push aktivieren</button><button type="button" id="pushTest" class="green">Test-Benachrichtigung</button><p id="pushInfo" class="small"></p></div>
-<div class="card"><h2>☁️ Supabase Echtbetrieb</h2><p class="small">Datenbank mit 49 Tabellen aktiviert, App über GitHub Pages (HTTPS). Anmeldung nur mit E-Mail + Passwort, Freigabe durch die Leitung. Keine Demo-Daten, kein lokaler Fallback.</p><p id="supabaseStatus"></p><h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – Mitarbeiterin Nachhilfe · <b>Micha</b> – Organisation.</p><h3>Stand</h3><ul><li>✅ Datenbank + HTTPS-Link aktiv</li><li>✅ RLS-Policies ausgeführt (mit Testkonten weiter prüfen)</li><li>✅ Erstes Leitungs-Konto freigegeben (Dustin, Co-Leitung/Admin)</li><li>⏳ Datenschutz/Fotoerlaubnis mit Felix und Sybila klären, bevor echte Kinderdaten eingetragen werden</li><li>⏳ Push-Versand (VAPID) aktivieren</li></ul></div>
+<div class="card"><h2>☁️ Supabase Echtbetrieb</h2><p class="small">Datenbank mit 49 Tabellen aktiviert, App über GitHub Pages (HTTPS). Anmeldung nur mit E-Mail + Passwort, Freigabe durch die Leitung. Keine Demo-Daten, kein lokaler Fallback.</p><p id="supabaseStatus"></p><h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – Mitarbeiterin Nachhilfe · <b>Micha</b> – Organisation · <b>Yvonne</b> – Mitarbeiterin Mädchen-Tag (Fr 16–18).</p><h3>Stand</h3><ul><li>✅ Datenbank + HTTPS-Link aktiv</li><li>✅ RLS-Policies ausgeführt (mit Testkonten weiter prüfen)</li><li>✅ Erstes Leitungs-Konto freigegeben (Dustin, Co-Leitung/Admin)</li><li>⏳ Datenschutz/Fotoerlaubnis mit Felix und Sybila klären, bevor echte Kinderdaten eingetragen werden</li><li>⏳ Push-Versand (VAPID) aktivieren</li></ul></div>
 <div class="card" id="installCard"><h2>📲 App herunterladen / installieren & Offline</h2>
 <p class="small"><b>Wichtig:</b> Diese App hat einen festen <b>HTTPS-Link</b>. Für die Installation den Link in <b>Chrome</b> (Android) oder <b>Safari</b> (iPhone) öffnen, nicht in WhatsApp – dort zeigt der Browser oft kein Installationsfenster.</p>
 <div class="row"><button id="installBtn2" class="purple" type="button">📲 App installieren</button><button id="downloadAppBtn2" class="green" type="button">⬇️ App-Datei herunterladen</button></div>

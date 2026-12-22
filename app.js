@@ -22,13 +22,16 @@ function roleName(r){return ROLE_NAMES[r]||r||"Nicht eingeloggt";}
 function role(){return profile&&profile.status==="approved"?profile.role:null;}
 function isStaff(){return["mitarbeiter","monika","micha","admin"].indexOf(role())>=0;}
 function isAdmin(){return role()==="admin";}
+/* Yvonne: Rolle "mitarbeiter", Bereich Mädchen-Tag (Fr 16–18). Erkennung über Anzeigename, keine eigene DB-Rolle. */
+function isYvonne(){return role()==="mitarbeiter"&&profile&&String(profile.display_name||"").trim().toLowerCase()==="yvonne";}
 function uid(){return session&&session.user?session.user.id:null;}
 var TEAM_FALLBACK=[
 {display_name:"Felix",team_role:"Leitung",area:"Leitung & Geschenke",responsibilities:"Gesamtleitung; Geschenk bei 30 Stempeln aussuchen",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Sybila",team_role:"2. Leitung",area:"Leitung",responsibilities:"Vertretung der Leitung; Freigaben",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Dustin",team_role:"Co-Leitung",area:"Leitung & App",responsibilities:"Co-Leitung; App einrichten",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Monika",team_role:"Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Mitarbeiterin; Nachhilfe-Bereich zuständig"},
-{display_name:"Micha",team_role:"Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Mitarbeiter; Organisation/Termine/Aufgaben zuständig"}];
+{display_name:"Micha",team_role:"Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
+{display_name:"Yvonne",team_role:"Mitarbeiterin Mädchen-Tag",area:"Mädchen-Tag (Fr 16–18)",responsibilities:"Mädchen-Tag jeden Freitag 16–18 Uhr betreuen und organisieren",permissions:"Mitarbeiterin; Mädchen-Tag zuständig"}];
 var TABLES=["profiles","children","events","registrations","messages","clubcard_stamps","attendance","gift_log","gift_requests","media","team_members","duty_roster","shopping_items","lost_found","documents","polls","poll_votes","staff_tasks","tutoring_bookings","creative_offers","creative_registrations","cooking_plans","lending_items","donations","emergency_alerts","weather_notes","trip_checklist_items","wish_box","consultation_days","consultation_slots","consultation_open_interests","friend_posts","tournaments","tournament_registrations","music_offers","music_registrations","parent_feedback","volunteer_requests","intern_requests","school_cooperations","sponsor_requests","help_badges","cleaning_tasks","repair_requests","first_aid_checks","festivals","child_care_info","reminders"];
 TABLES.forEach(function(t){data[t]=[];});
 function errText(status,body){var msg=(body&&(body.message||body.msg||body.error_description||body.error))||"";
@@ -95,6 +98,7 @@ var TILES={
  micha:[["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
  admin:[["🛡️","Freigaben","home","accountsSection"],["🎁","Geschenke","cardView","giftTasks"],["📊","Monatsbericht","clubView","monthlyReport"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
 TILES.mitarbeiter=[["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
+TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
@@ -103,6 +107,7 @@ var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubka
  micha:["Hallo Micha","Organisation, Termine und Aufgaben stehen vorne. Zuständig: Micha."],
  admin:["Leitung / Admin","Freigaben, Geschenke, Berichte und Team für Felix, Sybila und Dustin."]};
 GREET.mitarbeiter=["Arbeitsbereich","Anwesenheit, Aufgaben, Angebote und Moderation."];
+GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne. Zuständig: Yvonne."];
 GREET.ehrenamt=GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
 var qrStream=null,qrTimer=null;
 function stopQr(){if(qrTimer)clearInterval(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(function(t){t.stop();});qrStream=null;var v=el("qrVideo");if(v)v.hidden=true;}
@@ -173,11 +178,11 @@ function render(){
  document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(r?"role-"+r:"");
  applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
- el("roleLabel").textContent=profile?(profile.display_name+" · "+roleName(profile.role)+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
- el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation":"Eltern · Kinder ab 11 · Mitarbeiter"));
- var g=r?GREET[r]:["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
+ el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Mitarbeiterin · Mädchen-Tag":roleName(profile.role))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
+ el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Mitarbeiter"));
+ var g=r?(isYvonne()?GREET.yvonne:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
  el("roleGreeting").textContent=g[0];el("roleIntro").textContent=g[1];
- setHtml(el("roleTiles"),r?(TILES[r]||[]).map(function(t){return '<button type="button" class="tile" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
+ setHtml(el("roleTiles"),r?((isYvonne()?TILES.yvonne:TILES[r])||[]).map(function(t){return '<button type="button" class="tile" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
  var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
@@ -904,7 +909,7 @@ function bind(){
  on("addPoll","click",function(){if(!isStaff())return alert("Umfragen erstellen nur Mitarbeiter/Leitung.");if(!val("pollText"))return;
   doInsert("polls",{question:val("pollText"),options:["Ja","Nein"],created_by:uid()},null,"Umfrage erstellt.");el("pollText").value="";});
  on("taskCategory","change",function(){
-  el("taskAssignee").value={Nachhilfe:"Monika",Geschenk:"Felix",Leitung:"Felix"}[this.value]||"Micha";});
+  el("taskAssignee").value={Nachhilfe:"Monika","Mädchen-Tag":"Yvonne",Geschenk:"Felix",Leitung:"Felix"}[this.value]||"Micha";});
  on("addTask","click",function(){if(!isStaff())return el("taskInfo").textContent="Aufgaben nur Mitarbeiter/Leitung (Organisation: Micha).";if(!val("taskText"))return;
   doInsert("staff_tasks",{task:val("taskText"),category:el("taskCategory").value,assigned_name:el("taskAssignee").value},"taskInfo","Aufgabe gespeichert.");el("taskText").value="";});
  on("addDuty","click",function(){if(!isStaff())return el("dutyInfo").textContent="Dienstplan nur Mitarbeiter/Leitung (Organisation: Micha).";
@@ -1492,11 +1497,13 @@ function helpHtml(){
   mitarbeiter:["Für Mitarbeiter","QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
   monika:["Für Monika","Nachhilfe-Anfragen stehen vorne, du bestätigst oder lehnst ab."],
   micha:["Für Micha","Organisation, Termine, Aufgaben und Diensttausch-Bestätigung."],
+  yvonne:["Für Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr: Termine, QR-Check-in, Mitglieder und Aufgaben stehen vorne."],
   admin:["Für Leitung","Freigaben auf Start, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
   ehrenamt:["Für Ehrenamtliche","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."],
   praktikant:["Für Praktikanten","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."]};
  var rows=common.slice();
- if(extra[r])rows.unshift(extra[r]);
+ var hk=(typeof isYvonne==="function"&&isYvonne())?"yvonne":r;
+ if(extra[hk])rows.unshift(extra[hk]);
  return rows.map(function(x){return '<details class="event"><summary><b>'+esc(x[0])+"</b></summary><p>"+esc(x[1])+"</p></details>";}).join("");
 }
 function renderHelp(){var b=el("helpGuide");if(b)setHtml(b,helpHtml());}
