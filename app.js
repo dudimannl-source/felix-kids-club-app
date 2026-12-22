@@ -8,10 +8,10 @@ var SESSION_KEY="felix-supabase-session",PREF_KEY="felix-prefs";
 ["felixKidsClubAppV3","felix-club-app-v1","felix-club-queue","felix-club-reminders"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function today(){return new Date().toISOString().slice(0,10);}
+function today(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin"}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function fmtDate(v){if(!v)return"";var d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
 function empty(t){return '<p class="small">'+esc(t||"Noch keine Einträge.")+"</p>";}
-var prefs={language:"de",dark:false,large:false};
+var prefs={language:"de",dark:false,large:false,push:false};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREF_KEY)||"{}"));}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){}}
 var session=null,profile=null,data={},loadErrors={};
@@ -37,18 +37,33 @@ function errText(status,body){var msg=(body&&(body.message||body.msg||body.error
  if(status===409||/duplicate|unique/i.test(msg))return"Dieser Eintrag existiert bereits (z. B. schon angemeldet oder heute schon gestempelt).";
  if(status===404)return"Nicht gefunden: Tabelle oder Eintrag fehlt in Supabase.";
  return msg?("Supabase-Fehler: "+msg):("Supabase-Fehler (HTTP "+status+").");}
-function api(path,opts){opts=opts||{};var h={"apikey":SUPA_KEY,"Content-Type":"application/json","Authorization":"Bearer "+((session&&session.access_token)||SUPA_KEY)};
- if(opts.prefer)h.Prefer=opts.prefer;
- return fetch(SUPA_URL+path,{method:opts.method||"GET",headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
- .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
-  if(!r.ok)throw new Error(errText(r.status,j||{message:t}));return j;});})
- .catch(function(e){if(/Failed to fetch|NetworkError/i.test(e.message))throw new Error("Keine Verbindung zu Supabase. Internet prüfen.");throw e;});}
+function api(path,opts){opts=opts||{};
+ var attempt=function(){
+  var h={"apikey":SUPA_KEY,"Content-Type":"application/json","Authorization":"Bearer "+((session&&session.access_token)||SUPA_KEY)};
+  if(opts.prefer)h.Prefer=opts.prefer;
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):null;
+  return fetch(SUPA_URL+path,{method:opts.method||"GET",headers:h,signal:ctrl?ctrl.signal:undefined,body:opts.body?JSON.stringify(opts.body):undefined})
+  .then(function(r){if(timer)clearTimeout(timer);return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+   if(!r.ok){var err=new Error(errText(r.status,j||{message:t}));err.status=r.status;throw err;}return j;});})
+  .catch(function(e){if(timer)clearTimeout(timer);
+   if(e&&e.name==="AbortError")throw new Error("Zeitüberschreitung. Internet prüfen und erneut versuchen.");
+   if(/Failed to fetch|NetworkError/i.test(e.message))throw new Error("Keine Verbindung zu Supabase. Internet prüfen.");throw e;});
+ };
+ return attempt().catch(function(e){
+  if(e&&e.status===401&&session&&session.refresh_token&&path.indexOf("/auth/v1/")!==0&&!opts._retried){
+   opts._retried=true;
+   return refreshSession().then(function(ok){if(!ok)throw e;return api(path,opts);});
+  }
+  throw e;});
+}
 function rest(t,q){return api("/rest/v1/"+t+(q?"?"+q:""));}
-function insert(t,row){return api("/rest/v1/"+t,{method:"POST",body:row,prefer:"return=representation"}).then(function(r){return Array.isArray(r)?r[0]:r;});}
-function update(t,id,patch,key){return api("/rest/v1/"+t+"?"+(key||"id")+"=eq."+encodeURIComponent(id),{method:"PATCH",body:patch,prefer:"return=representation"});}
-function removeRow(t,id,key){return api("/rest/v1/"+t+"?"+(key||"id")+"=eq."+encodeURIComponent(id),{method:"DELETE",prefer:"return=minimal"});}
+var NO_SELECT=["donations","parent_feedback","volunteer_requests","intern_requests","sponsor_requests"];
+function insert(t,row){var minimal=NO_SELECT.indexOf(t)>=0;return api("/rest/v1/"+t,{method:"POST",body:row,prefer:minimal?"return=minimal":"return=representation"}).then(function(r){return Array.isArray(r)?r[0]:r;});}
+function update(t,id,patch,key){return api("/rest/v1/"+t+"?"+(key||"id")+"=eq."+encodeURIComponent(id),{method:"PATCH",body:patch,prefer:"return=representation"}).then(function(r){if(Array.isArray(r)&&!r.length)throw new Error("Nicht gespeichert: Eintrag nicht gefunden, keine Berechtigung oder schon vergeben. Bitte neu laden.");return r;});}
+function removeRow(t,id,key){return api("/rest/v1/"+t+"?"+(key||"id")+"=eq."+encodeURIComponent(id),{method:"DELETE",prefer:"return=representation"}).then(function(r){if(Array.isArray(r)&&!r.length)throw new Error("Nicht gelöscht: keine Berechtigung oder Eintrag schon weg.");return r;});}
 function upsert(t,row,conflict){return api("/rest/v1/"+t+"?on_conflict="+encodeURIComponent(conflict),{method:"POST",body:row,prefer:"resolution=merge-duplicates,return=representation"});}
-function loadTable(t){return rest(t,"select=*&limit=500").then(function(r){data[t]=Array.isArray(r)?r:[];delete loadErrors[t];}).catch(function(e){data[t]=[];loadErrors[t]=e.message;});}
+function loadTable(t){var ord=["clubcard_stamps","child_care_info"].indexOf(t)>=0?"updated_at":(t==="gift_log"?"given_at":"created_at");return rest(t,"select=*&order="+ord+".desc&limit=1000").then(function(r){data[t]=Array.isArray(r)?r:[];delete loadErrors[t];}).catch(function(e){data[t]=[];loadErrors[t]=e.message;});}
 function loadAll(){if(!session||!profile||profile.status!=="approved"){render();return Promise.resolve();}
  return Promise.all(TABLES.map(loadTable)).then(render);}
 function loadProfile(){if(!session||!uid()){profile=null;render();return Promise.resolve();}
@@ -89,24 +104,38 @@ var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubka
  admin:["Leitung / Admin","Freigaben, Geschenke, Berichte und Team für Felix, Sybila und Dustin."]};
 GREET.mitarbeiter=["Arbeitsbereich","Anwesenheit, Aufgaben, Angebote und Moderation."];
 GREET.ehrenamt=GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
-function showView(id){
+var qrStream=null,qrTimer=null;
+function stopQr(){if(qrTimer)clearInterval(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(function(t){t.stop();});qrStream=null;var v=el("qrVideo");if(v)v.hidden=true;}
+function showView(id,scroll){
  var allowed=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
  if(allowed.indexOf(id)<0)id="home";
+ if(id!=="qrView"&&qrStream)stopQr();
  document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
- window.scrollTo(0,0);
+ if(scroll!==false)window.scrollTo(0,0);
 }
 function listHtml(rows,fn,emptyText){return rows&&rows.length?rows.map(fn).join(""):empty(emptyText);}
-function actionBtn(action,id,label,cls){return '<button class="'+(cls||"secondary")+'" data-action="'+action+'" data-id="'+esc(id)+'">'+esc(label)+"</button>";}
+function actionBtn(action,id,label,cls){return '<button type="button" class="'+(cls||"secondary")+'" data-action="'+action+'" data-id="'+esc(id)+'">'+esc(label)+"</button>";}
 function fillChildSelect(id,allowEmpty){
  var s=el(id);if(!s)return;var cur=s.value;
  s.innerHTML=(allowEmpty?'<option value="">Bitte wählen</option>':"")+
   (data.children.length?data.children.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.first_name)+(c.clubcard_code?" ("+esc(c.clubcard_code)+")":"")+"</option>";}).join(""):'<option value="">Noch keine Kinder eingetragen</option>');
  if(cur)s.value=cur;
 }
+
+var I18N={
+ de:{role:"Rolle",search:"Suche",searchPh:"Global suchen: Kind, Termin, Aufgabe, Dokument…",badges:"Abzeichen",spondGoal:"Ziel: Spond ersetzen, wenn diese App im Alltag besser ist. Bis dahin bleibt Spond als Übergang verlinkt.",visitorStats:"Besucher-Statistik",quizQ:"Wann ist Offene Tür?",check:"Antwort prüfen",events:"Termine & Ausflüge",holiday:"Ferienprogramm-Anmeldung",members:"Mitglieder & Anwesenheit",birthdays:"Geburtstagskalender",chat:"Gruppen-Chat",send:"Senden",clubcard:"Clubkarte",media:"Fotos & Videos",polls:"Umfragen",tasks:"Aufgaben für Mitarbeiter",home:"Start",membersShort:"Mitglieder",more:"Mehr",settings:"Einstellungen"},
+ en:{role:"Role",search:"Search",searchPh:"Search: child, event, task, document…",badges:"Badges",spondGoal:"Goal: replace Spond if this app works better day to day. Until then Spond stays linked.",visitorStats:"Visitor statistics",quizQ:"When is Open Door?",check:"Check answer",events:"Events & trips",holiday:"Holiday programme sign-up",members:"Members & attendance",birthdays:"Birthday calendar",chat:"Group chat",send:"Send",clubcard:"Club card",media:"Photos & videos",polls:"Polls",tasks:"Staff tasks",home:"Home",membersShort:"Members",more:"More",settings:"Settings"},
+ tr:{role:"Rol",search:"Ara",searchPh:"Ara: çocuk, etkinlik, görev, belge…",badges:"Rozetler",spondGoal:"Hedef: Bu uygulama günlük hayatta daha iyiyse Spond'un yerini almak. O zamana kadar Spond bağlantısı kalır.",visitorStats:"Ziyaretçi istatistiği",quizQ:"Açık Kapı ne zaman?",check:"Cevabı kontrol et",events:"Etkinlikler & geziler",holiday:"Tatil programı kaydı",members:"Üyeler & katılım",birthdays:"Doğum günü takvimi",chat:"Grup sohbeti",send:"Gönder",clubcard:"Kulüp kartı",media:"Fotoğraflar & videolar",polls:"Anketler",tasks:"Çalışan görevleri",home:"Ana sayfa",membersShort:"Üyeler",more:"Daha fazla",settings:"Ayarlar"},
+ ar:{role:"الدور",search:"بحث",searchPh:"ابحث: طفل، موعد، مهمة، مستند…",badges:"الشارات",spondGoal:"الهدف: استبدال Spond إذا كان هذا التطبيق أفضل في الحياة اليومية. حتى ذلك الحين يبقى رابط Spond.",visitorStats:"إحصائيات الزوار",quizQ:"متى يكون الباب المفتوح؟",check:"تحقق من الإجابة",events:"المواعيد والرحلات",holiday:"التسجيل في برنامج العطلات",members:"الأعضاء والحضور",birthdays:"تقويم أعياد الميلاد",chat:"محادثة المجموعة",send:"إرسال",clubcard:"بطاقة النادي",media:"الصور والفيديو",polls:"الاستطلاعات",tasks:"مهام الموظفين",home:"البداية",membersShort:"الأعضاء",more:"المزيد",settings:"الإعدادات"}};
+function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
+ document.querySelectorAll("[data-i18n]").forEach(function(n){var k=n.dataset.i18n;if(dict[k])n.textContent=dict[k];});
+ document.querySelectorAll("[data-i18n-ph]").forEach(function(n){var k=n.dataset.i18nPh;if(dict[k])n.placeholder=dict[k];});}
 function render(){
+ var scrollY=window.scrollY||0;
  var r=role();
  document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(r?"role-"+r:"");
+ applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
  el("roleLabel").textContent=profile?(profile.display_name+" · "+roleName(profile.role)+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
  el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation":"Eltern · Kinder ab 11 · Mitarbeiter"));
@@ -132,7 +161,8 @@ function render(){
  renderAccounts();renderStats();renderTeam();renderEvents();renderMembers();renderCare();renderBirthdays();
  renderQr();renderChat();renderCard();renderMedia();renderMore();renderClub();renderDiscover();renderSettings();
  var active=document.querySelector("main section.active");
- showView(active?active.id:"home");
+ showView(active?active.id:"home",false);
+ if(scrollY)window.scrollTo(0,scrollY);
 }
 function renderAccounts(){
  var box=el("accountList");if(!box)return;
@@ -164,11 +194,11 @@ function renderStats(){
 function renderTeam(){
  var team=data.team_members.length?data.team_members:TEAM_FALLBACK;
  el("teamList").innerHTML=team.map(function(m){return '<div class="stat"><b>'+esc(m.display_name)+"</b>"+esc(m.team_role)+"<br><span class=\"small\">"+esc(m.area)+"</span></div>";}).join("");
- el("teamResponsibilities").innerHTML=team.map(function(m){return '<div class="event"><b>'+esc(m.display_name)+" – "+esc(m.team_role)+"</b><br>"+esc(m.responsibilities)+"<br><span class=\"small\">"+esc(m.permissions)+"</span></div>";}).join("");
+ el("teamResponsibilities").innerHTML=(data.team_members.length?"":'<p class="small">Team-Übersicht (Konten legt die Leitung an).</p>')+team.map(function(m){return '<div class="event"><b>'+esc(m.display_name)+" – "+esc(m.team_role)+"</b><br>"+esc(m.responsibilities)+"<br><span class=\"small\">"+esc(m.permissions)+"</span></div>";}).join("");
 }
 
 function renderEvents(){
- el("events").innerHTML=listHtml(data.events.slice().sort(function(a,b){return String(a.starts_at).localeCompare(String(b.starts_at));}),function(ev){
+ el("events").innerHTML=listHtml(data.events.slice().sort(function(a,b){var now=new Date().toISOString();var pa=String(a.starts_at)<now?1:0,pb=String(b.starts_at)<now?1:0;return pa-pb||String(a.starts_at).localeCompare(String(b.starts_at));}),function(ev){
   var regs=data.registrations.filter(function(r){return r.event_id===ev.id&&r.status==="zugesagt";});
   var wait=data.registrations.filter(function(r){return r.event_id===ev.id&&r.status==="warteliste";});
   var mine=data.registrations.filter(function(r){return r.event_id===ev.id&&r.profile_id===uid();})[0];
@@ -184,6 +214,13 @@ function renderEvents(){
  },"Noch keine Anmeldungen.");
 }
 function ageOf(c){return c.birth_year?new Date().getFullYear()-c.birth_year:null;}
+function fillProfileSelect(id,roleFilter){
+ var sel=el(id);if(!sel)return;var cur=sel.value;
+ var rows=data.profiles.filter(function(p){return p.status==="approved"&&(!roleFilter||p.role===roleFilter);});
+ sel.innerHTML='<option value="">Nicht verknüpft</option>'+rows.map(function(p){
+  return '<option value="'+esc(p.id)+'">'+esc(p.display_name)+" ("+esc(roleName(p.role))+")</option>";}).join("");
+ if(cur)sel.value=cur;
+}
 function renderMembers(){
  el("memberHint").textContent=isStaff()?"Mitarbeiter/Leitung sehen alle eingetragenen Kinder. Allergien/Medikamente nur Mitarbeiter/Leitung.":
   role()==="eltern"?"Sie sehen nur Ihr eigenes Kind (Zuordnung durch die Leitung).":
@@ -212,6 +249,7 @@ function renderMembers(){
    (isStaff()?'<br>'+actionBtn("checkin-child",c.id,present?"Heute schon eingecheckt":"Anwesend + 1 Stempel","green"):"")+"</div>";
  },"Noch keine Kinder eingetragen. Die Leitung/Mitarbeiter tragen Kinder nach der Anmeldung im Club ein.");
  ["careChild","cardChild","tutorChild","helpChild"].forEach(function(id){fillChildSelect(id);});
+ fillProfileSelect("newChildParent","eltern");fillProfileSelect("newChildProfile","kind");fillProfileSelect("careCaregiverProfile","betreuer");
 }
 function renderCare(){
  var allowed=isStaff()||role()==="betreuer";
@@ -251,7 +289,7 @@ function renderChat(){
    .sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});
   el("messages").innerHTML=listHtml(rows,function(m){
    return '<div class="msg'+(m.status!=="approved"?" pending":"")+'"><b>'+esc(profileName(m.author_id)||roleName(m.author_role))+"</b> · "+esc(fmtDate(m.created_at))+
-    (m.status!=="approved"?" · wartet auf Freigabe":"")+"<br>"+esc(m.body)+"</div>";
+    (m.status==="pending"?" · wartet auf Freigabe":m.status==="rejected"?" · abgelehnt":"")+"<br>"+esc(m.body)+"</div>";
   },"Noch keine Nachrichten in diesem Kanal.");
  }
  var pending=data.messages.filter(function(m){return m.status==="pending";});
@@ -279,10 +317,23 @@ function renderCard(){
   return '<div class="event">🎁 '+esc(g.gift)+" · "+esc(fmtDate(g.given_at))+"</div>";
  },"Noch keine Geschenke übergeben.");
 }
+var mediaUrlCache={};
 function renderMedia(){
  el("gallery").innerHTML=listHtml(data.media.filter(function(m){return m.status==="approved"&&m.photo_permission_confirmed;}),function(m){
-  return '<div class="event">'+(m.kind==="Video"?"🎬":"📷")+" <b>"+esc(m.title)+"</b> · "+esc(fmtDate(m.created_at))+"</div>";
+  var media=m.storage_path?'<div class="media-slot" data-media-path="'+esc(m.storage_path)+'" data-media-kind="'+esc(m.kind)+'"></div>':"";
+  return '<div class="event">'+(m.kind==="Video"?"🎬":"📷")+" <b>"+esc(m.title)+"</b> · "+esc(fmtDate(m.created_at))+media+"</div>";
  },"Noch keine freigegebenen Fotos/Videos.");
+ document.querySelectorAll(".media-slot").forEach(function(slot){
+  var path=slot.dataset.mediaPath,kind=slot.dataset.mediaKind;
+  var show=function(url){slot.innerHTML=kind==="Video"?'<video src="'+esc(url)+'" controls preload="metadata"></video>':'<img src="'+esc(url)+'" alt="Foto aus dem Felix Kids Club" loading="lazy" style="max-width:100%;border-radius:14px">';};
+  if(mediaUrlCache[path]){show(mediaUrlCache[path]);return;}
+  if(!session)return;
+  api("/storage/v1/object/sign/"+(CFG.storageBucket||"media")+"/"+path.split("/").map(encodeURIComponent).join("/"),
+   {method:"POST",body:{expiresIn:3600}})
+  .then(function(r){var url=SUPA_URL+"/storage/v1"+(r.signedURL||r.signedUrl||"");
+   if(r.signedURL||r.signedUrl){mediaUrlCache[path]=url;if(slot.isConnected)show(url);}})
+  .catch(function(){if(slot.isConnected)slot.innerHTML='<span class="small">Datei konnte nicht geladen werden.</span>';});
+ });
  el("mediaModeration").innerHTML=isStaff()?listHtml(data.media.filter(function(m){return m.status==="pending";}),function(m){
   return '<div class="event"><b>'+esc(m.title)+"</b> · "+esc(m.kind)+" · Fotoerlaubnis bestätigt: "+(m.photo_permission_confirmed?"ja":"nein")+"<br>"+
    actionBtn("approve-media",m.id,"Freigeben","green")+actionBtn("reject-media",m.id,"Ablehnen","grey")+"</div>";
@@ -336,7 +387,7 @@ function renderClub(){
  },"Noch kein Koch-/Backplan eingetragen.");
  simpleList("lendingList",data.lending_items,function(l){
   return '<div class="event"><b>'+esc(l.name)+"</b> · "+esc(l.status)+(l.borrower_name?" · "+esc(l.borrower_name):"")+(l.due_at?" · Rückgabe: "+esc(l.due_at):"")+
-   (l.status==="verfügbar"?actionBtn("lend",l.id,"Ausleihen","green"):actionBtn("return-lend",l.id,"Rückgabe","secondary"))+"</div>";
+   (isStaff()?(l.status==="verfügbar"?actionBtn("lend",l.id,"Ausleihen","green"):actionBtn("return-lend",l.id,"Rückgabe","secondary")):"")+"</div>";
  },"Noch keine Gegenstände in der Ausleihliste.");
  simpleList("sprechtagList",data.consultation_days,function(d){
   var slots=data.consultation_slots.filter(function(s){return s.consultation_day_id===d.id;});
@@ -416,6 +467,7 @@ function renderDiscover(){
  el("storyText").textContent=STORIES[Number(el("storySelect").value||0)];
  el("pictureBook").innerHTML=[["🌈","Regenbogen"],["🏰","Schloss"],["🚀","Rakete"],["🌳","Baum"],["🐶","Hund"],["🎈","Luftballon"]].map(function(x){
   return '<div class="stat" style="text-align:center"><b>'+x[0]+"</b>"+x[1]+'<br><span class="small">Bilderbuch / Malvorlage</span></div>';}).join("");
+ el("movementInfo").textContent="Jeden Tag ein bisschen bewegen und entspannen.";
  el("movementList").innerHTML=["🤸 Hampelmänner: 10-mal springen","🧘 Tief atmen: 4 Sekunden ein, 4 aus","🏃 Auf der Stelle laufen: 30 Sekunden","🦋 Schmetterling: Arme langsam bewegen"].map(function(x){
   return '<div class="event">'+esc(x)+"</div>";}).join("");
  quizRender("languageQuestion","languageOptions","languageInfo",LANG_Q,langIdx,"lang-answer");
@@ -442,14 +494,14 @@ function renderDiscover(){
   return '<div class="event">'+esc(b.badge)+" · <b>"+esc(childName(b.child_id))+"</b> · "+esc(fmtDate(b.created_at))+"</div>";
  },"Noch keine Helfer-Abzeichen vergeben.");
  simpleList("cleaningList",data.cleaning_tasks,function(t){
-  return '<div class="event">'+(t.done?"✅ ":"⬜ ")+esc(t.task)+(!t.done?actionBtn("done-cleaning",t.id,"Erledigt","green"):"")+"</div>";
+  return '<div class="event">'+(t.done?"✅ ":"⬜ ")+esc(t.task)+(isStaff()&&!t.done?actionBtn("done-cleaning",t.id,"Erledigt","green"):"")+"</div>";
  },"Noch keine Putz-/Aufräumaufgaben eingetragen.");
  simpleList("repairList",data.repair_requests,function(r){
   return '<div class="event">🔧 '+esc(r.description)+" · "+esc(r.status)+(isStaff()&&r.status!=="erledigt"?actionBtn("repair-done",r.id,"Erledigt","green"):"")+"</div>";
  },"Noch keine Reparaturen gemeldet.");
  var fa=data.first_aid_checks;
  el("firstAidList").innerHTML=fa.length?fa.map(function(t){
-  return '<div class="event">'+(t.done?"✅ ":"⬜ ")+esc(t.label)+(!t.done?actionBtn("firstaid-done",t.id,"Geprüft","green"):"")+"</div>";}).join(""):
+  return '<div class="event">'+(t.done?"✅ ":"⬜ ")+esc(t.label)+(isStaff()&&!t.done?actionBtn("firstaid-done",t.id,"Geprüft","green"):"")+"</div>";}).join(""):
   ["Verbandkasten vorhanden und vollständig","Kühlpack im Gefrierfach","Notfallnummern sichtbar (112)","Allergie-Infos der Kinder griffbereit (nur Mitarbeiter)"].map(function(x){
    return '<div class="event">⬜ '+esc(x)+"</div>";}).join("")+empty("Checkliste noch nicht in der Datenbank angelegt – Punkte oben bitte im Club prüfen.");
  simpleList("festivalList",data.festivals,function(f){
@@ -457,7 +509,7 @@ function renderDiscover(){
  },"Noch keine Feste im Jahreskalender eingetragen.");
 }
 function renderSettings(){
- el("language").value=prefs.language;el("darkToggle").checked=!!prefs.dark;el("largeToggle").checked=!!prefs.large;
+ el("language").value=prefs.language;el("darkToggle").checked=!!prefs.dark;el("largeToggle").checked=!!prefs.large;if(el("pushToggle"))el("pushToggle").checked=!!prefs.push;
  el("supabaseStatus").textContent=SUPA_URL&&SUPA_KEY?"☁️ Supabase verbunden: "+SUPA_URL.replace("https://","")+" · Echtbetrieb, keine Demo-Daten.":"⚠️ Supabase-Konfiguration fehlt in config.js.";
  var errs=Object.keys(loadErrors);
  el("queueInfo").textContent=errs.length?("Hinweis: "+errs.length+" Bereich(e) konnten nicht geladen werden (Berechtigung/RLS oder Tabelle fehlt): "+errs.join(", ")):"";
@@ -476,8 +528,8 @@ function needApproved(infoId){
 }
 function doInsert(table,row,infoId,okText){
  if(!needApproved(infoId))return Promise.resolve();
- return insert(table,row).then(function(){if(infoId)el(infoId).textContent=okText||"Gespeichert.";return loadAll();})
- .catch(function(e){if(infoId)el(infoId).textContent=e.message;});
+ return insert(table,row).then(function(){if(infoId)el(infoId).textContent=okText||"Gespeichert.";return loadAll().then(function(){return true;});})
+ .catch(function(e){if(infoId)el(infoId).textContent=e.message;return false;});
 }
 function doUpdate(table,id,patch,infoId,okText,key){
  if(!needApproved(infoId))return Promise.resolve();
@@ -522,7 +574,7 @@ function login(){
 function resetPassword(){
  var email=(el("loginId").value||el("regId").value||"").trim();
  if(!validEmail(email))return authInfo("Bitte zuerst deine E-Mail-Adresse oben eintragen, dann „Passwort vergessen“ drücken.");
- api("/auth/v1/recover",{method:"POST",body:{email:email,redirect_to:location.href.split("#")[0]}})
+ api("/auth/v1/recover?redirect_to="+encodeURIComponent(location.href.split("#")[0]),{method:"POST",body:{email:email}})
  .then(function(){authInfo("E-Mail zum Zurücksetzen wurde gesendet (falls ein Konto existiert). Bitte Postfach und Spam-Ordner prüfen und den Link anklicken.");})
  .catch(function(e){authInfo(e.message);});
 }
@@ -544,12 +596,16 @@ function handleAuthRedirect(){
 /* ---------- Aktionen ---------- */
 function checkin(childId,infoId){
  if(!needApproved(infoId))return;
+ if(!isStaff()){if(infoId)el(infoId).textContent="Check-in/Stempel nur durch Mitarbeiter/Leitung.";return;}
+ if(data.attendance.some(function(a){return a.child_id===childId&&a.visit_date===today();})){
+  if(infoId)el(infoId).textContent="Heute schon eingecheckt – kein zweiter Stempel am selben Tag.";return;}
  insert("attendance",{child_id:childId,visit_date:today(),checked_by:uid(),source:"app"})
  .then(function(){
   var cur=stampsOf(childId),next=Math.min(30,cur+1);
   return upsert("clubcard_stamps",{child_id:childId,stamps:next,last_stamp_date:today(),updated_by:uid(),updated_at:new Date().toISOString()},"child_id")
   .then(function(){
-   if(next>=30)return insert("gift_requests",{child_id:childId,status:"offen",assigned_to:"Felix"}).catch(function(){});
+   if(next>=30&&!data.gift_requests.some(function(g){return g.child_id===childId&&g.status!=="uebergeben";}))
+    return insert("gift_requests",{child_id:childId,status:"offen",assigned_to:"Felix"}).catch(function(){});
   });
  })
  .then(function(){if(infoId)el(infoId).textContent="Check-in gespeichert: Anwesenheit + 1 Stempel.";return loadAll();})
@@ -561,13 +617,14 @@ document.addEventListener("click",function(ev){
  var tpl=ev.target.closest("[data-template]");
  if(tpl){download("felix-"+tpl.dataset.template.toLowerCase()+".txt","Felix Kids Club – "+tpl.dataset.template+"\nBreidbacher Tor 9, 42651 Solingen\nName des Kindes:\nGeburtsdatum:\nEltern/Betreuer:\nTelefon:\nFotoerlaubnis: ja / nein\nUnterschrift:\n");return;}
  var b=ev.target.closest("[data-action]");if(!b)return;
+ if(b.disabled)return;b.disabled=true;setTimeout(function(){b.disabled=false;},1500);
  var a=b.dataset.action,id=b.dataset.id;
  var map={
   "approve-profile":function(){doUpdate("profiles",id,{status:"approved",approved_by:uid(),approved_at:new Date().toISOString()},"authInfo","Konto freigegeben.");},
   "reject-profile":function(){doUpdate("profiles",id,{status:"rejected"},"authInfo","Konto abgelehnt/gesperrt.");},
   "join-event":function(){var evr=data.events.filter(function(x){return x.id===id;})[0];
     var taken=data.registrations.filter(function(r){return r.event_id===id&&r.status==="zugesagt";}).length;
-    var child=data.children[0];
+    var child=selectedChild("holidayChild");
     doInsert("registrations",{event_id:id,child_id:child?child.id:null,profile_id:uid(),status:evr&&evr.capacity&&taken>=evr.capacity?"warteliste":"zugesagt"},"authInfo","Anmeldung gespeichert.");},
   "cancel-reg":function(){removeRow("registrations",id).then(loadAll).catch(function(e){alert(e.message);});},
   "delete-event":function(){if(confirm("Termin löschen?"))removeRow("events",id).then(loadAll).catch(function(e){alert(e.message);});},
@@ -621,6 +678,9 @@ function val(id){return el(id)?el(id).value.trim():"";}
 function bind(){
  document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){showView(b.dataset.view);});});
  on("loginBtn","click",login);on("registerBtn","click",register);on("forgotBtn","click",resetPassword);on("logoutBtn","click",logout);
+ [["loginId",login],["loginPassword",login],["regName",register],["regId",register],["regPassword",register],["regPassword2",register]].forEach(function(p){
+  on(p[0],"keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();p[1]();}});});
+ on("msgText","keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();el("sendMsg").click();}});
  on("showLoginPassword","change",function(){el("loginPassword").type=this.checked?"text":"password";});
  on("showRegPassword","change",function(){el("regPassword").type=el("regPassword2").type=this.checked?"text":"password";});
  on("regPassword","input",function(){var v=this.value;var s=v.length>=12?"stark":v.length>=8?"okay":"zu kurz (mind. 8 Zeichen)";
@@ -640,8 +700,8 @@ function bind(){
   var hits=[];
   data.children.forEach(function(c){if(c.first_name.toLowerCase().indexOf(q)>=0)hits.push(["👥 "+c.first_name,"membersView"]);});
   data.events.forEach(function(e){if(e.title.toLowerCase().indexOf(q)>=0)hits.push(["📅 "+e.title,"eventsView"]);});
-  data.staff_tasks.forEach(function(t){if(t.task.toLowerCase().indexOf(q)>=0)hits.push(["✅ "+t.task,"moreView"]);});
-  data.documents.forEach(function(d){if(d.title.toLowerCase().indexOf(q)>=0)hits.push(["📄 "+d.title,"moreView"]);});
+  if(isStaff()){data.staff_tasks.forEach(function(t){if(t.task.toLowerCase().indexOf(q)>=0)hits.push(["✅ "+t.task,"moreView"]);});
+  data.documents.forEach(function(d){if(d.title.toLowerCase().indexOf(q)>=0)hits.push(["📄 "+d.title,"moreView"]);});}
   box.innerHTML=hits.length?hits.slice(0,10).map(function(h){return '<button class="result" data-goto="'+h[1]+'">'+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer.");
  });
  on("memberSearch","input",renderMembers);on("memberFilter","change",renderMembers);
@@ -660,7 +720,9 @@ function bind(){
  on("saveCare","click",function(){
   var c=selectedChild("careChild");if(!c)return el("careInfo").textContent="Noch kein Kind eingetragen.";
   if(!needApproved("careInfo"))return;
-  upsert("child_care_info",{child_id:c.id,living_form:el("careLiving").value,facility:val("careFacility")||null,
+  var existing=data.child_care_info.filter(function(x){return x.child_id===c.id;})[0];
+  upsert("child_care_info",{child_id:c.id,caregiver_profile_id:(el("careCaregiverProfile").value||(existing&&existing.caregiver_profile_id)||null),
+   living_form:el("careLiving").value,facility:val("careFacility")||null,
    caregiver_name:val("careContact")||null,caregiver_phone:val("carePhone")||null,pickup_rule:val("carePickup")||null,
    outing_times:val("careTimes")||null,visit_rules:val("careVisit")||null,photo_permission_source:el("carePhoto").value,
    emergency_contact:val("careEmergency")||null,important_notes:val("careNotes")||null,updated_by:uid(),updated_at:new Date().toISOString()},"child_id")
@@ -673,7 +735,7 @@ function bind(){
   if(!c)return el("qrInfo").textContent="Code nicht gefunden. Clubkarten-Code prüfen oder Kind erst eintragen lassen.";
   checkin(c.id,"qrInfo");
  });
- var qrStream=null,qrTimer=null;
+
  on("qrScan","click",function(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return el("qrInfo").textContent="Kamera wird von diesem Browser nicht unterstützt. Bitte Code manuell eingeben.";
   navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(stream){
@@ -688,23 +750,22 @@ function bind(){
    }else el("qrInfo").textContent="Kamera läuft, aber QR-Erkennung wird nicht unterstützt. Bitte Code manuell eingeben.";
   }).catch(function(){el("qrInfo").textContent="Kamera-Zugriff abgelehnt. Bitte Code manuell eingeben.";});
  });
- function stopQr(){if(qrTimer)clearInterval(qrTimer);qrTimer=null;
-  if(qrStream)qrStream.getTracks().forEach(function(t){t.stop();});qrStream=null;el("qrVideo").hidden=true;}
  on("qrStop","click",stopQr);
  on("sendMsg","click",function(){
   var text=val("msgText");if(!text)return el("msgInfo").textContent="Bitte Nachricht schreiben.";
   if(!channelAllowed(el("channel").value))return el("msgInfo").textContent="Dieser Kanal ist für deine Rolle nicht freigegeben.";
   doInsert("messages",{author_id:uid(),author_role:role(),channel:el("channel").value,body:text,
    status:role()==="kind"?"pending":"approved"},"msgInfo",
-   role()==="kind"?"Gesendet. Ein Mitarbeiter gibt deine Nachricht frei.":"Nachricht gesendet.");
-  el("msgText").value="";
+   role()==="kind"?"Gesendet. Ein Mitarbeiter gibt deine Nachricht frei.":"Nachricht gesendet.")
+  .then(function(ok){if(ok)el("msgText").value="";});
  });
  on("stampBtn","click",function(){var c=selectedChild("cardChild");
   if(!c)return el("giftInfo").textContent="Noch kein Kind eingetragen.";
   if(!isStaff())return el("giftInfo").textContent="Stempel geben nur Mitarbeiter/Leitung beim Besuch im Club.";
   checkin(c.id,"giftInfo");});
- on("giftChooseBtn","click",function(){
+ on("giftChooseBtn","click",function(){if(!isStaff())return el("giftInfo").textContent="Geschenk aussuchen nur Felix/Leitung.";
   var c=selectedChild("cardChild");if(!c)return;
+  if(stampsOf(c.id)<30)return el("giftInfo").textContent="Geschenk erst bei 30 Stempeln (aktuell "+stampsOf(c.id)+").";
   var req=data.gift_requests.filter(function(g){return g.child_id===c.id&&g.status!=="uebergeben";})[0];
   var type=el("giftType").value;
   if(type.indexOf("Süßigkeit")===0&&!el("sweetAllowed").checked)return el("giftInfo").textContent="Süßigkeit nur, wenn Eltern/Allergie geprüft ist (Häkchen setzen).";
@@ -713,12 +774,13 @@ function bind(){
   if(req)doUpdate("gift_requests",req.id,patch,"giftInfo","Geschenk ausgesucht (Felix). Eltern/Kind sehen nur: Geschenk wird vorbereitet.");
   else doInsert("gift_requests",Object.assign({child_id:c.id},patch),"giftInfo","Geschenk ausgesucht (Felix).");
  });
- on("giftBtn","click",function(){
+ on("giftBtn","click",function(){if(!isStaff())return el("giftInfo").textContent="Geschenk übergeben nur Mitarbeiter/Leitung.";
   var c=selectedChild("cardChild");if(!c)return;
+  if(stampsOf(c.id)<30)return el("giftInfo").textContent="Übergabe erst bei 30 Stempeln (aktuell "+stampsOf(c.id)+"). Karte bleibt bestehen.";
   var req=data.gift_requests.filter(function(g){return g.child_id===c.id&&g.status!=="uebergeben";})[0];
   var gift=val("giftName")||(req&&req.gift_name)||el("giftType").value;
   insert("gift_log",{child_id:c.id,gift:gift,note:val("giftNote")||null,given_by:uid()})
-  .then(function(){return upsert("clubcard_stamps",{child_id:c.id,stamps:0,updated_by:uid(),updated_at:new Date().toISOString()},"child_id");})
+  .then(function(){var row=data.clubcard_stamps.filter(function(x){return x.child_id===c.id;})[0];return upsert("clubcard_stamps",{child_id:c.id,stamps:0,gifts_redeemed:((row&&row.gifts_redeemed)||0)+1,last_stamp_date:null,updated_by:uid(),updated_at:new Date().toISOString()},"child_id");})
   .then(function(){if(req)return update("gift_requests",req.id,{status:"uebergeben",handed_by:uid(),handed_at:new Date().toISOString()});})
   .then(function(){el("giftInfo").textContent="Geschenk übergeben, Protokoll gespeichert, Clubkarte neu gestartet.";return loadAll();})
   .catch(function(e){el("giftInfo").textContent=e.message;});
@@ -732,6 +794,8 @@ function bind(){
  on("mediaUploadBtn","click",function(){
   if(!needApproved("mediaInfo"))return;
   var f=el("mediaFile").files[0],title=val("mediaTitle")||(f?f.name:"");
+  if(f&&f.size>50*1024*1024)return el("mediaInfo").textContent="Datei zu groß (max. 50 MB).";
+  if(f&&!/^(image|video)\//.test(f.type))return el("mediaInfo").textContent="Nur Fotos oder Videos hochladen.";
   if(!title)return el("mediaInfo").textContent="Bitte Titel oder Datei wählen.";
   if(!el("mediaPermission").checked)return el("mediaInfo").textContent="Upload nur mit Fotoerlaubnis für alle sichtbaren Kinder.";
   var kind=f&&f.type.indexOf("video")===0?"Video":"Foto";
@@ -745,13 +809,13 @@ function bind(){
   .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(errText(r.status,{message:t}));});return insertMedia(path);})
   .then(done).catch(function(e){el("mediaInfo").textContent=e.message;});
  });
- on("addPoll","click",function(){if(!val("pollText"))return;
+ on("addPoll","click",function(){if(!isStaff())return alert("Umfragen erstellen nur Mitarbeiter/Leitung.");if(!val("pollText"))return;
   doInsert("polls",{question:val("pollText"),options:["Ja","Nein"],created_by:uid()},null,"Umfrage erstellt.");el("pollText").value="";});
  on("taskCategory","change",function(){
   el("taskAssignee").value={Nachhilfe:"Monika",Geschenk:"Felix",Leitung:"Felix"}[this.value]||"Micha";});
- on("addTask","click",function(){if(!val("taskText"))return;
+ on("addTask","click",function(){if(!isStaff())return el("taskInfo").textContent="Aufgaben nur Mitarbeiter/Leitung (Organisation: Micha).";if(!val("taskText"))return;
   doInsert("staff_tasks",{task:val("taskText"),category:el("taskCategory").value,assigned_name:el("taskAssignee").value},"taskInfo","Aufgabe gespeichert.");el("taskText").value="";});
- on("addDuty","click",function(){
+ on("addDuty","click",function(){if(!isStaff())return el("dutyInfo").textContent="Dienstplan nur Mitarbeiter/Leitung (Organisation: Micha).";
   var when=val("dutyWhen");var d=new Date(when);
   doInsert("duty_roster",{starts_at:isNaN(d)?new Date().toISOString():d.toISOString(),task:(val("dutyWho")||"")+(when&&isNaN(d)?" · "+when:"")},"dutyInfo","Dienst gespeichert (Organisation: Micha).");});
  on("addShopping","click",function(){if(!val("shoppingText"))return;
@@ -763,16 +827,16 @@ function bind(){
   if(!val("tutorWhen"))return el("tutorInfo").textContent="Bitte Wunschtermin eintragen.";
   doInsert("tutoring_bookings",{child_id:c.id,requested_by:uid(),subject:el("tutorSubject").value,desired_at:val("tutorWhen"),
    note:val("tutorNote")||null,status:"angefragt",assigned_name:"Monika"},"tutorInfo","Anfrage an Monika gesendet.");});
- on("addCreative","click",function(){if(!val("creativeTitle"))return el("creativeInfo").textContent="Bitte Titel eintragen.";
+ on("addCreative","click",function(){if(!isStaff())return el("creativeInfo").textContent="Angebote anlegen nur Mitarbeiter/Leitung.";if(!val("creativeTitle"))return el("creativeInfo").textContent="Bitte Titel eintragen.";
   doInsert("creative_offers",{title:val("creativeTitle"),starts_at:val("creativeWhen")||"Termin folgt",
    capacity:Number(el("creativeCapacity").value||12),created_by:uid()},"creativeInfo","Kreativangebot angelegt.");});
- on("addCooking","click",function(){if(!val("cookTitle"))return el("cookingInfo").textContent="Bitte Gericht eintragen.";
+ on("addCooking","click",function(){if(!isStaff())return el("cookingInfo").textContent="Kochplan nur Mitarbeiter/Leitung.";if(!val("cookTitle"))return el("cookingInfo").textContent="Bitte Gericht eintragen.";
   var ing=val("cookIngredients");
   doInsert("cooking_plans",{title:val("cookTitle"),planned_at:val("cookWhen")||"Termin folgt",ingredients:ing,
    allergy_warning:/gluten|milch|ei|nuss|erdnuss|soja/i.test(ing)?"Allergene prüfen: "+ing:null,created_by:uid()},"cookingInfo","Kochplan gespeichert.");});
- on("addLendItem","click",function(){if(!val("newLendItem"))return;
+ on("addLendItem","click",function(){if(!isStaff())return el("lendingInfo").textContent="Gegenstände nur Mitarbeiter/Leitung hinzufügen.";if(!val("newLendItem"))return;
   doInsert("lending_items",{name:val("newLendItem"),status:"verfügbar"},"lendingInfo","Gegenstand hinzugefügt.");el("newLendItem").value="";});
- on("addSprechtag","click",function(){
+ on("addSprechtag","click",function(){if(!isStaff())return el("sprechtagInfo").textContent="Sprechtag anlegen nur Mitarbeiter/Leitung.";
   if(!val("sprechtagTitle"))return el("sprechtagInfo").textContent="Bitte Titel eintragen.";
   if(!needApproved("sprechtagInfo"))return;
   insert("consultation_days",{title:val("sprechtagTitle"),scheduled_at:val("sprechtagWhen")||"Termin folgt",
@@ -797,7 +861,7 @@ function bind(){
   doInsert("emergency_alerts",{reported_by:uid(),note:"Notfall über App gemeldet von "+profile.display_name},"emergencyInfo",
    "Notfall-Eintrag erstellt. Bei Gefahr immer zuerst 112 anrufen!");
  });
- on("weatherBtn","click",function(){if(!val("weatherText"))return;
+ on("weatherBtn","click",function(){if(!isStaff())return el("weatherInfo").textContent="Wetter-Hinweis nur Mitarbeiter/Leitung.";if(!val("weatherText"))return;
   doInsert("weather_notes",{hint:val("weatherText"),created_by:uid()},"weatherInfo","Wetter-Hinweis gespeichert.");});
  on("wishBtn","click",function(){if(!val("wishText"))return el("wishInfo").textContent="Bitte Wunsch schreiben.";
   doInsert("wish_box",{author_id:uid(),author_role:role(),body:val("wishText"),status:"pending"},"wishInfo",
@@ -808,7 +872,7 @@ function bind(){
   doInsert("friend_posts",{author_id:uid(),author_role:role(),body:val("friendText"),
    status:role()==="kind"?"pending":"approved"},"friendInfo",
    role()==="kind"?"Eingereicht. Sichtbar nach Mitarbeiter-Freigabe.":"Beitrag veröffentlicht.");el("friendText").value="";});
- on("addTournament","click",function(){
+ on("addTournament","click",function(){if(!isStaff())return el("tournamentInfo").textContent="Turniere anlegen nur Mitarbeiter/Leitung.";
   doInsert("tournaments",{kind:el("tournamentType").value,scheduled_label:val("tournamentWhen")||"Termin folgt",created_by:uid()},"tournamentInfo","Turnier angelegt.");});
  on("storyRead","click",function(){
   if(!window.speechSynthesis)return el("storyInfo").textContent="Vorlesen wird von diesem Browser nicht unterstützt.";
@@ -846,14 +910,14 @@ function bind(){
   .then(function(){el("sponsorInfo").textContent="Danke! Sponsor-Interesse gemeldet.";return loadAll();})
   .catch(function(e){el("sponsorInfo").textContent=e.message;});
  });
- on("helpBadgeBtn","click",function(){var c=selectedChild("helpChild");
+ on("helpBadgeBtn","click",function(){if(!isStaff())return el("helpInfo").textContent="Abzeichen nur Mitarbeiter/Leitung vergeben.";var c=selectedChild("helpChild");
   if(!c)return el("helpInfo").textContent="Noch kein Kind eingetragen.";
   doInsert("help_badges",{child_id:c.id,badge:el("helpBadge").value,awarded_by:uid()},"helpInfo","Abzeichen vergeben.");});
  on("addCleaning","click",function(){if(!val("cleaningText"))return;
   doInsert("cleaning_tasks",{task:val("cleaningText")},null,"Aufgabe hinzugefügt.");el("cleaningText").value="";});
  on("addRepair","click",function(){if(!val("repairText"))return;
   doInsert("repair_requests",{description:val("repairText"),status:"offen",reported_by:uid()},"repairInfo","Reparatur gemeldet.");el("repairText").value="";});
- on("addFestival","click",function(){if(!val("festivalTitle"))return el("festivalInfo").textContent="Bitte Fest eintragen.";
+ on("addFestival","click",function(){if(!isStaff())return el("festivalInfo").textContent="Feste nur Mitarbeiter/Leitung hinzufügen.";if(!val("festivalTitle"))return el("festivalInfo").textContent="Bitte Fest eintragen.";
   doInsert("festivals",{title:val("festivalTitle"),scheduled_label:val("festivalWhen")||"Termin folgt",created_by:uid()},"festivalInfo","Fest hinzugefügt.");});
  on("language","change",function(){prefs.language=this.value;savePrefs();render();});
  on("darkToggle","change",function(){prefs.dark=this.checked;savePrefs();render();});
@@ -865,7 +929,7 @@ function bind(){
  on("exportCsv","click",function(){
   if(!isStaff())return el("backupInfo").textContent="Export nur für Mitarbeiter/Leitung.";
   var csv="Name;Clubkarten-Code;Stempel;Fotoerlaubnis\n"+data.children.map(function(c){
-   return[c.first_name,c.clubcard_code||"",stampsOf(c.id),c.photo_permission?"ja":"nein"].join(";");}).join("\n");
+   return[c.first_name,c.clubcard_code||"",stampsOf(c.id),c.photo_permission?"ja":"nein"].map(csvCell).join(";");}).join("\n");
   download("felix-mitglieder.csv","﻿"+csv,"text/csv;charset=utf-8");
   el("backupInfo").textContent="CSV exportiert.";});
  on("reminderBtn","click",function(){
@@ -880,7 +944,10 @@ function bind(){
    if(p!=="granted")return el("pushInfo").textContent="Benachrichtigungen nicht erlaubt.";
    new Notification("Felix Kids Club",{body:"Test-Benachrichtigung funktioniert auf diesem Gerät."});
    el("pushInfo").textContent="Test gesendet. Echter Push-Versand braucht zusätzlich den Push-Server (VAPID).";});});
+ on("pushToggle","change",function(){prefs.push=this.checked;savePrefs();
+  el("pushInfo").textContent=this.checked?"Push gewünscht. Bitte unten „Push aktivieren“ drücken.":"Push nicht gewünscht.";});
  on("pushSubscribeBtn","click",function(){
+  if(!el("pushToggle").checked)return el("pushInfo").textContent="Bitte zuerst „Push gewünscht“ anhaken.";
   if(!needApproved("pushInfo"))return;
   if(!CFG.vapidPublicKey)return el("pushInfo").textContent="Push ist vorbereitet, aber noch nicht aktiv: VAPID-Public-Key fehlt in config.js (Push-Server der Leitung nötig).";
   if(!("serviceWorker" in navigator)||!("PushManager" in window))return el("pushInfo").textContent="Push wird von diesem Browser nicht unterstützt.";
@@ -934,9 +1001,16 @@ function bind(){
  }
  on("installBtn","click",install);on("installBtn2","click",install);
  function downloadApp(){
-  var html="<!doctype html>\n"+document.documentElement.outerHTML;
-  download("felix-kids-club-app.html",html,"text/html;charset=utf-8");
-  el("installInfo").textContent="App-Datei heruntergeladen. Für echte Installation bitte den HTTPS-Link in Chrome/Safari öffnen.";
+  el("installInfo").textContent="App-Datei wird erstellt …";
+  Promise.all(["index.html","styles.css","config.js","app.js"].map(function(f){
+   return fetch(f).then(function(r){if(!r.ok)throw new Error(f);return r.text();});}))
+  .then(function(p){
+   var html=p[0].replace('<link rel="stylesheet" href="styles.css">',"<style>\n"+p[1]+"\n</style>")
+    .replace('<script src="config.js"><\/script><script src="app.js"><\/script>',
+     "<script>\n"+p[2]+"\n<\/script><script>\n"+p[3]+"\n<\/script>");
+   download("felix-kids-club-app.html",html,"text/html;charset=utf-8");
+   el("installInfo").textContent="App-Datei heruntergeladen. Für echte Installation bitte den HTTPS-Link in Chrome/Safari öffnen.";
+  }).catch(function(){el("installInfo").textContent="App-Datei konnte nicht erstellt werden. Bitte HTTPS-Link in Chrome/Safari öffnen und App installieren.";});
  }
  on("downloadAppBtn","click",downloadApp);on("downloadAppBtn2","click",downloadApp);
  window.addEventListener("online",function(){el("onlineBadge").textContent="🟢 Online";loadAll();});
@@ -952,14 +1026,17 @@ function addStaffForms(){
    '<label>Vorname des Kindes</label><input id="newChildName" placeholder="Vorname">'+
    '<label>Geburtsjahr</label><input id="newChildYear" type="number" min="2000" max="2035" placeholder="z. B. 2016">'+
    '<label>Clubkarten-Code</label><input id="newChildCode" placeholder="z. B. FELIX-0001">'+
+   '<label>Eltern-Konto verknüpfen (freigegeben)</label><select id="newChildParent"><option value="">Nicht verknüpft</option></select>'+
+   '<label>Kind-Konto ab 11 verknüpfen (freigegeben)</label><select id="newChildProfile"><option value="">Nicht verknüpft</option></select>'+
    '<label class="check"><input type="checkbox" id="newChildPhoto"> Fotoerlaubnis liegt vor</label>'+
-   '<button id="addChildBtn" class="green">Kind eintragen</button><p id="childInfo" class="small"></p>';
+   '<button type="button" id="addChildBtn" class="green">Kind eintragen</button><p id="childInfo" class="small"></p>';
   membersCard.appendChild(d);
   d.querySelector("#addChildBtn").addEventListener("click",function(){
    if(!isStaff())return el("childInfo").textContent="Nur Mitarbeiter/Leitung dürfen Kinder eintragen.";
    if(!val("newChildName"))return el("childInfo").textContent="Bitte Vornamen eintragen.";
    doInsert("children",{first_name:val("newChildName"),birth_year:Number(el("newChildYear").value)||null,
-    clubcard_code:val("newChildCode").toUpperCase()||null,photo_permission:el("newChildPhoto").checked},
+    clubcard_code:val("newChildCode").toUpperCase()||null,photo_permission:el("newChildPhoto").checked,
+    parent_id:el("newChildParent").value||null,child_profile_id:el("newChildProfile").value||null},
     "childInfo","Kind eingetragen.");
   });
  }
@@ -971,7 +1048,7 @@ function addStaffForms(){
    '<label>Beginn</label><input id="newEventStart" type="datetime-local">'+
    '<label>Plätze (optional)</label><input id="newEventCapacity" type="number" min="1" placeholder="z. B. 20">'+
    '<label>Beschreibung</label><input id="newEventDesc" placeholder="Kurze Beschreibung">'+
-   '<button id="addEventBtn" class="green">Termin anlegen</button><p id="eventInfo" class="small"></p>';
+   '<button type="button" id="addEventBtn" class="green">Termin anlegen</button><p id="eventInfo" class="small"></p>';
   eventsCard.appendChild(e);
   e.querySelector("#addEventBtn").addEventListener("click",function(){
    if(!isStaff())return el("eventInfo").textContent="Nur Mitarbeiter/Leitung dürfen Termine anlegen.";
@@ -1024,7 +1101,7 @@ function exportSheets(){
     return[dayTitle(s.consultation_day_id),"Offene Tür (Interesse)",s.display_name,roleName(s.role),fmtDate(s.created_at)];})))}
  ];
 }
-function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function csvCell(v){var t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}
 function exportCsvAll(){
  if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung/Admin (Felix/Sybila/Dustin).";
  var out=[];
@@ -1059,7 +1136,7 @@ function zipStore(files){
   .forEach(function(c){chunks.push(c);});
  return new Blob(chunks,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
-function xmlEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function xmlEsc(s){return String(s==null?"":s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function colName(i){var s="";i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
 function sheetXml(rows){
  var body=rows.map(function(r,ri){
@@ -1086,6 +1163,6 @@ function exportXlsx(){
  el("backupInfo").textContent="Excel-Datei (.xlsx) exportiert: "+sheets.map(function(s){return s.name+" ("+Math.max(0,s.rows.length-1)+")";}).join(", ")+". Ohne Passwörter.";
 }
 document.addEventListener("click",function(ev){
- if(ev.target.id==="exportXlsx")exportXlsx();
- if(ev.target.id==="exportCsvAll")exportCsvAll();
+ var xb=ev.target.closest("#exportXlsx");if(xb)exportXlsx();
+ var cb=ev.target.closest("#exportCsvAll");if(cb)exportCsvAll();
 });
