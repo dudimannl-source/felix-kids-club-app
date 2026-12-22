@@ -74,4 +74,3 @@ body.role-admin .tile{background:#5e35b1}
 body.role-ehrenamt,body.role-praktikant{background:#fff8e7}
 body.role-ehrenamt .tile,body.role-praktikant .tile{background:#00897b}
 nav button[hidden]{display:none}
-.demo-roles button.active{outline:4px solid #263238}

@@ -5,7 +5,7 @@
 <header>
 <img class="logo" src="felix-logo.jpg" alt="Felix Kids Club Logo">
 <div class="headbox"><h1>Felix Kids Club</h1><p id="roleSubtitle">Eltern · Kinder ab 11 · Mitarbeiter</p>
-<p><span data-i18n="role">Demo-Rolle</span>: <b id="roleLabel">Eltern</b> · Leitung/Admin: Felix, Sybila, Dustin</p>
+<p><span data-i18n="role">Rolle</span>: <b id="roleLabel">Nicht eingeloggt</b> · Leitung/Admin: Felix, Sybila, Dustin</p>
 <label class="sr" for="globalSearch" data-i18n="search">Globale Suche</label>
 <input id="globalSearch" data-i18n-ph="searchPh" placeholder="Global suchen: Kind, Termin, Aufgabe, Dokument…">
 <div id="searchResults" aria-live="polite"></div><p><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App herunterladen / installieren</button> <button id="downloadAppBtn" class="green" type="button">⬇️ App-Datei herunterladen</button></p></div>
@@ -13,16 +13,13 @@
 <main>
 <section id="home" class="active">
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><div id="roleTiles" class="tiles"></div>
-<h3>Demo: Zielgruppe testen</h3><p class="small">Nur Test auf diesem Gerät, keine echten Kinderdaten. So sieht jede Zielgruppe die App.</p>
-<div class="row demo-roles">
-<button data-role="kind" class="pink">🧒 Kind ab 11</button><button data-role="eltern">👨‍👩‍👧 Eltern</button><button data-role="betreuer" class="secondary">🏠 Betreuer / Wohngruppe</button><button data-role="monika" class="green">📚 Monika · Nachhilfe</button><button data-role="micha">📌 Micha · Organisation</button><button data-role="mitarbeiter" class="secondary">🧑‍🏫 Mitarbeiter</button><button data-role="admin" class="purple">🛡️ Leitung Felix/Sybila/Dustin</button><button data-role="ehrenamt" class="green">🙋 Ehrenamtlich</button><button data-role="praktikant" class="pink">🎓 Praktikant</button>
-</div></div>
+<p class="small">Deine Ansicht richtet sich nach deiner Rolle in Supabase (Kind, Eltern, Betreuer, Mitarbeiter, Leitung).</p></div>
 <div class="card"><h2>🔐 Registrierung & Login</h2>
-<p class="small"><b>Supabase-Login (echt, vorbereitet):</b> Mit E-Mail + Passwort über Supabase Auth. Neues Profil startet als <b>pending</b> und braucht Admin-Freigabe durch die Leitung (Felix/Sybila/Dustin). Ohne Internet oder E-Mail-Bestätigung bleibt der <b>Demo-Login</b> als Fallback: Passwörter lokal nur als SHA-256-Hash mit Salz, niemals Klartext, keine echten Passwörter in der Demo.</p><p id="supaStatus" class="small" aria-live="polite"></p><div class="row"><button id="supaLoginBtn" class="green">☁️ Mit Supabase einloggen</button><button id="supaRegisterBtn" class="purple">☁️ Mit Supabase registrieren</button><button id="supaResetBtn" class="secondary">Supabase Passwort-Reset</button><button id="supaLogoutBtn" class="grey">Supabase Logout</button></div><p class="small">Für Supabase oben E-Mail (kein Benutzername), Name, Rolle und Passwort eintragen. Kinderkonto erst ab 11.</p>
+<p class="small"><b>Anmeldung mit E-Mail + Passwort (Supabase Auth).</b> Nach der Registrierung kommt eine <b>Bestätigungs-E-Mail</b> – bitte Link anklicken (auch Spam prüfen). Danach gibt die Leitung (Felix/Sybila/Dustin) dein Konto frei; bis dahin siehst du keine Daten. Kinderkonto erst ab 11, jüngere Kinder nur über Eltern.</p><p id="supaStatus" class="small" aria-live="polite"></p>
 <p id="sessionInfo" aria-live="polite"></p>
 <div class="row"><button id="logoutBtn" class="grey">Logout</button></div>
 <h3>Login</h3>
-<label>E-Mail / Benutzername</label><input id="loginId" autocomplete="username" placeholder="E-Mail oder Benutzername">
+<label>E-Mail-Adresse</label><input id="loginId" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
 <label>Passwort</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Passwort">
 <label class="check"><input type="checkbox" id="showLoginPassword"> Passwort anzeigen</label>
 <button id="loginBtn" class="green">Einloggen</button>
@@ -30,7 +27,7 @@
 <p id="authInfo" class="small" aria-live="polite"></p>
 <h3>Registrierung</h3>
 <label>Name</label><input id="regName" autocomplete="name" placeholder="Name">
-<label>E-Mail / Benutzername</label><input id="regId" autocomplete="username" placeholder="E-Mail oder Benutzername">
+<label>E-Mail-Adresse</label><input id="regId" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
 <label>Wer bist du? Zielgruppe wählen</label><select id="regRole">
 <option value="kind">🧒 Kind ab 11 – kindgerecht, Spiele & Clubkarte</option>
 <option value="eltern">👨‍👩‍👧 Elternteil – eigenes Kind, Termine & Anmeldung</option>
@@ -52,7 +49,7 @@
 <p class="small" data-i18n="spondGoal">Ziel: Spond ersetzen, wenn diese App im Alltag besser ist. Bis dahin bleibt Spond als Übergang verlinkt.</p>
 <p><a class="btn purple" href="https://spond.com/invite/RNHNH" target="_blank" rel="noopener">Spond-Übergang öffnen</a></p>
 <p class="small">Breidbacher Tor 9, 42651 Solingen · Offene Tür Mi/Do 15–18 · Mädchen-Tag Fr 16–18</p></div>
-<div class="card"><h2 data-i18n="visitorStats">Besucher-Statistik</h2><div id="visitorStats" class="grid"></div><div id="statsChart"></div><p class="small">Demo-Anwesenheiten aus diesem Gerät.</p></div>
+<div class="card"><h2 data-i18n="visitorStats">Besucher-Statistik</h2><div id="visitorStats" class="grid"></div><div id="statsChart"></div><p class="small">Anwesenheiten aus Supabase.</p></div>
 <div class="card"><h2>Quiz</h2><p data-i18n="quizQ">Wann ist Offene Tür?</p>
 <select id="quizAnswer"><option value="">Bitte wählen</option><option value="mi-do">Mittwoch & Donnerstag 15–18 Uhr</option><option value="mo">Montag 16–18 Uhr</option><option value="fr">Freitag 16–18 Uhr</option></select>
 <button id="quizBtn" class="green" data-i18n="check">Antwort prüfen</button><p id="quizInfo"></p></div>
@@ -108,7 +105,7 @@
 <label>Clubkarten-Code</label><input id="qrCode" placeholder="z. B. FELIX-001" autocomplete="off">
 <div class="row"><button id="qrCheckin" class="green">Check-in</button><button id="qrScan" class="secondary">Kamera-Scan starten</button><button id="qrStop" class="grey">Scan stoppen</button></div>
 <video id="qrVideo" playsinline muted hidden></video><p id="qrInfo" class="small" aria-live="polite"></p>
-<h3>Demo-Codes</h3><div id="qrCodes"></div></div></section>
+<h3>Clubkarten-Codes</h3><div id="qrCodes"></div></div></section>
 
 <section id="chatView">
 <div class="card"><h2>💬 <span data-i18n="chat">Gruppen-Chat</span></h2>
@@ -138,11 +135,11 @@
 <p class="small">1 Stempel pro Besuch. Bei 30 bekommt Felix eine Aufgabe, sucht ein Geschenk aus und erst nach der Übergabe startet die Karte neu. Eltern/Kind sehen vorher nur „Geschenk wird vorbereitet“.</p></div></section>
 
 <section id="mediaView"><div class="card"><h2>📷 <span data-i18n="media">Fotos & Videos</span></h2>
-<p class="small">Nur mit Fotoerlaubnis und nach Mitarbeiter-Moderation sichtbar. „Hochladen“ sendet mit Supabase-Login + Internet in den Storage-Bucket <b>media</b> (Status pending); offline/Demo wird die Datei lokal vorgemerkt (max. 2 MB) und später gesendet.</p>
+<p class="small">Nur mit Fotoerlaubnis und nach Mitarbeiter-Moderation sichtbar. „Hochladen“ sendet mit Supabase-Login + Internet in den Storage-Bucket <b>media</b> (Status pending); ohne Login/Internet ist kein Upload möglich.</p>
 <label>Titel</label><input id="mediaTitle" placeholder="z. B. Bastelaktion">
 <label>Foto/Video auswählen</label><input id="mediaFile" type="file" accept="image/*,video/*"><div id="mediaPreview"></div>
 <label class="check"><input type="checkbox" id="mediaPermission"> Fotoerlaubnis für alle sichtbaren Kinder liegt vor</label>
-<button id="mediaUploadBtn" class="green">⬆️ Foto/Video hochladen</button><button id="addMedia" class="secondary">Nur lokal zur Moderation einreichen (Demo)</button><p id="mediaInfo" class="small"></p>
+<button id="mediaUploadBtn" class="green">⬆️ Foto/Video hochladen</button><p id="mediaInfo" class="small"></p>
 <h3>Galerie (freigegeben)</h3><div id="gallery"></div>
 <h3>Medien-Moderation</h3><div id="mediaModeration"></div></div></section>
 
@@ -166,7 +163,7 @@
 <label>Fundstück</label><input id="lostText" placeholder="z. B. blaue Mütze">
 <label>Wo gefunden</label><input id="lostWhere" placeholder="z. B. Garderobe">
 <button id="addLost" class="pink">Fundstück eintragen</button></div>
-<div class="card"><h2>📄 Dokumente & Vorlagen</h2><p class="small">Demo-Vorlagen als Textdatei herunterladen. Vor Echtbetrieb vom Club prüfen lassen.</p><div id="documents"></div></div>
+<div class="card"><h2>📄 Dokumente & Vorlagen</h2><p class="small">Dokumente aus Supabase plus Vorlagen als Textdatei. Vorlagen vom Club prüfen lassen.</p><div id="documents"></div></div>
 </section>
 
 
@@ -214,7 +211,7 @@
 
 <div class="card"><h2>💝 Spenden – freiwillig</h2>
 <p class="gift">Alles im Felix Kids Club ist kostenlos. Wir bezahlen alles aus Spenden. Wer möchte, darf freiwillig spenden – niemand muss.</p>
-<p class="small">Keine Bezahlpflicht für Kinder oder Eltern. Geld- oder Sachspenden sind freiwillig und anonym möglich. In dieser App gibt es keine echte Zahlungsabwicklung und kein Spendenkonto – Einträge sind nur eine lokale Demo/Übersicht.</p>
+<p class="small">Keine Bezahlpflicht für Kinder oder Eltern. Geld- oder Sachspenden sind freiwillig und anonym möglich. In dieser App gibt es keine echte Zahlungsabwicklung und kein Spendenkonto – Einträge sind nur eine Übersicht, keine Zahlung.</p>
 <h3>Spendenziele</h3><div id="donationGoals" class="grid"></div>
 <div id="donationList"></div>
 <label>Name (oder anonym)</label><input id="donationName" placeholder="Name">
@@ -245,7 +242,7 @@
 <h3>Wunsch-Moderation</h3><div id="wishModeration"></div></div>
 
 <div class="card"><h2>📊 Monatsbericht für Felix, Sybila & Dustin</h2>
-<p class="small">Empfänger: <b>Felix (Leitung), Sybila (2. Leitung) und Dustin (Co-Leitung)</b>. Nur Leitung/Admin. Bericht aus den lokalen Demo-Daten dieses Geräts.</p>
+<p class="small">Empfänger: <b>Felix (Leitung), Sybila (2. Leitung) und Dustin (Co-Leitung)</b>. Nur Leitung/Admin. Bericht aus den Supabase-Daten.</p>
 <label>Monat</label><input id="reportMonth" type="month">
 <div id="monthlyReport"></div>
 <button id="reportDownload" class="purple">Monatsbericht herunterladen</button></div>
@@ -266,12 +263,12 @@
 <div class="card"><h2>🎵 Musik & Tanz</h2><div id="musicList"></div><p id="musicInfo" class="small"></p></div>
 
 <div class="card"><h2>📖 Vorlese- & Geschichtenecke</h2>
-<label>Geschichte wählen</label><select id="storySelect"><option value="0">Der kleine Felix und der Regenbogen</option><option value="1">Mia findet einen Freund</option><option value="2">Das Lichterfest im Club</option></select>
+<label>Geschichte wählen</label><select id="storySelect"><option value="0">Der kleine Felix und der Regenbogen</option><option value="1">Lina findet einen Freund</option><option value="2">Das Lichterfest im Club</option></select>
 <div id="storyText" class="event story"></div>
 <div class="row"><button id="storyRead" class="green">🔊 Vorlesen</button><button id="storyStop" class="grey">⏹️ Stoppen</button></div><p id="storyInfo" class="small"></p></div>
 
-<div class="card"><h2>🖼️ Bilderbuch & Malvorlagen (Demo)</h2><div id="pictureBook" class="grid"></div>
-<button id="coloringDownload" class="secondary">Malvorlage herunterladen</button><p class="small">Demo-Bilder ohne echte Kinderfotos.</p></div>
+<div class="card"><h2>🖼️ Bilderbuch & Malvorlagen</h2><div id="pictureBook" class="grid"></div>
+<button id="coloringDownload" class="secondary">Malvorlage herunterladen</button><p class="small">Malvorlagen ohne Kinderfotos.</p></div>
 
 <div class="card"><h2>🤸 Bewegung & Entspannung</h2><div id="movementList"></div><p id="movementInfo" class="small"></p></div>
 
@@ -335,30 +332,14 @@
 <label class="check"><input type="checkbox" id="darkToggle"> Dark Mode</label>
 <label class="check"><input type="checkbox" id="largeToggle"> Große Schrift</label>
 <p class="small">Haupttexte werden übersetzt. Arabisch wird rechts-nach-links angezeigt.</p></div>
-<div class="card"><h2>💾 Backup, Export & Import</h2>
-<p class="small">Alles nur lokal auf diesem Gerät. Export enthält nur Demo-Daten dieser App.</p>
-<div class="row"><button id="exportJson" class="purple">Backup JSON exportieren</button><button id="exportCsv" class="secondary">Mitglieder CSV exportieren</button><button id="importDemo" class="green">Demo-Import hinzufügen</button></div>
-<label>JSON-Backup importieren</label><input id="importFile" type="file" accept="application/json,.json">
-<p id="backupInfo" class="small" aria-live="polite"></p></div>
-<div class="card"><h2>🔐 Anmeldung vorbereiten</h2>
-<p class="small">Vorbereitung, noch kein echtes Konto. Echtbetrieb über Supabase Auth. Kinderkonto erst ab 11, jüngere nur über Elternkonto.</p>
-<label>Anmeldeart</label><select id="loginMethod"><option value="email">E-Mail</option><option value="handy">Handynummer</option><option value="code">Code vom Club</option></select>
-<label>E-Mail / Handy / Code</label><input id="loginValue" placeholder="Nur Demo-Eingabe, kein Passwort">
-<button id="saveLogin" class="purple">Auswahl lokal merken</button><p id="loginInfo" class="small"></p></div>
+<div class="card"><h2>💾 Export (nur Leitung/Mitarbeiter)</h2><p class="small">Export aus Supabase-Daten, die deine Rolle sehen darf. Kein lokaler Import, keine Echtbetrieb-Daten.</p><div class="row"><button id="exportJson" class="purple">JSON exportieren (Leitung)</button><button id="exportCsv" class="secondary">Mitglieder CSV (Mitarbeiter)</button><button id="exportXlsx" class="green">📊 Anmeldungen als Excel (.xlsx, Leitung)</button><button id="exportCsvAll" class="secondary">Anmeldungen als CSV für Excel (Leitung)</button></div><p id="backupInfo" class="small" aria-live="polite"></p></div>
 <div class="card"><h2>🔔 Push-Benachrichtigungen</h2>
 <p class="small">Benachrichtigungen erlauben und Push-Abo erstellen. Das Abo wird in Supabase <b>push_subscriptions</b> gespeichert, sobald VAPID-Public-Key in config.js eingetragen und du eingeloggt bist. Versand braucht zusätzlich einen Push-Server mit VAPID-Privatschlüssel – ohne ihn ehrlich nur vorbereitet.</p>
 <label class="check"><input type="checkbox" id="pushToggle"> Push gewünscht</label>
 <button id="pushSubscribeBtn" class="purple">🔔 Push aktivieren</button><button id="pushTest" class="green">Test-Benachrichtigung</button><p id="pushInfo" class="small"></p></div>
-<div class="card"><h2>☁️ Supabase-Vorbereitung</h2>
-<p class="small">Supabase-Projekt ist in config.js eingetragen (URL + Publishable Key). Auth, Profil (pending), Medien-Upload und Push-Abo sind angeschlossen, brauchen aber Freigabe, ausgeführte supabase.sql, Storage-Bucket und HTTPS-Hosting. Demo-Daten bleiben lokal. Keine Zahlung.</p>
-<label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://...supabase.co">
-<label>Publishable / Anon Key</label><input id="supabaseKey" placeholder="Nur Publishable Key, niemals Service-Role-Key">
-<button id="saveSupabase" class="purple">Konfiguration lokal speichern</button><p id="supabaseStatus"></p>
-<h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – Mitarbeiterin Nachhilfe · <b>Micha</b> – Organisation. Keine echten Konten oder Passwörter angelegt.</p>
-<h3>Noch nötig für Echtbetrieb</h3><ul><li><b>supabase.sql</b> im Projekt ausführen (Trigger, RLS, Storage-Bucket media, reminders)</li><li>E-Mail-Bestätigung + Admin-Freigabe der Profile prüfen</li><li>HTTPS-Hosting für PWA/Offline/Push, VAPID-Schlüssel erzeugen und Public Key in config.js eintragen</li><li>Datenschutz/Einwilligungen mit Felix und Sybila klären, Test mit wenigen Personen</li></ul>
-<button id="resetDemo" class="grey">Demo-Daten zurücksetzen</button></div>
+<div class="card"><h2>☁️ Supabase Echtbetrieb</h2><p class="small">Datenbank mit 49 Tabellen aktiviert, App über GitHub Pages (HTTPS). Anmeldung nur mit E-Mail + Passwort, Freigabe durch die Leitung. Keine Demo-Daten, kein lokaler Fallback.</p><p id="supabaseStatus"></p><h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – Mitarbeiterin Nachhilfe · <b>Micha</b> – Organisation.</p><h3>Stand</h3><ul><li>✅ Datenbank + HTTPS-Link aktiv</li><li>⏳ RLS-Policies (supabase.sql Ergänzung) ausführen und mit Testkonten prüfen</li><li>⏳ Erstes Leitungs-Konto freigeben (siehe README)</li><li>⏳ Datenschutz/Fotoerlaubnis mit Felix und Sybila klären, bevor echte Kinderdaten eingetragen werden</li><li>⏳ Push-Versand (VAPID) aktivieren</li></ul></div>
 <div class="card" id="installCard"><h2>📲 App herunterladen / installieren & Offline</h2>
-<p class="small"><b>Wichtig:</b> Eine echte Installation als App geht erst mit einem festen <b>HTTPS-Link</b>. In WhatsApp oder als einzelne HTML-Datei zeigt der Browser oft kein Installationsfenster – der Button ist dann nicht kaputt, sondern öffnet diese Anleitung.</p>
+<p class="small"><b>Wichtig:</b> Diese App hat einen festen <b>HTTPS-Link</b>. Für die Installation den Link in <b>Chrome</b> (Android) oder <b>Safari</b> (iPhone) öffnen, nicht in WhatsApp – dort zeigt der Browser oft kein Installationsfenster.</p>
 <div class="row"><button id="installBtn2" class="purple" type="button">📲 App installieren</button><button id="downloadAppBtn2" class="green" type="button">⬇️ App-Datei herunterladen</button></div>
 <div id="installHelp" class="event">
 <h3>Android (Chrome)</h3><ol><li>App-Link in <b>Chrome</b> öffnen (nicht in WhatsApp).</li><li>Oben rechts auf <b>⋮ Menü</b> tippen.</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.</li><li>Mit <b>Installieren / Hinzufügen</b> bestätigen.</li></ol>
