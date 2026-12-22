@@ -53,6 +53,9 @@
 <p><a class="btn purple" href="https://spond.com/invite/RNHNH" target="_blank" rel="noopener">Spond-Übergang öffnen</a></p>
 <p class="small">Breidbacher Tor 9, 42651 Solingen · Offene Tür Mi/Do 15–18 · Mädchen-Tag Fr 16–18</p></div>
 <div class="card"><h2 data-i18n="visitorStats">Besucher-Statistik</h2><div id="visitorStats" class="grid"></div><div id="statsChart"></div><p class="small">Anwesenheiten aus Supabase.</p></div>
+<div class="card"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
+<h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
+<h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
 <div class="card"><h2>Quiz</h2><p data-i18n="quizQ">Wann ist Offene Tür?</p>
 <select id="quizAnswer"><option value="">Bitte wählen</option><option value="mi-do">Mittwoch & Donnerstag 15–18 Uhr</option><option value="mo">Montag 16–18 Uhr</option><option value="fr">Freitag 16–18 Uhr</option></select>
 <button type="button" id="quizBtn" class="green" data-i18n="check">Antwort prüfen</button><p id="quizInfo"></p></div>
@@ -67,7 +70,7 @@
 </section>
 
 <section id="eventsView">
-<div class="card"><h2>📅 <span data-i18n="events">Termine & Ausflüge</span></h2><p class="small">Mit Plätzen und Warteliste. Ist ein Ausflug voll, kommst du auf die Warteliste.</p><div id="events"></div></div>
+<div class="card"><h2>📅 <span data-i18n="events">Termine & Ausflüge</span></h2><p class="small">Mit Plätzen und Warteliste. Ist ein Ausflug voll, kommst du auf die Warteliste.</p><div class="row"><button type="button" id="icsAllBtn" class="secondary">📆 Alle Termine als Kalender-Datei (.ics)</button></div><p id="icsInfo" class="small" aria-live="polite"></p><div id="events"></div></div>
 <div class="card"><h2>🏖️ <span data-i18n="holiday">Ferienprogramm-Anmeldung</span></h2>
 <label>Kind</label><select id="holidayChild"></select>
 <label>Angebot</label><select id="holidayOffer"><option>Ferien Bastelwoche</option><option>Ferien Sporttag</option><option>Ferien Ausflug</option><option>Ferien Kochaktion</option></select>
@@ -82,6 +85,14 @@
 <label>Filter</label><select id="memberFilter"><option value="alle">Alle</option><option value="u11">Unter 11 (über Eltern)</option><option value="ab11">Ab 11 (eigenes Konto)</option><option value="foto">Mit Fotoerlaubnis</option><option value="ohnefoto">Ohne Fotoerlaubnis</option><option value="geschenk">30 Stempel erreicht</option><option value="anwesend">Heute anwesend</option></select>
 <p class="small">Mitarbeiter: Anwesenheit abhaken = automatisch 1 Stempel pro Besuch und Tag. Abholberechtigte/Notfallkontakt sehen Eltern (eigenes Kind) und Mitarbeiter. Allergien/Medikamente sehen nur Mitarbeiter/Admin.</p>
 <div id="members"></div></div>
+<div class="card"><h2>🟢 Anwesenheit heute – wer ist da?</h2>
+<p class="small">Mitarbeiter: Kind als <b>abgeholt</b> oder <b>allein gegangen</b> markieren. Eltern/Betreuer sehen nur ihr Kind.</p>
+<div id="presenceToday"></div><p id="presenceInfo" class="small" aria-live="polite"></p>
+<h3>🚨 Notfall-Schnellwahl</h3><div id="emergencyQuick"></div>
+<h3>🪪 QR-Kinderausweis erzeugen</h3>
+<label>Kind</label><select id="ausweisChild"></select>
+<div class="row"><button type="button" id="ausweisBtn" class="purple">QR-Ausweis anzeigen</button><button type="button" id="ausweisPrintBtn" class="secondary">Ausweis drucken</button></div>
+<div id="ausweisBox" aria-live="polite"></div><p class="small">Der QR-Code enthält nur den Clubkarten-Code (z. B. FELIX-0001), keine persönlichen Daten.</p></div>
 <div class="card"><h2>🏠 Betreuung & Abholung</h2>
 <p class="small">Sensibler Bereich: nur für berechtigte Mitarbeiter/Admin und zuständige Betreuer. Nicht öffentlich. Andere Kinder und Eltern sehen hiervon nichts. Neutrale Bezeichnung, keine Stigmatisierung.</p>
 <div id="careLocked"></div>
@@ -115,7 +126,10 @@
 <div class="card"><h2>💬 <span data-i18n="chat">Gruppen-Chat</span></h2>
 <p class="small">Kinder ab 11 dürfen schreiben. Alle Kinderbeiträge werden moderiert. Keine privaten Kinderchats, keine Direktnachrichten an Kinder.</p>
 <label>Kanal</label><select id="channel"><option>Alle</option><option>Eltern</option><option>Kinder ab 11</option><option>Mitarbeiter</option></select>
-<div id="messages"></div>
+<p class="small" id="chatRefreshInfo">Chat aktualisiert sich automatisch, wenn dieser Bereich offen ist.</p>
+<div class="row"><button type="button" id="chatRefreshBtn" class="secondary">🔄 Chat jetzt aktualisieren</button>
+<label>Übersetzung (Basis-Wörterbuch, offline)</label><select id="chatTranslateLang"><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="de">Deutsch</option></select></div>
+<div id="chatNewBadge"></div><div id="messages"></div>
 <label>Neue Nachricht</label><textarea id="msgText" rows="3" placeholder="Nachricht schreiben..."></textarea>
 <button type="button" id="sendMsg" data-i18n="send">Senden</button><p id="msgInfo" class="small"></p></div>
 <div class="card"><h2>🛡️ Moderation</h2><div id="moderation"></div></div>
@@ -158,11 +172,18 @@
 <div class="card"><h2>🧑‍🏫 Dienstplan</h2><div id="dutyList"></div>
 <label>Tag / Zeit</label><input id="dutyWhen" placeholder="z. B. Mittwoch 15–18 Uhr">
 <label>Person / Aufgabe</label><input id="dutyWho" placeholder="z. B. Dustin – Offene Tür"><p class="small">Organisation und Terminplanung: <b>Micha</b> (Leitung kann vertreten).</p>
-<button type="button" id="addDuty" class="secondary">Dienst hinzufügen</button><p id="dutyInfo" class="small"></p></div>
+<button type="button" id="addDuty" class="secondary">Dienst hinzufügen</button><p id="dutyInfo" class="small" aria-live="polite"></p>
+<h3>🔁 Diensttausch</h3><p class="small">Bei einem Dienst auf „Tausch anfragen“ tippen. Micha (Organisation) / Leitung bestätigt. Ersatzperson hier eintragen:</p>
+<label>Ersatzperson (für Bestätigung durch Leitung/Micha)</label><input id="dutySwapName" placeholder="Name der Ersatzperson"></div>
 <div class="card"><h2>🛒 Material- & Einkaufsliste</h2><div id="shoppingList"></div>
 <label>Artikel</label><input id="shoppingText" placeholder="z. B. Tonpapier, Kleber">
 <label>Menge</label><input id="shoppingQty" placeholder="z. B. 2 Packungen">
-<button type="button" id="addShopping" class="green">Zur Liste hinzufügen</button></div>
+<button type="button" id="addShopping" class="green">Zur Liste hinzufügen</button>
+<h3>📷 Foto zum Einkauf (Mitarbeiter)</h3>
+<label>Einkaufs-Eintrag</label><select id="shoppingPhotoItem"></select>
+<label>Foto auswählen (z. B. Bon / gekaufte Sachen)</label><input id="shoppingPhotoFile" type="file" accept="image/*">
+<button type="button" id="shoppingPhotoBtn" class="purple">Foto hochladen & als erledigt markieren</button>
+<p id="shoppingInfo" class="small" aria-live="polite"></p></div>
 <div class="card"><h2>🧦 Fundbüro</h2><div id="lostList"></div>
 <label>Fundstück</label><input id="lostText" placeholder="z. B. blaue Mütze">
 <label>Wo gefunden</label><input id="lostWhere" placeholder="z. B. Garderobe">
@@ -235,7 +256,8 @@
 <div class="card"><h2>🌦️ Wetter-Hinweis & Ausflug-Checkliste</h2>
 <p id="weatherHint" class="event"></p>
 <label>Wetter-Hinweis (Mitarbeiter)</label><input id="weatherText" placeholder="z. B. Regen möglich: Jacke und feste Schuhe mitbringen">
-<button type="button" id="weatherBtn" class="secondary">Wetter-Hinweis speichern</button><p id="weatherInfo" class="small"></p>
+<button type="button" id="weatherBtn" class="secondary">Wetter-Hinweis speichern</button>
+<button type="button" id="weatherFetchBtn" class="green">🌦️ Wetter Solingen laden (Ausflug)</button><p id="weatherInfo" class="small" aria-live="polite"></p><div id="weatherLive"></div>
 <h3>Ausflug-Checkliste</h3><div id="tripChecklist"></div></div>
 
 <div class="card"><h2>💡 Kinderwunschbox</h2>
@@ -249,7 +271,7 @@
 <p class="small">Empfänger: <b>Felix (Leitung), Sybila (2. Leitung) und Dustin (Co-Leitung)</b>. Nur Leitung/Admin. Bericht aus den Supabase-Daten.</p>
 <label>Monat</label><input id="reportMonth" type="month">
 <div id="monthlyReport"></div>
-<button type="button" id="reportDownload" class="purple">Monatsbericht herunterladen</button></div>
+<div class="row"><button type="button" id="reportDownload" class="purple">Monatsbericht herunterladen</button><button type="button" id="reportPrint" class="green">🖨️ Monatsbericht drucken / als PDF speichern</button></div><p class="small">PDF: Im Druckfenster „Als PDF speichern“ wählen.</p></div>
 </section>
 
 
@@ -283,7 +305,8 @@
 <div class="card"><h2>⚖️ Kinderrechte & Regeln Quiz</h2><p id="rightsQuestion"></p><div id="rightsOptions"></div><p id="rightsInfo" class="small"></p><button type="button" id="rightsNext" class="secondary">Nächste Frage</button></div>
 
 <div class="card"><h2>💬 Feedback von Eltern</h2><label>Feedback</label><textarea id="feedbackText" rows="3" placeholder="Was läuft gut? Was können wir verbessern?"></textarea>
-<label>Bewertung</label><select id="feedbackRating"><option>⭐⭐⭐⭐⭐ sehr gut</option><option>⭐⭐⭐⭐ gut</option><option>⭐⭐⭐ okay</option><option>⭐⭐ verbessern</option><option>⭐ nicht gut</option></select>
+<label>Bewertung – Sterne antippen</label><div id="feedbackStars" class="stars" role="radiogroup" aria-label="Sternebewertung"></div>
+<label class="sr">Bewertung</label><select id="feedbackRating" hidden><option>⭐⭐⭐⭐⭐ sehr gut</option><option>⭐⭐⭐⭐ gut</option><option>⭐⭐⭐ okay</option><option>⭐⭐ verbessern</option><option>⭐ nicht gut</option></select>
 <button type="button" id="feedbackBtn" class="green">Feedback senden</button><p id="feedbackInfo" class="small"></p><div id="feedbackList"></div></div>
 
 <div class="card"><h2>🙋 Ehrenamtliche suchen</h2>
@@ -350,6 +373,12 @@
 <h3>iPhone (Safari)</h3><ol><li>App-Link in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen.</li><li><b>Zum Home-Bildschirm</b> wählen.</li><li>Oben rechts <b>Hinzufügen</b> tippen.</li></ol>
 <p class="small">Wenn diese Punkte fehlen: Link erst in Chrome/Safari öffnen. Echte Installation und Offline-Modus brauchen HTTPS-Hosting (manifest.webmanifest + Service Worker). Die heruntergeladene HTML-Datei kann zum Testen geöffnet/weitergegeben werden, ersetzt aber keine echte Installation.</p></div>
 <p id="installInfo" class="small" aria-live="polite"></p><p id="queueInfo" class="small" aria-live="polite"></p></div>
+<div class="card"><h2>❓ Hilfe & Anleitung</h2>
+<div class="row"><button type="button" id="helpReadBtn" class="secondary">🔊 Hilfe vorlesen</button><button type="button" id="helpStopBtn" class="grey">⏹️ Stoppen</button></div>
+<div id="helpGuide"></div></div>
+<div class="card"><h2>📴 Offline</h2><p id="offlineInfo" class="small" aria-live="polite"></p>
+<p class="small">Die App-Oberfläche wird auf dem Gerät gespeichert und öffnet auch ohne Internet. <b>Club-Daten werden aus Datenschutzgründen nicht lokal gespeichert</b> – Anmeldung, Chat, Anwesenheit und Speichern brauchen Internet. Sobald du wieder online bist, lädt die App automatisch neu.</p>
+<button type="button" id="offlineRetryBtn" class="green">🔄 Verbindung prüfen / neu laden</button></div>
 <div class="card"><h2>⏰ Automatische Erinnerungen</h2>
 <p class="small">Automatisch 1 Tag und 1 Stunde vor Lichterfest und Neustart. Eigene Erinnerung hinzufügen; Benachrichtigung bei Fälligkeit, wenn erlaubt und App/Service Worker aktiv.</p>
 <label>Titel</label><input id="reminderTitle" placeholder="z. B. Morgen Ausflug, Rucksack packen">

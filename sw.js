@@ -1,7 +1,7 @@
 /* Felix Kids Club Service Worker: Offline-Cache + Push-Anzeige.
    Push-Versand braucht einen Server mit VAPID-Privatschluessel. */
-var CACHE="felix-club-v5";
-var ASSETS=["./","index.html","styles.css","app.js","config.js","manifest.webmanifest","felix-logo.jpg","icon-192.png","icon-512.png"];
+var CACHE="felix-club-v6";
+var ASSETS=["./","index.html","styles.css","app.js","config.js","manifest.webmanifest","felix-logo.jpg","icon-192.png","icon-512.png","icon.svg"];
 self.addEventListener("install",function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
 });
@@ -14,15 +14,18 @@ self.addEventListener("fetch",function(e){
  if(e.request.method!=="GET")return;
  var url=new URL(e.request.url);
  if(url.origin!==self.location.origin)return;
+ /* Offline: App-Shell aus Cache sofort anzeigen, im Hintergrund aktualisieren.
+    Supabase-Daten (andere Domain) werden NICHT lokal gespeichert (Datenschutz). */
  e.respondWith(
-  fetch(e.request).then(function(res){
-   var copy=res.clone();
-   caches.open(CACHE).then(function(c){c.put(e.request,copy);});
-   return res;
-  }).catch(function(){
-   return caches.match(e.request,{ignoreSearch:true}).then(function(hit){
-    return hit||caches.match("index.html");
+  caches.match(e.request,{ignoreSearch:true}).then(function(cached){
+   var network=fetch(e.request).then(function(res){
+    if(res&&res.ok){var copy=res.clone();
+     caches.open(CACHE).then(function(c){c.put(e.request,copy);});}
+    return res;
+   }).catch(function(){
+    return cached||caches.match("index.html");
    });
+   return cached||network;
   })
  );
 });

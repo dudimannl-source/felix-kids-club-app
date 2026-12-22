@@ -88,14 +88,14 @@ var NAV_BY_ROLE={
  ehrenamt:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
- kind:[["⭐","Meine Clubkarte","cardView"],["📅","Termine","eventsView"],["💬","Chat","chatView"],["🌈","Spiele & Geschichten","discoverView"],["📷","Fotos","mediaView"],["🎨","Angebote","clubView"]],
- eltern:[["👨‍👩‍👧","Mein Kind","membersView"],["📅","Termine & Anmeldung","eventsView"],["⭐","Clubkarte","cardView"],["💬","Nachrichten","chatView"],["🎨","Angebote & Sprechtag","clubView"],["🧑‍🤝‍🧑","Team","teamView"]],
- betreuer:[["🏠","Zugeordnete Kinder","membersView"],["📅","Termine","eventsView"],["⭐","Clubkarte","cardView"],["💬","Nachrichten","chatView"],["🗣️","Sprechtag","clubView"],["🧑‍🤝‍🧑","Team kontaktieren","teamView"]],
- monika:[["📚","Nachhilfe-Anfragen","clubView"],["👥","Mitglieder","membersView"],["📷","QR-Check-in","qrView"],["💬","Chat & Moderation","chatView"],["✅","Aufgaben","moreView"],["📅","Termine","eventsView"]],
- micha:[["📌","Organisation & Aufgaben","moreView"],["📅","Termine","eventsView"],["👥","Mitglieder","membersView"],["📷","QR-Check-in","qrView"],["💬","Chat & Moderation","chatView"],["🧑‍🏫","Dienstplan","moreView"]],
- admin:[["🛡️","Freigaben","home"],["🎁","Geschenke","cardView"],["📊","Monatsbericht","clubView"],["👥","Mitglieder","membersView"],["✅","Aufgaben","moreView"],["🧑‍🤝‍🧑","Team","teamView"]]};
-TILES.mitarbeiter=[["📷","QR-Check-in","qrView"],["👥","Mitglieder","membersView"],["✅","Aufgaben","moreView"],["💬","Chat & Moderation","chatView"],["🎨","Angebote","clubView"],["📅","Termine","eventsView"]];
-TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView"],["📅","Termine","eventsView"],["💬","Team-Chat","chatView"],["🧑‍🤝‍🧑","Team","teamView"]];
+ kind:[["⭐","Meine Clubkarte","cardView","stamps"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
+ eltern:[["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"]],
+ betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"]],
+ monika:[["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
+ micha:[["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
+ admin:[["🛡️","Freigaben","home","accountsSection"],["🎁","Geschenke","cardView","giftTasks"],["📊","Monatsbericht","clubView","monthlyReport"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
+TILES.mitarbeiter=[["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
+TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
@@ -106,18 +106,39 @@ GREET.mitarbeiter=["Arbeitsbereich","Anwesenheit, Aufgaben, Angebote und Moderat
 GREET.ehrenamt=GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
 var qrStream=null,qrTimer=null;
 function stopQr(){if(qrTimer)clearInterval(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(function(t){t.stop();});qrStream=null;var v=el("qrVideo");if(v)v.hidden=true;}
-function showView(id,scroll){
+function scrollToAnchor(anchorId){
+ var target=anchorId?el(anchorId):null;
+ if(target&&!target.hidden){
+  target.scrollIntoView({behavior:"instant",block:"start"});
+  target.classList.add("tile-target-flash");
+  setTimeout(function(){target.classList.remove("tile-target-flash");},1600);
+  return true;
+ }
+ window.scrollTo({top:0,left:0,behavior:"instant"});
+ return false;
+}
+function showView(id,scroll,anchorId){
  var allowed=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
  if(allowed.indexOf(id)<0)id="home";
  if(id!=="qrView"&&qrStream)stopQr();
  var cur=document.querySelector("main section.active");
- if(!cur||cur.id!==id){
+ var changed=!cur||cur.id!==id;
+ if(changed){
   document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
-  if(typeof renderSection==="function")renderSection(id);
-  if(scroll!==false)window.scrollTo({top:0,left:0,behavior:"instant"});
+ }
+ /* Auch bei gleicher Ansicht (z. B. Freigaben auf Start) rendern + scrollen,
+    sonst wirkt die Kachel wie ohne Reaktion. */
+ if(typeof renderSection==="function")renderSection(id);
+ if(scroll===false)return;
+ if(anchorId){
+  /* Erst nach dem Rendern scrollen, damit das Ziel existiert/sichtbar ist. */
+  requestAnimationFrame(function(){scrollToAnchor(anchorId);});
+ }else{
+  window.scrollTo({top:0,left:0,behavior:"instant"});
  }
 }
+function goToView(id,anchorId){showView(id,true,anchorId||null);}
 function listHtml(rows,fn,emptyText){return rows&&rows.length?rows.map(fn).join(""):empty(emptyText);}
 var _htmlCache=new WeakMap();
 function setHtml(node,html){if(!node)return;html=String(html==null?"":html);if(_htmlCache.get(node)===html)return;_htmlCache.set(node,html);node.innerHTML=html;}
@@ -141,6 +162,7 @@ function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
 function renderSection(id){
  var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:renderSettings};
  if(map[id])map[id]();
+ if(typeof renderFeatures==="function")renderFeatures(id);
 }
 function render(){
  var ae=document.activeElement,focusId=ae&&ae.id?ae.id:null,selStart=null,selEnd=null;
@@ -155,7 +177,7 @@ function render(){
  el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation":"Eltern · Kinder ab 11 · Mitarbeiter"));
  var g=r?GREET[r]:["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
  el("roleGreeting").textContent=g[0];el("roleIntro").textContent=g[1];
- setHtml(el("roleTiles"),r?(TILES[r]||[]).map(function(t){return '<button class="tile" data-goto="'+t[2]+'"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
+ setHtml(el("roleTiles"),r?(TILES[r]||[]).map(function(t){return '<button type="button" class="tile" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
  var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
@@ -227,6 +249,8 @@ function renderEvents(){
    "<br>"+esc(ev.location||"")+(ev.description?"<br>"+esc(ev.description):"")+
    "<br><span class=\"small\">Anmeldungen: "+regs.length+(ev.capacity?" / "+ev.capacity:"")+" · Warteliste: "+wait.length+"</span><br>"+
    (mine?actionBtn("cancel-reg",mine.id,"Anmeldung zurücknehmen ("+mine.status+")","grey"):actionBtn("join-event",ev.id,"Anmelden","green"))+
+   '<button type="button" class="secondary" data-faction="event-ics" data-id="'+esc(ev.id)+'">📆 In Kalender (.ics)</button>'+
+   '<button type="button" class="secondary" data-faction="event-reminder" data-id="'+esc(ev.id)+'">⏰ Erinnerung</button>'+
    (isStaff()?actionBtn("delete-event",ev.id,"Termin löschen","grey"):"")+"</div>";
  },"Noch keine Termine eingetragen.");
  fillChildSelect("holidayChild");
@@ -259,11 +283,11 @@ function renderMembers(){
   if(f==="anwesend"&&!data.attendance.some(function(a){return a.child_id===c.id&&a.visit_date===today();}))return false;
   return true;});
  el("members").innerHTML=listHtml(rows,function(c){
-  var present=data.attendance.some(function(a){return a.child_id===c.id&&a.visit_date===today();});
+  var present=data.attendance.some(function(a){return a.child_id===c.id&&a.visit_date===today()&&!a.checked_out_at;});
   return '<div class="member'+(stampsOf(c.id)>=30?" ready":"")+'"><b>'+esc(c.first_name)+"</b>"+
    (ageOf(c)!==null?" · "+ageOf(c)+" Jahre":"")+" · "+stampsOf(c.id)+"/30 Stempel"+
    (c.clubcard_code?" · "+esc(c.clubcard_code):"")+"<br><span class=\"small\">Fotoerlaubnis: "+(c.photo_permission?"ja":"nein")+
-   " · Heute: "+(present?"anwesend":"nicht eingecheckt")+"</span>"+
+   " · Heute: "+(present?"jetzt da":data.attendance.some(function(a){return a.child_id===c.id&&a.visit_date===today();})?"schon gegangen/abgeholt":"nicht eingecheckt")+"</span>"+
    (c.pickup_persons?"<br>Abholberechtigt: "+esc(c.pickup_persons):"")+
    (c.emergency_contact?"<br>Notfallkontakt: "+esc(c.emergency_contact):"")+
    (isStaff()&&c.allergies_medication?"<br>⚠️ Allergien/Medikamente: "+esc(c.allergies_medication):"")+
@@ -310,7 +334,10 @@ function renderChat(){
    .sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});
   el("messages").innerHTML=listHtml(rows,function(m){
    return '<div class="msg'+(m.status!=="approved"?" pending":"")+'"><b>'+esc(profileName(m.author_id)||roleName(m.author_role))+"</b> · "+esc(fmtDate(m.created_at))+
-    (m.status==="pending"?" · wartet auf Freigabe":m.status==="rejected"?" · abgelehnt":"")+"<br>"+esc(m.body)+"</div>";
+    (m.status==="pending"?" · wartet auf Freigabe":m.status==="rejected"?" · abgelehnt":"")+"<br>"+esc(m.body)+
+    (_translations[m.id]?"<br><span class=\"small\">"+esc(_translations[m.id])+"</span>":"")+
+    '<br><button type="button" class="secondary" data-faction="speak-msg" data-id="'+esc(m.id)+'">🔊 Vorlesen</button>'+
+    '<button type="button" class="secondary" data-faction="translate-msg" data-id="'+esc(m.id)+'">🌍 Übersetzen (Basis)</button></div>';
   },"Noch keine Nachrichten in diesem Kanal.");
  }
  var pending=data.messages.filter(function(m){return m.status==="pending";});
@@ -374,10 +401,14 @@ function renderMore(){
    (isStaff()&&!t.done?actionBtn("done-task",t.id,"Erledigt","green"):"")+"</div>";
  },"Noch keine Aufgaben.");
  simpleList("dutyList",data.duty_roster,function(d){
-  return '<div class="event"><b>'+esc(fmtDate(d.starts_at))+"</b>"+(d.task?" · "+esc(d.task):"")+(d.done?" · erledigt":"")+"</div>";
+  return '<div class="event"><b>'+esc(fmtDate(d.starts_at))+"</b>"+(d.task?" · "+esc(d.task):"")+(d.done?" · erledigt":"")+
+   (d.swap_status?"<br>🔁 Tausch: "+esc(d.swap_status)+(d.swap_note?" · "+esc(d.swap_note):""):"")+
+   '<br><button type="button" class="secondary" data-faction="duty-swap" data-id="'+esc(d.id)+'">🔁 Tausch anfragen</button>'+
+   (isStaff()&&d.swap_status==="angefragt"?'<button type="button" class="green" data-faction="duty-swap-accept" data-id="'+esc(d.id)+'">✅ Tausch bestätigen</button>':"")+"</div>";
  },"Noch kein Dienstplan eingetragen.");
  simpleList("shoppingList",data.shopping_items,function(s){
   return '<div class="event">'+(s.done?"✅ ":"⬜ ")+esc(s.item)+(s.quantity?" · "+esc(s.quantity):"")+
+   (s.photo_path&&isStaff()?'<div class="shopping-photo-slot" data-path="'+esc(s.photo_path)+'"></div>':"")+
    (isStaff()&&!s.done?actionBtn("done-shopping",s.id,"Erledigt","green"):"")+"</div>";
  },"Noch keine Einträge auf der Einkaufsliste.");
  simpleList("lostList",data.lost_found,function(l){
@@ -420,9 +451,13 @@ function renderClub(){
    (isStaff()?actionBtn("delete-sprechtag",d.id,"Löschen","grey"):"")+"</div>";
  },"Noch kein Sprechtag eingetragen.");
  var goals=["Essen","Material","Ausflüge","Geschenke Clubkarte","Feste","Sonstiges"];
+ var goalTargets={"Essen":500,"Material":300,"Ausflüge":400,"Geschenke Clubkarte":200,"Feste":300,"Sonstiges":200};
  el("donationGoals").innerHTML=goals.map(function(g){
   var sum=data.donations.filter(function(d){return d.goal===g;}).reduce(function(a,d){return a+(Number(d.amount)||0);},0);
-  return '<div class="stat"><b>'+esc(g)+"</b>"+(isAdmin()?sum.toFixed(2)+" € eingetragen":"Spendenziel")+"</div>";}).join("");
+  var target=goalTargets[g]||200,pct=Math.min(100,Math.round(sum/target*100));
+  return '<div class="stat"><b>'+esc(g)+"</b>"+sum.toFixed(2)+" € von "+target+" € Ziel ("+pct+"%)"+
+   '<div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+
+   '<span class="small">Freiwillig – niemand muss spenden.</span></div>';}).join("");
  simpleList("donationList",isAdmin()?data.donations:[],function(d){
   return '<div class="event">💝 <b>'+esc(d.anonymous?"Anonym":d.donor_name)+"</b> · "+esc(d.description)+" · "+esc(d.goal||"")+(Number(d.amount)?" · "+Number(d.amount).toFixed(2)+" €":"")+"</div>";
  },isAdmin()?"Noch keine Spenden eingetragen.":"Spenden-Details sieht nur die Leitung (Felix/Sybila/Dustin).");
@@ -494,9 +529,11 @@ function renderDiscover(){
  quizRender("languageQuestion","languageOptions","languageInfo",LANG_Q,langIdx,"lang-answer");
  quizRender("rightsQuestion","rightsOptions","rightsInfo",RIGHTS_Q,rightsIdx,"rights-answer");
  if(!mathA)newMath();
+ var fbAvg=data.parent_feedback.length?(data.parent_feedback.reduce(function(a,f){return a+((String(f.rating||"").match(/⭐/g)||[]).length);},0)/data.parent_feedback.length):0;
  simpleList("feedbackList",isStaff()?data.parent_feedback:[],function(f){
   return '<div class="event">'+esc(f.rating||"")+"<br>"+esc(f.body)+"</div>";
  },isStaff()?"Noch kein Eltern-Feedback.":"Feedback sehen nur Mitarbeiter/Leitung.");
+ if(isStaff()&&data.parent_feedback.length&&el("feedbackList"))el("feedbackList").innerHTML='<p class="event">⭐ Durchschnitt: '+fbAvg.toFixed(1)+" von 5 Sternen ("+data.parent_feedback.length+" Bewertungen)</p>"+el("feedbackList").innerHTML;
  el("volunteerTasks").innerHTML=["📚 Nachhilfe","🍳 Küche","⚽ Sport","🎨 Kreativ","🚌 Ausflüge"].map(function(t){return '<span class="badge">'+esc(t)+"</span>";}).join("");
  simpleList("volunteerList",isStaff()?data.volunteer_requests:[],function(v){
   return '<div class="event"><b>'+esc(v.display_name)+"</b> · "+esc(v.task)+" · "+esc(v.available_times)+" · "+esc(v.status)+
@@ -636,7 +673,7 @@ var _busyActions={};
 document.addEventListener("click",function(ev){
  var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
  if(!t||!t.closest)return;
- var goto=t.closest("[data-goto]");if(goto){showView(goto.dataset.goto);return;}
+ var goto=t.closest("[data-goto]");if(goto){goToView(goto.dataset.goto,goto.dataset.anchor);return;}
  var qr=t.closest("[data-qr]");if(qr){el("qrCode").value=qr.dataset.qr;return;}
  var tpl=t.closest("[data-template]");
  if(tpl){download("felix-"+tpl.dataset.template.toLowerCase()+".txt","Felix Kids Club – "+tpl.dataset.template+"\nBreidbacher Tor 9, 42651 Solingen\nName des Kindes:\nGeburtsdatum:\nEltern/Betreuer:\nTelefon:\nFotoerlaubnis: ja / nein\nUnterschrift:\n");return;}
@@ -725,6 +762,13 @@ function on(id,event,fn){var n=el(id);if(n)n.addEventListener(event,fn);}
 function val(id){return el(id)?el(id).value.trim():"";}
 function bind(){
  document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){showView(b.dataset.view);});});
+ var tilesBox=el("roleTiles");
+ if(tilesBox)tilesBox.addEventListener("click",function(ev){
+  var tile=ev.target&&ev.target.closest?ev.target.closest("[data-goto]"):null;
+  if(!tile)return;
+  ev.preventDefault();ev.stopPropagation();
+  goToView(tile.dataset.goto,tile.dataset.anchor);
+ });
  on("loginBtn","click",login);on("registerBtn","click",register);on("forgotBtn","click",resetPassword);on("logoutBtn","click",logout);
  [["loginId",login],["loginPassword",login],["regName",register],["regId",register],["regPassword",register],["regPassword2",register]].forEach(function(p){
   on(p[0],"keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();p[1]();}});});
@@ -1107,8 +1151,582 @@ function addStaffForms(){
   });
  }
 }
+
+/* ---------- Zusatz-Features 22.12.2026 ----------
+   Anwesenheit/Abholung, Notfall, ICS, Erinnerungen, Stempelstand,
+   Diensttausch, Einkauf-Foto, Chat-Übersetzung (Basis) + Auto-Refresh,
+   Vorlesen, Offline-Hinweis, Bericht-Druck, Spenden-Balken,
+   Geburtstage, Wetter, QR-Ausweis, Feedback-Sterne, Hilfe.
+   Keine Demo-Daten. Rendern nur aktiver Bereich + setHtml-Cache,
+   damit Scrollen/Freigabe stabil bleiben. */
+function phoneOf(text){var m=String(text||"").match(/(\+?\d[\d\s\/-]{5,}\d)/);return m?m[1].replace(/[\s\/-]/g,""):"";}
+function attendanceToday(){return data.attendance.filter(function(a){return a.visit_date===today();});}
+function isPresentToday(childId){return attendanceToday().some(function(a){return a.child_id===childId&&!a.checked_out_at;});}
+function renderTodayPresence(){
+ var box=el("todayPresence");if(!box)return;
+ if(!role()){setHtml(box,empty("Nach Login und Freigabe siehst du hier, wer heute da ist."));return;}
+ var rows=attendanceToday();
+ var present=rows.filter(function(a){return !a.checked_out_at;});
+ var gone=rows.filter(function(a){return a.checked_out_at;});
+ setHtml(box,'<p><span class="badge green">'+present.length+' jetzt da</span> <span class="badge grey">'+gone.length+' schon gegangen/abgeholt</span></p>'+
+  listHtml(present,function(a){return '<div class="member">🟢 <b>'+esc(childName(a.child_id))+"</b> · seit "+esc(fmtDate(a.created_at))+"</div>";},
+   isStaff()?"Heute noch kein Kind eingecheckt.":"Dein Kind ist heute noch nicht eingecheckt.")+
+  (gone.length?'<h3>Schon gegangen</h3>'+gone.map(function(a){return '<div class="event">👋 <b>'+esc(childName(a.child_id))+"</b> · "+esc(a.checkout_type==="abgeholt"?"abgeholt":"allein gegangen")+" · "+esc(fmtDate(a.checked_out_at))+"</div>";}).join(""):""));
+}
+function renderPresenceToday(){
+ var box=el("presenceToday");if(!box)return;
+ if(!role()){setHtml(box,empty("Bitte einloggen."));return;}
+ var rows=attendanceToday().slice().sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});
+ setHtml(box,listHtml(rows,function(a){
+  var gone=!!a.checked_out_at;
+  return '<div class="member'+(gone?"":" ready")+'">'+(gone?"👋":"🟢")+" <b>"+esc(childName(a.child_id))+"</b> · eingecheckt "+esc(fmtDate(a.created_at))+
+   (gone?"<br>"+esc(a.checkout_type==="abgeholt"?"Abgeholt":"Allein gegangen")+" · "+esc(fmtDate(a.checked_out_at))+
+     (a.pickup_person?" · von: "+esc(a.pickup_person):""):"<br><b>Jetzt im Club</b>")+
+   (isStaff()&&!gone?'<div class="row"><button type="button" class="green" data-faction="checkout" data-id="'+esc(a.id)+'" data-kind="abgeholt">👨‍👩‍👧 Abgeholt</button>'+
+     '<button type="button" class="secondary" data-faction="checkout" data-id="'+esc(a.id)+'" data-kind="gegangen">🚶 Allein gegangen</button></div>':"")+
+   (isStaff()&&gone?'<div class="row"><button type="button" class="grey" data-faction="checkout-undo" data-id="'+esc(a.id)+'">↩️ Wieder als da markieren</button></div>':"")+"</div>";
+ },"Heute noch keine Anwesenheit. Check-in über Mitglieder oder QR-Check-in."));
+}
+function renderEmergencyQuick(){
+ var box=el("emergencyQuick");if(!box)return;
+ var html='<p><a class="btn danger" href="tel:112">🚨 Notruf 112 anrufen</a></p>';
+ if(role()){
+  var contacts=[];
+  data.children.forEach(function(c){
+   var ph=phoneOf(c.emergency_contact);
+   if(ph)contacts.push({label:"Notfallkontakt "+c.first_name,phone:ph});
+  });
+  data.child_care_info.forEach(function(x){
+   var ph=phoneOf(x.caregiver_phone)||phoneOf(x.emergency_contact);
+   if(ph&&(isStaff()||role()==="betreuer"))contacts.push({label:"Betreuer "+childName(x.child_id),phone:ph});
+  });
+  html+=contacts.length?contacts.map(function(c){
+   return '<p><a class="btn secondary" href="tel:'+esc(c.phone)+'">📞 '+esc(c.label)+": "+esc(c.phone)+"</a></p>";}).join("")
+   :'<p class="small">Keine Notfall-Telefonnummer eingetragen (sichtbar nur für berechtigte Rollen).</p>';
+ }
+ setHtml(box,html);
+}
+function nextBirthday(c){
+ if(!c.birthday_month||!c.birthday_day)return null;
+ var now=new Date(),y=now.getFullYear();
+ var d=new Date(y,Number(c.birthday_month)-1,Number(c.birthday_day));
+ var start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(d<start)d=new Date(y+1,Number(c.birthday_month)-1,Number(c.birthday_day));
+ return d;
+}
+function renderUpcomingBirthdays(){
+ var box=el("upcomingBirthdays");if(!box)return;
+ if(!role()){setHtml(box,empty("Nach Login sichtbar."));return;}
+ var now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ var rows=data.children.map(function(c){var d=nextBirthday(c);return d?{c:c,d:d,days:Math.round((d-start)/86400000)}:null;})
+  .filter(function(x){return x&&x.days<=14;}).sort(function(a,b){return a.days-b.days;});
+ setHtml(box,listHtml(rows,function(x){
+  return '<div class="event">🎂 <b>'+esc(x.c.first_name)+"</b> · "+x.d.toLocaleDateString("de-DE")+
+   " · "+(x.days===0?"<b>heute!</b>":x.days===1?"morgen":"in "+x.days+" Tagen")+
+   ' <button type="button" class="secondary" data-faction="birthday-reminder" data-id="'+esc(x.c.id)+'">⏰ Erinnerung</button></div>';
+ },"Keine Geburtstage in den nächsten 14 Tagen (oder noch keine eingetragen)."));
+}
+function renderMyStamps(){
+ var box=el("myStamps");if(!box)return;
+ if(!role()){setHtml(box,empty("Nach Login sichtbar."));return;}
+ var rows=(role()==="eltern"||role()==="kind"||role()==="betreuer")?data.children:data.children.slice(0,6);
+ setHtml(box,listHtml(rows,function(c){
+  var n=stampsOf(c.id),pct=Math.round(n/30*100);
+  return '<div class="event"><b>'+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+
+   (n>=30?" · 🎁 Geschenk wird vorbereitet":" · noch "+(30-n)+" bis zum Geschenk")+
+   '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div></div>';
+ },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila/Dustin) fragen.":"Noch keine Kinder eingetragen."));
+}
+/* --- Kalender ICS + Termin-Erinnerung --- */
+function icsEscape(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
+function icsDate(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");}
+function eventIcs(ev){
+ var start=new Date(ev.starts_at),end=ev.ends_at?new Date(ev.ends_at):new Date(start.getTime()+3600000);
+ return ["BEGIN:VEVENT","UID:felix-"+ev.id+"@felix-kids-club","DTSTAMP:"+icsDate(new Date()),
+  "DTSTART:"+icsDate(start),"DTEND:"+icsDate(end),"SUMMARY:"+icsEscape(ev.title),
+  "LOCATION:"+icsEscape(ev.location||"Felix Kids Club, Breidbacher Tor 9, 42651 Solingen"),
+  "DESCRIPTION:"+icsEscape(ev.description||"Felix Kids Club"),
+  "BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+icsEscape("Morgen: "+ev.title),"END:VALARM",
+  "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+icsEscape("In 1 Stunde: "+ev.title),"END:VALARM",
+  "END:VEVENT"].join("\r\n");
+}
+function downloadIcs(events,name){
+ var body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Felix Kids Club//App//DE","CALSCALE:GREGORIAN"]
+  .concat(events.map(eventIcs)).concat(["END:VCALENDAR"]).join("\r\n");
+ download(name,body,"text/calendar;charset=utf-8");
+}
+function createReminders(title,when,infoId){
+ if(!needApproved(infoId))return;
+ var jobs=[{label:"1 Tag vorher",at:new Date(when.getTime()-86400000)},
+           {label:"1 Stunde vorher",at:new Date(when.getTime()-3600000)}]
+  .filter(function(j){return j.at>new Date();});
+ if(!jobs.length){if(infoId)el(infoId).textContent="Termin ist zu bald/vergangen – keine Erinnerung angelegt.";return;}
+ var chain=Promise.resolve(),created=0;
+ jobs.forEach(function(j){
+  var t="⏰ "+title+" ("+j.label+")";
+  if(data.reminders.some(function(r){return r.title===t&&!r.done;}))return;
+  chain=chain.then(function(){return insert("reminders",{profile_id:uid(),title:t,remind_at:j.at.toISOString()})
+   .then(function(){created++;});});
+ });
+ chain.then(function(){
+  if(infoId)el(infoId).textContent=created?("Erinnerung gespeichert ("+created+"×). In Einstellungen unter Erinnerungen sichtbar. Push-Versand ist noch vorbereitet, nicht aktiv.")
+   :"Erinnerung existiert schon.";
+  return loadAll();
+ }).catch(function(e){if(infoId)el(infoId).textContent=e.message;});
+}
+/* --- Vorlesen (TTS) --- */
+function speakText(text,infoId){
+ if(!window.speechSynthesis){if(infoId&&el(infoId))el(infoId).textContent="Vorlesen wird von diesem Browser nicht unterstützt.";return;}
+ speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(String(text||""));
+ u.lang={de:"de-DE",en:"en-GB",tr:"tr-TR",ar:"ar-SA"}[prefs.language]||"de-DE";
+ u.rate=role()==="kind"?0.92:1;
+ speechSynthesis.speak(u);
+}
+/* --- Chat-Übersetzung Basis-Wörterbuch (offline, keine Cloud) --- */
+var PHRASES={
+ "hallo":{en:"hello",tr:"merhaba",ar:"مرحبا"},
+ "danke":{en:"thank you",tr:"teşekkürler",ar:"شكرا"},
+ "bitte":{en:"please",tr:"lütfen",ar:"من فضلك"},
+ "ja":{en:"yes",tr:"evet",ar:"نعم"},
+ "nein":{en:"no",tr:"hayır",ar:"لا"},
+ "morgen":{en:"tomorrow",tr:"yarın",ar:"غدا"},
+ "heute":{en:"today",tr:"bugün",ar:"اليوم"},
+ "termin":{en:"appointment/event",tr:"randevu/etkinlik",ar:"موعد"},
+ "ausflug":{en:"trip",tr:"gezi",ar:"رحلة"},
+ "essen":{en:"food",tr:"yemek",ar:"طعام"},
+ "kind":{en:"child",tr:"çocuk",ar:"طفل"},
+ "kinder":{en:"children",tr:"çocuklar",ar:"أطفال"},
+ "eltern":{en:"parents",tr:"veliler",ar:"الأهل"},
+ "club":{en:"club",tr:"kulüp",ar:"النادي"},
+ "offene tür":{en:"open door",tr:"açık kapı",ar:"الباب المفتوح"},
+ "mädchen-tag":{en:"girls' day",tr:"kızlar günü",ar:"يوم البنات"},
+ "nachhilfe":{en:"tutoring",tr:"özel ders",ar:"دروس تقوية"},
+ "hausaufgaben":{en:"homework",tr:"ödev",ar:"الواجبات"},
+ "anmeldung":{en:"registration",tr:"kayıt",ar:"التسجيل"},
+ "abholen":{en:"pick up",tr:"teslim almak",ar:"الاستلام"},
+ "krank":{en:"sick",tr:"hasta",ar:"مريض"},
+ "hilfe":{en:"help",tr:"yardım",ar:"مساعدة"},
+ "willkommen":{en:"welcome",tr:"hoş geldiniz",ar:"أهلا وسهلا"},
+ "tschüss":{en:"bye",tr:"güle güle",ar:"إلى اللقاء"},
+ "gut":{en:"good",tr:"iyi",ar:"جيد"},
+ "schlecht":{en:"bad",tr:"kötü",ar:"سيئ"},
+ "wasser":{en:"water",tr:"su",ar:"ماء"},
+ "spielen":{en:"play",tr:"oynamak",ar:"اللعب"},
+ "basteln":{en:"crafting",tr:"el işi",ar:"الأشغال اليدوية"},
+ "fußball":{en:"football",tr:"futbol",ar:"كرة القدم"},
+ "geburtstag":{en:"birthday",tr:"doğum günü",ar:"عيد ميلاد"},
+ "geschenk":{en:"gift",tr:"hediye",ar:"هدية"},
+ "stempel":{en:"stamp",tr:"damga",ar:"ختم"},
+ "kostenlos":{en:"free of charge",tr:"ücretsiz",ar:"مجاني"},
+ "spende":{en:"donation",tr:"bağış",ar:"تبرع"},
+ "freiwillig":{en:"voluntary",tr:"gönüllü",ar:"طوعي"},
+ "uhr":{en:"o'clock",tr:"saat",ar:"الساعة"},
+ "mittwoch":{en:"Wednesday",tr:"Çarşamba",ar:"الأربعاء"},
+ "donnerstag":{en:"Thursday",tr:"Perşembe",ar:"الخميس"},
+ "freitag":{en:"Friday",tr:"Cuma",ar:"الجمعة"},
+ "hello":{de:"hallo"},"thank you":{de:"danke"},"please":{de:"bitte"},"yes":{de:"ja"},"no":{de:"nein"},
+ "tomorrow":{de:"morgen"},"today":{de:"heute"},"merhaba":{de:"hallo"},"teşekkürler":{de:"danke"},
+ "evet":{de:"ja"},"hayır":{de:"nein"},"yarın":{de:"morgen"},"bugün":{de:"heute"}};
+var _translations={};
+function translateBasis(text,target){
+ var lower=String(text||"").trim().toLowerCase();
+ if(PHRASES[lower]&&PHRASES[lower][target])return PHRASES[lower][target];
+ var changed=false;
+ var out=String(text||"").split(/(\s+)/).map(function(w){
+  var key=w.toLowerCase().replace(/[.,!?;:]/g,"");
+  if(PHRASES[key]&&PHRASES[key][target]){changed=true;return PHRASES[key][target];}
+  return w;
+ }).join("");
+ return changed?out:null;
+}
+/* --- QR-Code Version 1-M (Byte-Modus, max. 14 Zeichen) ---
+   Payload ist nur der Clubkarten-Code, keine persönlichen Daten. */
+function qrMatrix(text){
+ var bytes=[];for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);if(c>127)return null;bytes.push(c);}
+ if(bytes.length>14)return null;
+ var bits=[];
+ function push(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>i)&1);}
+ push(4,4);push(bytes.length,8);
+ bytes.forEach(function(b){push(b,8);});
+ var cap=16*8;
+ for(var t=0;t<4&&bits.length<cap;t++)bits.push(0);
+ while(bits.length%8)bits.push(0);
+ var pads=[0xEC,0x11],pi=0;
+ while(bits.length<cap){push(pads[pi++%2],8);}
+ var data=[];
+ for(var i=0;i<bits.length;i+=8){var v=0;for(var j=0;j<8;j++)v=(v<<1)|bits[i+j];data.push(v);}
+ /* Reed-Solomon GF(256), Generatorgrad 10 */
+ var exp=[],log=[];
+ for(var i=0,x=1;i<255;i++){exp[i]=x;log[x]=i;x<<=1;if(x&0x100)x^=0x11D;}
+ function gmul(a,b){return a&&b?exp[(log[a]+log[b])%255]:0;}
+ var gen=[1];
+ for(var i=0;i<10;i++){var ng=new Array(gen.length+1).fill(0);
+  for(var j=0;j<gen.length;j++){ng[j]^=gen[j];ng[j+1]^=gmul(gen[j],exp[i]);}
+  gen=ng;}
+ var ec=new Array(10).fill(0);
+ data.forEach(function(b){
+  var factor=b^ec.shift();ec.push(0);
+  for(var j=0;j<10;j++)ec[j]^=gmul(gen[j+1],factor);
+ });
+ var codewords=data.concat(ec),allBits=[];
+ codewords.forEach(function(b){for(var i=7;i>=0;i--)allBits.push((b>>i)&1);});
+ /* Version 1 hat 0 Remainder-Bits (26 Codewörter = 208 Module) */
+ var N=21;
+ function baseMatrix(){
+  var m=[],fn=[];
+  for(var y=0;y<N;y++){m.push(new Array(N).fill(0));fn.push(new Array(N).fill(false));}
+  function finder(cx,cy){
+   for(var dy=-1;dy<=7;dy++)for(var dx=-1;dx<=7;dx++){
+    var x=cx+dx,y=cy+dy;if(x<0||y<0||x>=N||y>=N)continue;
+    var ring=(dx>=0&&dx<=6&&(dy===0||dy===6))||(dy>=0&&dy<=6&&(dx===0||dx===6));
+    var core=dx>=2&&dx<=4&&dy>=2&&dy<=4;
+    m[y][x]=(ring||core)?1:0;fn[y][x]=true;
+   }}
+  finder(0,0);finder(N-7,0);finder(0,N-7);
+  for(var i=8;i<N-8;i++){m[6][i]=i%2===0?1:0;fn[6][i]=true;m[i][6]=i%2===0?1:0;fn[i][6]=true;}
+  /* Format-Info-Bereiche exakt reservieren (15 + 15 Module) */
+  for(var i=0;i<6;i++){fn[8][i]=true;fn[i][8]=true;}
+  fn[8][7]=true;fn[8][8]=true;fn[7][8]=true;
+  for(var i=0;i<8;i++)fn[8][N-1-i]=true;
+  for(var i=0;i<7;i++)fn[N-1-i][8]=true;
+  m[N-8][8]=1;fn[N-8][8]=true; /* Dark Module */
+  return{m:m,fn:fn};
+ }
+ function maskBit(mask,x,y){
+  switch(mask){
+   case 0:return (x+y)%2===0;
+   case 1:return y%2===0;
+   case 2:return x%3===0;
+   case 3:return (x+y)%3===0;
+   case 4:return (Math.floor(y/2)+Math.floor(x/3))%2===0;
+   case 5:var p=x*y;return p%2+p%3===0;
+   case 6:var p=x*y;return (p%2+p%3)%2===0;
+   case 7:return ((x+y)%2+(x*y)%3)%2===0;
+  }return false;
+ }
+ function formatBits(mask){
+  var dataBits=(0<<3)|mask; /* EC-Level M = 00 */
+  var rem=dataBits;
+  for(var i=0;i<10;i++)rem=(rem<<1)^(((rem>>9)&1)?0x537:0);
+  return (((dataBits<<10)|(rem&0x3FF))^0x5412)>>>0;
+ }
+ function build(mask){
+  var bm=baseMatrix(),m=bm.m,fn=bm.fn,idx=0;
+  for(var right=N-1;right>=1;right-=2){
+   if(right===6)right=5;
+   for(var vert=0;vert<N;vert++){
+    for(var j=0;j<2;j++){
+     var x=right-j;
+     var upward=((right+1)&2)===0;
+     var y=upward?N-1-vert:vert;
+     if(!fn[y][x]){
+      var bit=idx<allBits.length?allBits[idx++]:0;
+      if(maskBit(mask,x,y))bit^=1;
+      m[y][x]=bit;
+     }
+    }
+   }
+  }
+  var fmt=formatBits(mask);
+  function fbit(i){return (fmt>>>i)&1;}
+  for(var i=0;i<=5;i++)m[8][i]=fbit(i);
+  m[8][7]=fbit(6);m[8][8]=fbit(7);m[7][8]=fbit(8);
+  for(var i=9;i<15;i++)m[14-i][8]=fbit(i);
+  for(var i=0;i<8;i++)m[N-1-i][8]=fbit(i);
+  for(var i=8;i<15;i++)m[8][N-15+i]=fbit(i);
+  m[N-8][8]=1;
+  return m;
+ }
+ function penalty(m){
+  var score=0;
+  function runs(line){
+   var s=0,run=1;
+   for(var i=1;i<=line.length;i++){
+    if(i<line.length&&line[i]===line[i-1])run++;
+    else{if(run>=5)s+=3+(run-5);run=1;}
+   }return s;
+  }
+  for(var y=0;y<N;y++){score+=runs(m[y]);
+   var col=[];for(var x=0;x<N;x++)col.push(m[x][y]);score+=runs(col);}
+  for(var y=0;y<N-1;y++)for(var x=0;x<N-1;x++)
+   if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])score+=3;
+  var dark=0;m.forEach(function(r){r.forEach(function(v){dark+=v;});});
+  score+=Math.floor(Math.abs(dark*100/(N*N)-50)/5)*10;
+  return score;
+ }
+ var best=null,bestScore=1e9;
+ for(var mask=0;mask<8;mask++){var m=build(mask),s=penalty(m);if(s<bestScore){bestScore=s;best=m;}}
+ return best;
+}
+function drawQrAusweis(child){
+ var box=el("ausweisBox");if(!box||!child)return;
+ var code=(child.clubcard_code||"").toUpperCase();
+ if(!code){box.innerHTML=empty("Für dieses Kind ist noch kein Clubkarten-Code vergeben (Leitung/Mitarbeiter).");return;}
+ var matrix=qrMatrix(code);
+ if(!matrix){box.innerHTML=empty("Code zu lang für QR-Ausweis (max. 14 Zeichen, nur Buchstaben/Zahlen/-). Bitte kurzen Code wie FELIX-0001 vergeben.");return;}
+ box.innerHTML='<div class="ausweis" id="ausweisCard"><div class="ausweis-head">⭐ Felix Kids Club · Kinderausweis</div>'+
+  '<canvas id="ausweisCanvas" width="294" height="294" aria-label="QR-Code '+esc(code)+'"></canvas>'+
+  '<div class="ausweis-name">'+esc(child.first_name)+'</div><div class="ausweis-code">'+esc(code)+"</div>"+
+  '<div class="small">Beim Besuch zeigen oder Code nennen. Keine persönlichen Daten im QR-Code.</div></div>';
+ var cv=el("ausweisCanvas"),ctx=cv.getContext("2d"),cell=12,quiet=2;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,294,294);ctx.fillStyle="#111";
+ for(var y=0;y<21;y++)for(var x=0;x<21;x++)
+  if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+}
+/* --- Hilfe --- */
+function helpHtml(){
+ var r=role()||"gast";
+ var common=[
+  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei."],
+  ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
+  ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
+  ["Clubkarte","1 Stempel pro Besuch, bei 30 Stempeln bereitet Felix ein Geschenk vor. QR-Ausweis steht unter Mitglieder."],
+  ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
+  ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
+  ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];
+ var extra={
+  kind:["Für dich","Große Buttons: Clubkarte, Termine, Spiele und Geschichten. Geschichten kannst du vorlesen lassen."],
+  eltern:["Für Eltern","Du siehst nur dein eigenes Kind: Stempelstand, Termine, Anmeldung und Sprechtag."],
+  betreuer:["Für Betreuer","Du siehst nur zugeordnete Kinder, Abholung und Termine."],
+  mitarbeiter:["Für Mitarbeiter","QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
+  monika:["Für Monika","Nachhilfe-Anfragen stehen vorne, du bestätigst oder lehnst ab."],
+  micha:["Für Micha","Organisation, Termine, Aufgaben und Diensttausch-Bestätigung."],
+  admin:["Für Leitung","Freigaben auf Start, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
+  ehrenamt:["Für Ehrenamtliche","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."],
+  praktikant:["Für Praktikanten","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."]};
+ var rows=common.slice();
+ if(extra[r])rows.unshift(extra[r]);
+ return rows.map(function(x){return '<details class="event"><summary><b>'+esc(x[0])+"</b></summary><p>"+esc(x[1])+"</p></details>";}).join("");
+}
+function renderHelp(){var b=el("helpGuide");if(b)setHtml(b,helpHtml());}
+function renderOffline(){
+ var b=el("offlineInfo");if(!b)return;
+ b.textContent=navigator.onLine?"🟢 Online – Daten werden live aus Supabase geladen."
+  :"🔴 Offline – App-Oberfläche aus dem Geräte-Cache, Club-Daten erst wieder mit Internet.";
+}
+function renderFeedbackStars(){
+ var box=el("feedbackStars");if(!box)return;
+ var cur=el("feedbackRating").value;
+ var n=(cur.match(/⭐/g)||[]).length||5;
+ setHtml(box,[1,2,3,4,5].map(function(i){
+  return '<button type="button" class="star-btn'+(i<=n?" on":"")+'" data-faction="feedback-star" data-id="'+i+
+   '" aria-label="'+i+' Sterne" aria-checked="'+(i===n)+'">'+(i<=n?"⭐":"☆")+"</button>";}).join("")+
+  '<span class="small"> '+n+" von 5 Sternen</span>");
+}
+function renderShoppingPhotoOptions(){
+ var sel=el("shoppingPhotoItem");if(!sel)return;
+ var cur=sel.value;
+ var html=data.shopping_items.length?data.shopping_items.map(function(s){
+  return '<option value="'+esc(s.id)+'">'+esc(s.item)+(s.done?" (erledigt)":"")+"</option>";}).join("")
+  :'<option value="">Keine Einkaufs-Einträge</option>';
+ if(sel.innerHTML!==html)sel.innerHTML=html;
+ if(cur)sel.value=cur;
+ document.querySelectorAll(".shopping-photo-slot").forEach(function(slot){
+  var path=slot.dataset.path;if(!path||slot.dataset.loaded)return;slot.dataset.loaded="1";
+  if(mediaUrlCache[path]){slot.innerHTML='<img src="'+esc(mediaUrlCache[path])+'" alt="Einkauf-Foto" loading="lazy">';return;}
+  if(!session)return;
+  api("/storage/v1/object/sign/"+(CFG.storageBucket||"media")+"/"+path.split("/").map(encodeURIComponent).join("/"),
+   {method:"POST",body:{expiresIn:3600}})
+  .then(function(r){var url=SUPA_URL+"/storage/v1"+(r.signedURL||r.signedUrl||"");
+   if(r.signedURL||r.signedUrl){mediaUrlCache[path]=url;if(slot.isConnected)slot.innerHTML='<img src="'+esc(url)+'" alt="Einkauf-Foto" loading="lazy">';}})
+  .catch(function(){if(slot.isConnected)slot.innerHTML='<span class="small">Foto konnte nicht geladen werden.</span>';});
+ });
+}
+function renderFeatures(section){
+ if(section==="home"){renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
+ if(section==="membersView"){renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
+ if(section==="moreView"){renderShoppingPhotoOptions();}
+ if(section==="discoverView"){renderFeedbackStars();}
+ if(section==="settingsView"){renderHelp();renderOffline();}
+}
+/* --- Chat Auto-Refresh ohne Scroll-Sprung --- */
+var _chatPending=null,_chatTimer=null;
+function chatSignature(rows){return rows.map(function(m){return m.id+":"+m.status;}).join("|");}
+function refreshChat(manual){
+ if(!role()||!session)return Promise.resolve();
+ var active=document.querySelector("main section.active");
+ if(!manual&&(!active||active.id!=="chatView"||document.hidden))return Promise.resolve();
+ return rest("messages","select=*&order=created_at.asc&limit=500").then(function(rows){
+  rows=Array.isArray(rows)?rows:[];
+  if(chatSignature(rows)===chatSignature(data.messages)){
+   if(manual&&el("chatRefreshInfo"))el("chatRefreshInfo").textContent="Chat ist aktuell. Stand: "+new Date().toLocaleTimeString("de-DE");
+   return;
+  }
+  var typing=document.activeElement===el("msgText");
+  var nearBottom=window.innerHeight+window.scrollY>=document.body.scrollHeight-240;
+  if(!manual&&(typing||!nearBottom)){
+   _chatPending=rows;
+   setHtml(el("chatNewBadge"),'<button type="button" class="purple" data-faction="chat-show-new">💬 Neue Nachrichten anzeigen</button>');
+   return;
+  }
+  data.messages=rows;_chatPending=null;setHtml(el("chatNewBadge"),"");
+  renderChat();
+  if(el("chatRefreshInfo"))el("chatRefreshInfo").textContent="Chat automatisch aktualisiert: "+new Date().toLocaleTimeString("de-DE");
+ }).catch(function(){
+  if(manual&&el("chatRefreshInfo"))el("chatRefreshInfo").textContent="Chat konnte nicht aktualisiert werden (Internet/Berechtigung prüfen).";
+ });
+}
+function startChatAutoRefresh(){
+ if(_chatTimer)return;
+ _chatTimer=setInterval(function(){refreshChat(false);},20000);
+}
+/* --- Wetter Solingen (Open-Meteo, kostenlos, ohne Schlüssel) --- */
+function loadWeather(){
+ var box=el("weatherLive"),info=el("weatherInfo");
+ if(info)info.textContent="Wetter für Solingen wird geladen …";
+ fetch("https://api.open-meteo.com/v1/forecast?latitude=51.1657&longitude=7.0908&current=temperature_2m,precipitation,wind_speed_10m,weather_code&hourly=precipitation_probability,temperature_2m&forecast_days=2&timezone=Europe%2FBerlin")
+ .then(function(r){if(!r.ok)throw new Error("Wetterdienst nicht erreichbar");return r.json();})
+ .then(function(j){
+  var c=j.current||{};
+  var probs=(j.hourly&&j.hourly.precipitation_probability||[]).slice(0,12);
+  var maxProb=probs.length?Math.max.apply(null,probs):0;
+  var warn=[];
+  if(Number(c.precipitation)>0||maxProb>=60)warn.push("🌧️ Regen möglich: Jacke, feste Schuhe, ggf. Wechselkleidung.");
+  if(Number(c.wind_speed_10m)>=40)warn.push("💨 Starker Wind: Vorsicht draußen, lose Sachen sichern.");
+  if(Number(c.temperature_2m)>=28)warn.push("☀️ Heiß: Wasser, Sonnenschutz und Schattenpausen.");
+  if(Number(c.temperature_2m)<=2)warn.push("🧣 Kalt: warm anziehen, Mütze/Handschuhe.");
+  if(!warn.length)warn.push("✅ Keine besondere Wetter-Warnung für den Ausflug.");
+  if(box)box.innerHTML='<div class="event"><b>Wetter Solingen jetzt:</b> '+esc(c.temperature_2m)+" °C · Regen: "+
+   esc(c.precipitation)+" mm · Wind: "+esc(c.wind_speed_10m)+" km/h · Regenwahrscheinlichkeit nächste Stunden bis "+esc(maxProb)+"%<br>"+
+   warn.map(esc).join("<br>")+'<br><span class="small">Quelle: Open-Meteo, Stand '+esc(fmtDate(c.time))+"</span></div>";
+  if(info)info.textContent="Wetter geladen.";
+ })
+ .catch(function(){if(info)info.textContent="Wetter konnte nicht geladen werden (Internet prüfen). Eingetragener Hinweis oben gilt weiter.";});
+}
+/* --- Feature-Aktionen (eigener Listener, Freigabe unberührt) --- */
+var _featureBusy={};
+document.addEventListener("click",function(ev){
+ var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
+ if(!t||!t.closest)return;
+ var b=t.closest("[data-faction]");if(!b)return;
+ var a=b.dataset.faction,id=b.dataset.id;
+ var key=a+":"+id+":"+(b.dataset.kind||"");
+ if(_featureBusy[key])return;
+ function busy(p){_featureBusy[key]=true;var done=function(){delete _featureBusy[key];};
+  if(p&&p.then)p.then(done).catch(done);else done();}
+ if(a==="checkout"){
+  if(!isStaff())return;
+  var person=b.dataset.kind==="abgeholt"?(prompt("Abgeholt von (Name, optional):")||null):null;
+  busy(doUpdate("attendance",id,{checked_out_at:new Date().toISOString(),checkout_type:b.dataset.kind,
+   checked_out_by:uid(),pickup_person:person},"presenceInfo",
+   b.dataset.kind==="abgeholt"?"Als abgeholt markiert.":"Als allein gegangen markiert."));
+ }else if(a==="checkout-undo"){
+  if(!isStaff())return;
+  busy(doUpdate("attendance",id,{checked_out_at:null,checkout_type:null,checked_out_by:null,pickup_person:null},
+   "presenceInfo","Wieder als da markiert."));
+ }else if(a==="birthday-reminder"){
+  var c=data.children.filter(function(x){return x.id===id;})[0];var d=c&&nextBirthday(c);
+  if(d){var at=new Date(d);at.setDate(at.getDate()-1);at.setHours(9,0,0,0);
+   if(at<=new Date())at=new Date(Date.now()+3600000);
+   busy(Promise.resolve(createReminders("Geburtstag "+c.first_name+" am "+d.toLocaleDateString("de-DE"),
+    new Date(at.getTime()+86400000+3600000),null)));
+   alert("Geburtstags-Erinnerung wird gespeichert (Einstellungen → Erinnerungen).");}
+ }else if(a==="event-ics"){
+  var evr=data.events.filter(function(x){return x.id===id;})[0];
+  if(evr){downloadIcs([evr],"felix-termin.ics");if(el("icsInfo"))el("icsInfo").textContent="Kalender-Datei heruntergeladen (mit Erinnerung 1 Tag + 1 Stunde vorher).";}
+ }else if(a==="event-reminder"){
+  var evr2=data.events.filter(function(x){return x.id===id;})[0];
+  if(evr2)createReminders(evr2.title,new Date(evr2.starts_at),"icsInfo");
+ }else if(a==="speak-msg"){
+  var m=data.messages.filter(function(x){return x.id===id;})[0];if(m)speakText(m.body,"msgInfo");
+ }else if(a==="translate-msg"){
+  var m2=data.messages.filter(function(x){return x.id===id;})[0];if(!m2)return;
+  var target=el("chatTranslateLang")?el("chatTranslateLang").value:prefs.language;
+  var tr=translateBasis(m2.body,target);
+  _translations[id]=tr?("🌍 "+tr):"🌍 Basis-Übersetzung: Diese Nachricht enthält Wörter, die nicht im Wörterbuch stehen. Bitte Mitarbeiter/Eltern fragen.";
+  renderChat();
+ }else if(a==="chat-show-new"){
+  if(_chatPending){data.messages=_chatPending;_chatPending=null;}
+  setHtml(el("chatNewBadge"),"");renderChat();
+ }else if(a==="duty-swap"){
+  if(!needApproved("dutyInfo"))return;
+  var duty=data.duty_roster.filter(function(x){return x.id===id;})[0];if(!duty)return;
+  var note="Diensttausch-Wunsch: "+(duty.task||"Dienst")+" · "+fmtDate(duty.starts_at)+" · von "+profile.display_name;
+  busy(insert("staff_tasks",{task:note,category:"Organisation",assigned_name:"Micha"})
+   .then(function(){
+    return update("duty_roster",id,{swap_status:"angefragt",swap_requested_by:uid(),swap_note:note}).catch(function(){});
+   })
+   .then(function(){el("dutyInfo").textContent="Tausch angefragt. Micha/Leitung bestätigt.";return loadAll();})
+   .catch(function(e){el("dutyInfo").textContent=e.message;}));
+ }else if(a==="duty-swap-accept"){
+  if(!isStaff())return el("dutyInfo").textContent="Tausch bestätigen nur Mitarbeiter/Leitung (Micha).";
+  var duty2=data.duty_roster.filter(function(x){return x.id===id;})[0];if(!duty2)return;
+  var name=val("dutySwapName");
+  if(!name)return el("dutyInfo").textContent="Bitte oben Ersatzperson eintragen, dann bestätigen.";
+  busy(doUpdate("duty_roster",id,{task:(duty2.task||"Dienst")+" → "+name,swap_status:"bestätigt",swap_note:"Ersatz: "+name},
+   "dutyInfo","Diensttausch bestätigt: "+name));
+ }else if(a==="feedback-star"){
+  var n=Number(id);
+  var labels={5:"⭐⭐⭐⭐⭐ sehr gut",4:"⭐⭐⭐⭐ gut",3:"⭐⭐⭐ okay",2:"⭐⭐ verbessern",1:"⭐ nicht gut"};
+  el("feedbackRating").value=labels[n]||labels[5];
+  renderFeedbackStars();
+ }
+});
+function bindFeatures(){
+ on("icsAllBtn","click",function(){
+  if(!data.events.length)return el("icsInfo").textContent="Noch keine Termine eingetragen.";
+  downloadIcs(data.events,"felix-termine.ics");
+  el("icsInfo").textContent="Alle Termine als Kalender-Datei heruntergeladen.";
+ });
+ on("chatRefreshBtn","click",function(){refreshChat(true);});
+ on("ausweisBtn","click",function(){drawQrAusweis(selectedChild("ausweisChild"));});
+ on("ausweisPrintBtn","click",function(){
+  var cv=el("ausweisCanvas");
+  if(!cv){drawQrAusweis(selectedChild("ausweisChild"));cv=el("ausweisCanvas");}
+  if(!cv)return;
+  var c=selectedChild("ausweisChild");
+  var w=window.open("","_blank");
+  if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
+  w.document.write("<html><head><title>Felix Kinderausweis</title></head><body style='font-family:sans-serif;text-align:center'>"+
+   "<h1>⭐ Felix Kids Club</h1><h2>Kinderausweis</h2><img src='"+cv.toDataURL("image/png")+"' width='320'>"+
+   "<h2>"+esc(c?c.first_name:"")+"</h2><p style='font-size:24px'>"+esc(c&&c.clubcard_code||"")+"</p>"+
+   "<p>QR-Code enthält nur den Clubkarten-Code.</p><script>window.onload=function(){window.print()}<\/script></body></html>");
+  w.document.close();
+ });
+ on("shoppingPhotoBtn","click",function(){
+  if(!needApproved("shoppingInfo"))return;
+  if(!isStaff())return el("shoppingInfo").textContent="Einkauf-Foto nur Mitarbeiter/Leitung.";
+  var itemId=el("shoppingPhotoItem").value,f=el("shoppingPhotoFile").files[0];
+  if(!itemId)return el("shoppingInfo").textContent="Bitte Einkaufs-Eintrag wählen.";
+  if(!f)return el("shoppingInfo").textContent="Bitte Foto auswählen.";
+  if(f.size>10*1024*1024)return el("shoppingInfo").textContent="Foto zu groß (max. 10 MB).";
+  if(f.type.indexOf("image/")!==0)return el("shoppingInfo").textContent="Bitte ein Foto (Bild) auswählen.";
+  var path="shopping/"+uid()+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]+/g,"_");
+  el("shoppingInfo").textContent="Foto wird hochgeladen …";
+  fetch(SUPA_URL+"/storage/v1/object/"+(CFG.storageBucket||"media")+"/"+path,{method:"POST",
+   headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":f.type},body:f})
+  .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(errText(r.status,{message:t}));});
+   return update("shopping_items",itemId,{photo_path:path,done:true,done_by:uid(),done_at:new Date().toISOString()});})
+  .then(function(){el("shoppingInfo").textContent="Foto gespeichert, Einkauf als erledigt markiert.";return loadAll();})
+  .catch(function(e){el("shoppingInfo").textContent=e.message+" (Falls Spalte fehlt: SQL-Block Features 22.12. ausführen.)";});
+ });
+ on("weatherFetchBtn","click",loadWeather);
+ on("reportPrint","click",function(){
+  if(!isAdmin())return alert("Monatsbericht nur für Leitung/Admin (Felix, Sybila, Dustin).");
+  var w=window.open("","_blank");
+  if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
+  w.document.write("<html><head><title>Felix Monatsbericht</title><style>body{font-family:sans-serif;margin:40px}pre{white-space:pre-wrap;font-size:16px;line-height:1.6}</style></head><body>"+
+   "<h1>⭐ Felix Kids Club – Monatsbericht</h1><pre>"+esc(reportText())+"</pre>"+
+   "<p>Breidbacher Tor 9, 42651 Solingen</p><script>window.onload=function(){window.print()}<\/script></body></html>");
+  w.document.close();
+ });
+ on("helpReadBtn","click",function(){
+  speakText("Hilfe Felix Kids Club. "+helpHtml().replace(/<[^>]+>/g," "),null);});
+ on("helpStopBtn","click",function(){if(window.speechSynthesis)speechSynthesis.cancel();});
+ on("offlineRetryBtn","click",function(){
+  renderOffline();
+  if(navigator.onLine)loadAll().then(function(){el("offlineInfo").textContent="🟢 Online – Daten neu geladen.";});
+  else el("offlineInfo").textContent="🔴 Weiter offline. App-Oberfläche bleibt nutzbar, Daten brauchen Internet.";
+ });
+ window.addEventListener("online",renderOffline);
+ window.addEventListener("offline",renderOffline);
+ startChatAutoRefresh();
+}
+
+
 function init(){
- bind();addStaffForms();
+ bind();addStaffForms();bindFeatures();
  el("onlineBadge").textContent=navigator.onLine?"🟢 Online":"🔴 Offline";
  if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)
   navigator.serviceWorker.register("sw.js").catch(function(){});
