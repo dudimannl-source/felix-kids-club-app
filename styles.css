@@ -85,3 +85,19 @@ main{overflow-anchor:none}
 #gallery video,#mediaPreview video{aspect-ratio:16/9;display:block}
 nav{transform:translateZ(0);will-change:auto}
 .card{contain:layout style}
+
+/* Freigabe-Button Reparatur 22.12.2026 */
+[hidden]{display:none!important}
+.card{contain:none}
+nav{z-index:50}
+main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.card,.member,.event{scroll-margin-bottom:130px}
+#accountsSection{position:relative;z-index:1;padding-bottom:8px}
+.account-info{font-size:17px;font-weight:700;min-height:24px;margin:8px 0}
+.account-pending-count{background:#fff8e1;border:2px solid #ffb300;border-radius:14px;padding:12px;color:#263238}
+.account-row{position:relative;padding:14px}
+.account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.account-actions button{flex:1 1 170px;min-height:60px;padding:16px 20px;font-size:19px;margin:0;position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,138,0,.35)}
+.account-actions button:active{transform:scale(.98)}
+.account-actions button.busy{opacity:.75}
+button[data-action]{pointer-events:auto;touch-action:manipulation}

@@ -179,14 +179,22 @@ function render(){
 }
 function renderAccounts(){
  var box=el("accountList");if(!box)return;
- if(!isStaff()){box.innerHTML=empty(profile?"Freigaben sehen nur Mitarbeiter/Leitung.":"Noch keine Einträge.");return;}
+ if(!isStaff()){setHtml(box,empty(profile?"Freigaben sehen nur Mitarbeiter/Leitung.":"Noch keine Einträge."));return;}
  var pending=data.profiles.filter(function(p){return p.status==="pending";});
- box.innerHTML=(loadErrors.profiles?empty(loadErrors.profiles):"")+
-  listHtml(data.profiles,function(p){
-   return '<div class="member"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(p.status)+
-   (isAdmin()&&p.status!=="approved"?actionBtn("approve-profile",p.id,"Freigeben","green"):"")+
-   (isAdmin()&&p.status!=="rejected"?actionBtn("reject-profile",p.id,"Ablehnen / sperren","grey"):"")+"</div>";
-  },"Noch keine Konten.")+(pending.length?'<p class="small">'+pending.length+" Konto/Konten warten auf Freigabe.</p>":"");
+ var order={pending:0,approved:1,rejected:2};
+ var sorted=data.profiles.slice().sort(function(a,b){return (order[a.status]==null?3:order[a.status])-(order[b.status]==null?3:order[b.status])||String(a.display_name||"").localeCompare(String(b.display_name||""));});
+ var statusLabel={pending:"⏳ wartet auf Freigabe",approved:"✅ freigegeben",rejected:"🔒 abgelehnt/gesperrt"};
+ /* setHtml-Cache: unveränderte Liste wird NICHT neu gebaut, sonst geht ein
+    laufender Fingertipp auf dem Button verloren (Button wird ersetzt). */
+ setHtml(box,(loadErrors.profiles?empty(loadErrors.profiles):"")+
+  (pending.length?'<p class="account-pending-count"><b>'+pending.length+" Konto/Konten warten auf Freigabe.</b></p>":'<p class="small">Kein Konto wartet gerade auf Freigabe.</p>')+
+  listHtml(sorted,function(p){
+   var actions="";
+   if(isAdmin()&&p.status!=="approved")actions+='<button type="button" class="green approve-btn" data-action="approve-profile" data-id="'+esc(p.id)+'">✅ Freigeben</button>';
+   if(isAdmin()&&p.status!=="rejected")actions+='<button type="button" class="grey reject-btn" data-action="reject-profile" data-id="'+esc(p.id)+'">Ablehnen / sperren</button>';
+   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(statusLabel[p.status]||p.status)+
+   (actions?'<div class="account-actions">'+actions+"</div>":"")+"</div>";
+  },"Noch keine Konten."));
 }
 function renderStats(){
  var present=data.attendance.filter(function(a){return a.visit_date===today();}).length;
@@ -545,9 +553,9 @@ function doInsert(table,row,infoId,okText){
  .catch(function(e){if(infoId)el(infoId).textContent=e.message;return false;});
 }
 function doUpdate(table,id,patch,infoId,okText,key){
- if(!needApproved(infoId))return Promise.resolve();
- return update(table,id,patch,key).then(function(){if(infoId)el(infoId).textContent=okText||"Gespeichert.";return loadAll();})
- .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);});
+ if(!needApproved(infoId))return Promise.resolve(false);
+ return update(table,id,patch,key).then(function(){if(infoId&&el(infoId))el(infoId).textContent=okText||"Gespeichert.";return loadAll().then(function(){return true;});})
+ .catch(function(e){if(infoId&&el(infoId))el(infoId).textContent="⚠️ "+e.message;else alert(e.message);return false;});
 }
 
 /* ---------- Supabase Auth: echtes Anmelden ---------- */
@@ -624,17 +632,44 @@ function checkin(childId,infoId){
  .then(function(){if(infoId)el(infoId).textContent="Check-in gespeichert: Anwesenheit + 1 Stempel.";return loadAll();})
  .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);});
 }
+var _busyActions={};
 document.addEventListener("click",function(ev){
- var goto=ev.target.closest("[data-goto]");if(goto){showView(goto.dataset.goto);return;}
- var qr=ev.target.closest("[data-qr]");if(qr){el("qrCode").value=qr.dataset.qr;return;}
- var tpl=ev.target.closest("[data-template]");
+ var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
+ if(!t||!t.closest)return;
+ var goto=t.closest("[data-goto]");if(goto){showView(goto.dataset.goto);return;}
+ var qr=t.closest("[data-qr]");if(qr){el("qrCode").value=qr.dataset.qr;return;}
+ var tpl=t.closest("[data-template]");
  if(tpl){download("felix-"+tpl.dataset.template.toLowerCase()+".txt","Felix Kids Club – "+tpl.dataset.template+"\nBreidbacher Tor 9, 42651 Solingen\nName des Kindes:\nGeburtsdatum:\nEltern/Betreuer:\nTelefon:\nFotoerlaubnis: ja / nein\nUnterschrift:\n");return;}
- var b=ev.target.closest("[data-action]");if(!b)return;
- if(b.disabled)return;b.disabled=true;setTimeout(function(){b.disabled=false;},1500);
+ var b=t.closest("[data-action]");if(!b)return;
  var a=b.dataset.action,id=b.dataset.id;
+ /* Freigabe/Ablehnung: Sperre nur für genau diese Aktion+Konto und nur,
+    solange sie läuft. Kein pauschales 1,5-s-Disabled, das wie
+    "Button geht nicht" wirkt. Rückmeldung direkt bei den Konten. */
+ if(a==="approve-profile"||a==="reject-profile"){
+  var busyKey=a+":"+id;
+  if(_busyActions[busyKey]||b.disabled)return;
+  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung/Admin (Felix, Sybila, Dustin) kann Konten freigeben.";return;}
+  var prof=data.profiles.filter(function(p){return p.id===id;})[0];
+  var name=prof?prof.display_name:"Konto";
+  _busyActions[busyKey]=true;
+  var oldLabel=b.textContent;
+  b.disabled=true;b.classList.add("busy");
+  b.textContent=a==="approve-profile"?"⏳ Wird freigegeben …":"⏳ Wird abgelehnt …";
+  if(el("accountInfo"))el("accountInfo").textContent=a==="approve-profile"?("Freigabe für "+name+" läuft …"):("Ablehnung für "+name+" läuft …");
+  var patch=a==="approve-profile"?{status:"approved",approved_by:uid(),approved_at:new Date().toISOString()}:{status:"rejected"};
+  var okText=a==="approve-profile"?("✅ "+name+" ist jetzt freigegeben."):("🔒 "+name+" wurde abgelehnt/gesperrt.");
+  var done=function(){delete _busyActions[busyKey];
+   /* Button kann durch Neu-Rendern ersetzt sein: nur anfassen, wenn noch im DOM */
+   if(b.isConnected){b.disabled=false;b.classList.remove("busy");b.textContent=oldLabel;}};
+  doUpdate("profiles",id,patch,"accountInfo",okText).then(function(ok){
+   done();
+   if(ok&&el("accountInfo"))el("accountInfo").textContent=okText;
+   if(ok)authInfo(okText);
+  }).catch(done);
+  return;
+ }
+ if(b.disabled)return;b.disabled=true;setTimeout(function(){if(b.isConnected)b.disabled=false;},1500);
  var map={
-  "approve-profile":function(){doUpdate("profiles",id,{status:"approved",approved_by:uid(),approved_at:new Date().toISOString()},"authInfo","Konto freigegeben.");},
-  "reject-profile":function(){doUpdate("profiles",id,{status:"rejected"},"authInfo","Konto abgelehnt/gesperrt.");},
   "join-event":function(){var evr=data.events.filter(function(x){return x.id===id;})[0];
     var taken=data.registrations.filter(function(r){return r.event_id===id&&r.status==="zugesagt";}).length;
     var child=selectedChild("holidayChild");
