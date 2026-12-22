@@ -110,16 +110,23 @@ function showView(id,scroll){
  var allowed=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
  if(allowed.indexOf(id)<0)id="home";
  if(id!=="qrView"&&qrStream)stopQr();
- document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
- document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
- if(scroll!==false)window.scrollTo(0,0);
+ var cur=document.querySelector("main section.active");
+ if(!cur||cur.id!==id){
+  document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
+  if(typeof renderSection==="function")renderSection(id);
+  if(scroll!==false)window.scrollTo({top:0,left:0,behavior:"instant"});
+ }
 }
 function listHtml(rows,fn,emptyText){return rows&&rows.length?rows.map(fn).join(""):empty(emptyText);}
+var _htmlCache=new WeakMap();
+function setHtml(node,html){if(!node)return;html=String(html==null?"":html);if(_htmlCache.get(node)===html)return;_htmlCache.set(node,html);node.innerHTML=html;}
+function setText(node,text){if(node&&node.textContent!==text)node.textContent=text;}
 function actionBtn(action,id,label,cls){return '<button type="button" class="'+(cls||"secondary")+'" data-action="'+action+'" data-id="'+esc(id)+'">'+esc(label)+"</button>";}
 function fillChildSelect(id,allowEmpty){
- var s=el(id);if(!s)return;var cur=s.value;
- s.innerHTML=(allowEmpty?'<option value="">Bitte wählen</option>':"")+
+ var s=el(id);if(!s)return;var cur=s.value;var _h=(allowEmpty?'<option value="">Bitte wählen</option>':"")+
   (data.children.length?data.children.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.first_name)+(c.clubcard_code?" ("+esc(c.clubcard_code)+")":"")+"</option>";}).join(""):'<option value="">Noch keine Kinder eingetragen</option>');
+ if(s.innerHTML!==_h)s.innerHTML=_h;
  if(cur)s.value=cur;
 }
 
@@ -131,8 +138,15 @@ var I18N={
 function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
  document.querySelectorAll("[data-i18n]").forEach(function(n){var k=n.dataset.i18n;if(dict[k])n.textContent=dict[k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){var k=n.dataset.i18nPh;if(dict[k])n.placeholder=dict[k];});}
+function renderSection(id){
+ var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:renderSettings};
+ if(map[id])map[id]();
+}
 function render(){
- var scrollY=window.scrollY||0;
+ var ae=document.activeElement,focusId=ae&&ae.id?ae.id:null,selStart=null,selEnd=null;
+ try{selStart=ae.selectionStart;selEnd=ae.selectionEnd;}catch(e){}
+ var main=document.querySelector("main"),lockH=main?main.offsetHeight:0;
+ if(main&&lockH)main.style.minHeight=lockH+"px";
  var r=role();
  document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(r?"role-"+r:"");
  applyI18n();
@@ -141,12 +155,12 @@ function render(){
  el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation":"Eltern · Kinder ab 11 · Mitarbeiter"));
  var g=r?GREET[r]:["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
  el("roleGreeting").textContent=g[0];el("roleIntro").textContent=g[1];
- el("roleTiles").innerHTML=r?(TILES[r]||[]).map(function(t){return '<button class="tile" data-goto="'+t[2]+'"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche.");
+ setHtml(el("roleTiles"),r?(TILES[r]||[]).map(function(t){return '<button class="tile" data-goto="'+t[2]+'"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
  var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Supabase verbunden. Bitte einloggen oder registrieren.");
- el("sessionInfo").innerHTML=profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.status==="pending"?" – wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.";
+ setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.status==="pending"?" – wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
  el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
@@ -158,11 +172,10 @@ function render(){
  waiting.hidden=!loggedIn||approved;
  waiting.innerHTML=!loggedIn||approved?"":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila/Dustin) kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila/Dustin).</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila/Dustin) informieren.");
  if(loggedIn){el("loginPassword").value="";el("regPassword").value="";el("regPassword2").value="";}
- renderAccounts();renderStats();renderTeam();renderEvents();renderMembers();renderCare();renderBirthdays();
- renderQr();renderChat();renderCard();renderMedia();renderMore();renderClub();renderDiscover();renderSettings();
  var active=document.querySelector("main section.active");
- showView(active?active.id:"home",false);
- if(scrollY)window.scrollTo(0,scrollY);
+ renderSection(active?active.id:"home");
+ if(main)requestAnimationFrame(function(){main.style.minHeight="";});
+ if(focusId){var n=el(focusId);if(n&&document.activeElement!==n){try{n.focus({preventScroll:true});if(selStart!=null&&n.setSelectionRange)n.setSelectionRange(selStart,selEnd);}catch(e){}}}
 }
 function renderAccounts(){
  var box=el("accountList");if(!box)return;
@@ -188,7 +201,7 @@ function renderStats(){
  var days=[0,1,2,3,4,5,6].map(function(d){var dt=new Date();dt.setDate(dt.getDate()-d);var iso=dt.toISOString().slice(0,10);
   return{label:dt.toLocaleDateString("de-DE",{weekday:"short"}),n:data.attendance.filter(function(a){return a.visit_date===iso;}).length};}).reverse();
  var max=Math.max.apply(null,days.map(function(x){return x.n;}).concat([1]));
- el("visitorStats").innerHTML='<div class="stat"><b>'+present+"</b>Heute</div>"+'<div class="stat"><b>'+data.attendance.length+"</b>Anwesenheiten gesamt</div>";
+ setHtml(el("visitorStats"),'<div class="stat"><b>'+present+"</b>Heute</div>"+'<div class="stat"><b>'+data.attendance.length+"</b>Anwesenheiten gesamt</div>");
  el("statsChart").innerHTML=days.map(function(x){return '<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar"><i style="width:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+"</b></div>";}).join("");
 }
 function renderTeam(){
@@ -253,7 +266,7 @@ function renderMembers(){
 }
 function renderCare(){
  var allowed=isStaff()||role()==="betreuer";
- el("careLocked").innerHTML=allowed?"":empty("Dieser Bereich ist nur für berechtigte Mitarbeiter/Leitung und zuständige Betreuer.");
+ setHtml(el("careLocked"),allowed?"":empty("Dieser Bereich ist nur für berechtigte Mitarbeiter/Leitung und zuständige Betreuer."));
  el("careForm").style.display=allowed?"":"none";
  if(!allowed)return;
  el("careSummary").innerHTML=listHtml(data.child_care_info,function(x){
@@ -303,10 +316,10 @@ function renderCard(){
  var c=selectedChild("cardChild");
  if(!c){el("stampText").textContent="Noch kein Kind eingetragen.";el("stamps").innerHTML="";el("giftBox").innerHTML="";el("giftTasks").innerHTML="";el("giftStatus").innerHTML="";el("giftLog").innerHTML=empty("Noch keine Einträge.");return;}
  var n=stampsOf(c.id);
- el("stampText").innerHTML="<b>"+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+(c.clubcard_code?" · "+esc(c.clubcard_code):"");
+ setHtml(el("stampText"),"<b>"+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+(c.clubcard_code?" · "+esc(c.clubcard_code):""));
  var html="";for(var i=1;i<=30;i++)html+='<div class="stamp'+(i<=n?" on":"")+'">'+(i<=n?"⭐":i)+"</div>";
- el("stamps").innerHTML=html;
- el("giftBox").innerHTML=n>=30?'<p class="gift">🎁 30 Stempel erreicht! Geschenk wird vorbereitet.</p>':"";
+ setHtml(el("stamps"),html);
+ setHtml(el("giftBox"),n>=30?'<p class="gift">🎁 30 Stempel erreicht! Geschenk wird vorbereitet.</p>':"");
  var reqs=data.gift_requests.filter(function(g){return g.child_id===c.id;});
  el("giftTasks").innerHTML=isStaff()?listHtml(reqs.filter(function(g){return g.status!=="uebergeben";}),function(g){
   return '<p class="gift">🎁 Aufgabe für Felix: Geschenk für '+esc(c.first_name)+" aussuchen · Status: "+esc(g.status)+(g.gift_name?" · "+esc(g.gift_name):"")+"</p>";
@@ -340,7 +353,7 @@ function renderMedia(){
  },"Keine Medien warten auf Freigabe."):empty("Moderation nur für Mitarbeiter/Leitung.");
 }
 
-function simpleList(id,rows,fn,emptyText){if(el(id))el(id).innerHTML=listHtml(rows,fn,emptyText);}
+function simpleList(id,rows,fn,emptyText){setHtml(el(id),listHtml(rows,fn,emptyText));}
 function renderMore(){
  simpleList("polls",data.polls,function(p){
   var opts=Array.isArray(p.options)?p.options:["Ja","Nein"];
@@ -431,7 +444,7 @@ function reportText(){
  "\nSpenden eingetragen: "+data.donations.length+" ("+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €)\nGeschenke übergeben: "+data.gift_log.length;
 }
 function renderReport(){
- el("monthlyReport").innerHTML=isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung/Admin (Felix, Sybila, Dustin).");
+ setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung/Admin (Felix, Sybila, Dustin)."));
  el("reportDownload").disabled=!isAdmin();
 }
 
@@ -997,7 +1010,7 @@ function bind(){
   if(isInstalled()){hideInstallButtons();return;}
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(c){deferredInstall=null;if(c&&c.outcome==="accepted")hideInstallButtons();});}
   else{showView("settingsView");el("installInfo").textContent="Bitte Anleitung unten folgen: Android Chrome ⋮ Menü → App installieren. iPhone Safari Teilen → Zum Home-Bildschirm.";
-   var c=el("installCard");if(c)c.scrollIntoView({behavior:"smooth"});}
+   var c=el("installCard");if(c)c.scrollIntoView({behavior:"instant",block:"start"});}
  }
  on("installBtn","click",install);on("installBtn2","click",install);
  function downloadApp(){
