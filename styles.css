@@ -80,7 +80,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}
 body{overflow-anchor:none;overscroll-behavior-y:auto}
 *{scroll-behavior:auto!important}
 main{overflow-anchor:none}
-.logo{aspect-ratio:1479/738;object-fit:contain;display:block}
+.logo{aspect-ratio:1800/860;object-fit:contain;display:block}
 #gallery img,#mediaPreview img{aspect-ratio:4/3;object-fit:cover;width:100%;display:block;background:#eceff1}
 #gallery video,#mediaPreview video{aspect-ratio:16/9;display:block}
 nav{transform:translateZ(0);will-change:auto}
