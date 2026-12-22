@@ -14,17 +14,19 @@
 <section id="home" class="active">
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><div id="roleTiles" class="tiles"></div>
 <p class="small">Deine Ansicht richtet sich nach deiner Rolle in Supabase (Kind, Eltern, Betreuer, Mitarbeiter, Leitung).</p></div>
-<div class="card"><h2>🔐 Registrierung & Login</h2>
-<p class="small"><b>Anmeldung mit E-Mail + Passwort (Supabase Auth).</b> Nach der Registrierung kommt eine <b>Bestätigungs-E-Mail</b> – bitte Link anklicken (auch Spam prüfen). Danach gibt die Leitung (Felix/Sybila/Dustin) dein Konto frei; bis dahin siehst du keine Daten. Kinderkonto erst ab 11, jüngere Kinder nur über Eltern.</p><p id="supaStatus" class="small" aria-live="polite"></p>
+<div class="card" id="authCard"><h2 id="authTitle">🔐 Registrierung & Login</h2>
+<p class="small" id="authIntro"><b>Anmeldung mit E-Mail + Passwort (Supabase Auth).</b> Nach der Registrierung kommt eine <b>Bestätigungs-E-Mail</b> – bitte Link anklicken (auch Spam prüfen). Danach gibt die Leitung (Felix/Sybila/Dustin) dein Konto frei; bis dahin siehst du keine Daten. Kinderkonto erst ab 11, jüngere Kinder nur über Eltern.</p><p id="supaStatus" class="small" aria-live="polite"></p>
 <p id="sessionInfo" aria-live="polite"></p>
-<div class="row"><button id="logoutBtn" class="grey">Logout</button></div>
+<div class="row" id="logoutRow" hidden><button id="logoutBtn" class="grey">Logout</button></div>
+<p id="authInfo" class="small" aria-live="polite"></p>
+<div id="authWaiting" class="event" hidden></div>
+<div id="authForms" hidden>
 <h3>Login</h3>
 <label>E-Mail-Adresse</label><input id="loginId" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
 <label>Passwort</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Passwort">
 <label class="check"><input type="checkbox" id="showLoginPassword"> Passwort anzeigen</label>
 <button id="loginBtn" class="green">Einloggen</button>
 <button id="forgotBtn" class="secondary">Passwort vergessen</button>
-<p id="authInfo" class="small" aria-live="polite"></p>
 <h3>Registrierung</h3>
 <label>Name</label><input id="regName" autocomplete="name" placeholder="Name">
 <label>E-Mail-Adresse</label><input id="regId" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
@@ -44,7 +46,8 @@
 <p id="passwordStrength" class="small" aria-live="polite">Passwortstärke: –</p>
 <button id="registerBtn" class="purple">Registrieren</button>
 <p class="small">Nach der Registrierung muss ein Admin/Mitarbeiter das Konto freigeben. Kinderkonto nur ab 11 Jahren, jüngere Kinder nur über Eltern.</p>
-<h3>Konten & Freigaben</h3><div id="accountList"></div></div>
+</div>
+<div id="accountsSection" hidden><h3>Konten & Freigaben</h3><div id="accountList"></div></div></div>
 <div class="card"><h2>Dashboard</h2><div id="stats" class="grid"></div><h3 data-i18n="badges">Abzeichen</h3><div id="badges"></div>
 <p class="small" data-i18n="spondGoal">Ziel: Spond ersetzen, wenn diese App im Alltag besser ist. Bis dahin bleibt Spond als Übergang verlinkt.</p>
 <p><a class="btn purple" href="https://spond.com/invite/RNHNH" target="_blank" rel="noopener">Spond-Übergang öffnen</a></p>

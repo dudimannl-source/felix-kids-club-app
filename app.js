@@ -119,6 +119,16 @@ function render(){
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Supabase verbunden. Bitte einloggen oder registrieren.");
  el("sessionInfo").innerHTML=profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.status==="pending"?" – wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.";
  el("logoutBtn").disabled=!session;
+ var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
+ el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
+ el("authIntro").hidden=loggedIn;
+ el("authForms").hidden=loggedIn;
+ el("logoutRow").hidden=!loggedIn;
+ el("accountsSection").hidden=!approved||!isStaff();
+ var waiting=el("authWaiting");
+ waiting.hidden=!loggedIn||approved;
+ waiting.innerHTML=!loggedIn||approved?"":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila/Dustin) kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila/Dustin).</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila/Dustin) informieren.");
+ if(loggedIn){el("loginPassword").value="";el("regPassword").value="";el("regPassword2").value="";}
  renderAccounts();renderStats();renderTeam();renderEvents();renderMembers();renderCare();renderBirthdays();
  renderQr();renderChat();renderCard();renderMedia();renderMore();renderClub();renderDiscover();renderSettings();
  var active=document.querySelector("main section.active");
@@ -887,9 +897,38 @@ function bind(){
   .catch(function(e){el("pushInfo").textContent=e.message;});
  });
  var deferredInstall=null;
- window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;});
+ function isInstalled(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+   ||window.navigator.standalone===true
+   ||(window.matchMedia&&window.matchMedia("(display-mode: fullscreen)").matches)
+   ||(window.matchMedia&&window.matchMedia("(display-mode: minimal-ui)").matches);
+ }
+ function hideInstallButtons(){
+  ["installBtn","downloadAppBtn","installBtn2","downloadAppBtn2","installCard"].forEach(function(id){
+   var b=el(id);if(b)b.style.display="none";
+  });
+ }
+ function updateInstallVisibility(){
+  if(isInstalled()){hideInstallButtons();return;}
+  if(navigator.getInstalledRelatedApps){
+   navigator.getInstalledRelatedApps().then(function(apps){
+    if(apps&&apps.length)hideInstallButtons();
+   }).catch(function(){});
+  }
+ }
+ updateInstallVisibility();
+ if(window.matchMedia){
+  ["standalone","fullscreen","minimal-ui"].forEach(function(m){
+   var mq=window.matchMedia("(display-mode: "+m+")");
+   if(mq.addEventListener)mq.addEventListener("change",updateInstallVisibility);
+   else if(mq.addListener)mq.addListener(updateInstallVisibility);
+  });
+ }
+ window.addEventListener("appinstalled",function(){deferredInstall=null;hideInstallButtons();});
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;updateInstallVisibility();});
  function install(){
-  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;});}
+  if(isInstalled()){hideInstallButtons();return;}
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(c){deferredInstall=null;if(c&&c.outcome==="accepted")hideInstallButtons();});}
   else{showView("settingsView");el("installInfo").textContent="Bitte Anleitung unten folgen: Android Chrome ⋮ Menü → App installieren. iPhone Safari Teilen → Zum Home-Bildschirm.";
    var c=el("installCard");if(c)c.scrollIntoView({behavior:"smooth"});}
  }
