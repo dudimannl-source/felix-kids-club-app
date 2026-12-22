@@ -96,10 +96,33 @@ var TILES={
  betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"]],
  monika:[["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
  micha:[["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["🛡️","Freigaben","home","accountsSection"],["🎁","Geschenke","cardView","giftTasks"],["📊","Monatsbericht","clubView","monthlyReport"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
+ admin:[["🛡️","Freigaben","home","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
 TILES.mitarbeiter=[["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
 TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
+
+var AREA_SEARCH=[
+ ["🛡️ Freigaben","home","accountsSection","freigabe freigeben konto konten wartend admin leitung",1],
+ ["🎁 Geschenke","cardView","giftTasks","geschenk 30 stempel felix",0],
+ ["📊 Monatsbericht","clubView","monthlyReport","monatsbericht bericht pdf drucken",1],
+ ["📚 Nachhilfe","clubView","tutorList","nachhilfe hausaufgaben monika",0],
+ ["🗣️ Sprechtag","clubView","sprechtagList","sprechtag eltern gespraech termin",0],
+ ["💝 Spenden","clubView","donationGoals","spenden spende freiwillig sponsor",0],
+ ["🧑‍🏫 Dienstplan","moreView","dutyList","dienstplan dienst tausch micha",0],
+ ["🛒 Einkaufsliste","moreView","shoppingList","einkauf material liste",0],
+ ["🧦 Fundbüro","moreView","lostList","fundbuero fund verloren",0],
+ ["✅ Aufgaben","moreView","tasks","aufgaben aufgabe todo",0],
+ ["📷 QR-Check-in","qrView","qrCodes","qr checkin check-in anwesenheit scannen",1],
+ ["👥 Mitglieder","membersView","members","mitglieder kinder anwesenheit abholung",0],
+ ["📅 Termine","eventsView","events","termine termin ausflug ferien anmeldung",0],
+ ["💬 Chat","chatView","messages","chat nachrichten moderation",0],
+ ["⭐ Clubkarte","cardView","stamps","clubkarte stempel punkte",0],
+ ["📷 Fotos & Videos","mediaView","gallery","fotos videos galerie medien",0],
+ ["🌈 Spiele & Geschichten","discoverView","storyText","spiele geschichten entdecken quiz",0],
+ ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybila dustin monika micha yvonne",0],
+ ["📊 Excel-Export","settingsView","exportXlsx","excel export anmeldungen xlsx csv",1],
+ ["❓ Hilfe","settingsView","helpGuide","hilfe anleitung erklaerung",0],
+ ["⚙️ Einstellungen","settingsView","","einstellungen sprache dark mode push offline",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
@@ -157,7 +180,7 @@ function fillChildSelect(id,allowEmpty){
 }
 
 var I18N={
- de:{role:"Rolle",search:"Suche",searchPh:"Global suchen: Kind, Termin, Aufgabe, Dokument…",badges:"Abzeichen",spondGoal:"Ziel: Spond ersetzen, wenn diese App im Alltag besser ist. Bis dahin bleibt Spond als Übergang verlinkt.",visitorStats:"Besucher-Statistik",quizQ:"Wann ist Offene Tür?",check:"Antwort prüfen",events:"Termine & Ausflüge",holiday:"Ferienprogramm-Anmeldung",members:"Mitglieder & Anwesenheit",birthdays:"Geburtstagskalender",chat:"Gruppen-Chat",send:"Senden",clubcard:"Clubkarte",media:"Fotos & Videos",polls:"Umfragen",tasks:"Aufgaben für Mitarbeiter",home:"Start",membersShort:"Mitglieder",more:"Mehr",settings:"Einstellungen"},
+ de:{role:"Rolle",search:"Suche",searchPh:"Suchen: Kind, Termin, Freigaben, Aufgabe …",badges:"Abzeichen",spondGoal:"Ziel: Spond ersetzen, wenn diese App im Alltag besser ist. Bis dahin bleibt Spond als Übergang verlinkt.",visitorStats:"Besucher-Statistik",quizQ:"Wann ist Offene Tür?",check:"Antwort prüfen",events:"Termine & Ausflüge",holiday:"Ferienprogramm-Anmeldung",members:"Mitglieder & Anwesenheit",birthdays:"Geburtstagskalender",chat:"Gruppen-Chat",send:"Senden",clubcard:"Clubkarte",media:"Fotos & Videos",polls:"Umfragen",tasks:"Aufgaben für Mitarbeiter",home:"Start",membersShort:"Mitglieder",more:"Mehr",settings:"Einstellungen"},
  en:{role:"Role",search:"Search",searchPh:"Search: child, event, task, document…",badges:"Badges",spondGoal:"Goal: replace Spond if this app works better day to day. Until then Spond stays linked.",visitorStats:"Visitor statistics",quizQ:"When is Open Door?",check:"Check answer",events:"Events & trips",holiday:"Holiday programme sign-up",members:"Members & attendance",birthdays:"Birthday calendar",chat:"Group chat",send:"Send",clubcard:"Club card",media:"Photos & videos",polls:"Polls",tasks:"Staff tasks",home:"Home",membersShort:"Members",more:"More",settings:"Settings"},
  tr:{role:"Rol",search:"Ara",searchPh:"Ara: çocuk, etkinlik, görev, belge…",badges:"Rozetler",spondGoal:"Hedef: Bu uygulama günlük hayatta daha iyiyse Spond'un yerini almak. O zamana kadar Spond bağlantısı kalır.",visitorStats:"Ziyaretçi istatistiği",quizQ:"Açık Kapı ne zaman?",check:"Cevabı kontrol et",events:"Etkinlikler & geziler",holiday:"Tatil programı kaydı",members:"Üyeler & katılım",birthdays:"Doğum günü takvimi",chat:"Grup sohbeti",send:"Gönder",clubcard:"Kulüp kartı",media:"Fotoğraflar & videolar",polls:"Anketler",tasks:"Çalışan görevleri",home:"Ana sayfa",membersShort:"Üyeler",more:"Daha fazla",settings:"Ayarlar"},
  ar:{role:"الدور",search:"بحث",searchPh:"ابحث: طفل، موعد، مهمة، مستند…",badges:"الشارات",spondGoal:"الهدف: استبدال Spond إذا كان هذا التطبيق أفضل في الحياة اليومية. حتى ذلك الحين يبقى رابط Spond.",visitorStats:"إحصائيات الزوار",quizQ:"متى يكون الباب المفتوح؟",check:"تحقق من الإجابة",events:"المواعيد والرحلات",holiday:"التسجيل في برنامج العطلات",members:"الأعضاء والحضور",birthdays:"تقويم أعياد الميلاد",chat:"محادثة المجموعة",send:"إرسال",clubcard:"بطاقة النادي",media:"الصور والفيديو",polls:"الاستطلاعات",tasks:"مهام الموظفين",home:"البداية",membersShort:"الأعضاء",more:"المزيد",settings:"الإعدادات"}};
@@ -182,7 +205,11 @@ function render(){
  el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Mitarbeiter"));
  var g=r?(isYvonne()?GREET.yvonne:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
  el("roleGreeting").textContent=g[0];el("roleIntro").textContent=g[1];
- setHtml(el("roleTiles"),r?((isYvonne()?TILES.yvonne:TILES[r])||[]).map(function(t){return '<button type="button" class="tile" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";}).join(""):empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
+ var tileBtn=function(t,cls){return '<button type="button" class="tile'+(cls||"")+'" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";};
+ var myTiles=r?((isYvonne()?TILES.yvonne:TILES[r])||[]):[];
+ setHtml(el("roleTiles"),r?('<div class="tiles tiles-main">'+myTiles.slice(0,4).map(function(t){return tileBtn(t);}).join("")+"</div>"+
+  (myTiles.length>4?'<details class="more-tiles"><summary>➕ Weitere Bereiche ('+(myTiles.length-4)+')</summary><div class="tiles tiles-more">'+myTiles.slice(4).map(function(t){return tileBtn(t," tile-small");}).join("")+"</div></details>":""))
+  :empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
  var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
@@ -793,13 +820,19 @@ function bind(){
  on("quizBtn","click",function(){el("quizInfo").textContent=el("quizAnswer").value==="mi-do"?"✅ Richtig: Mittwoch & Donnerstag 15–18 Uhr.":"Nicht ganz: Offene Tür ist Mi/Do 15–18 Uhr, Mädchen-Tag Fr 16–18 Uhr.";});
  on("globalSearch","input",function(){
   var q=this.value.trim().toLowerCase(),box=el("searchResults");
-  if(!q||!role()){box.innerHTML="";return;}
-  var hits=[];
+  if(!q){box.innerHTML="";return;}
+  var hits=[],allowedViews=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
+  AREA_SEARCH.forEach(function(a){
+   if(allowedViews.indexOf(a[1])<0)return;
+   if(a[4]&&!isStaff())return;
+   if((a[0]+" "+a[3]).toLowerCase().indexOf(q)>=0)hits.push([a[0],a[1],a[2]]);
+  });
+  if(!role()){box.innerHTML=hits.length?hits.slice(0,10).map(function(h){return '<button type="button" class="result" data-goto="'+h[1]+'"'+(h[2]?' data-anchor="'+h[2]+'"':"")+">"+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer.");return;}
   data.children.forEach(function(c){if(c.first_name.toLowerCase().indexOf(q)>=0)hits.push(["👥 "+c.first_name,"membersView"]);});
   data.events.forEach(function(e){if(e.title.toLowerCase().indexOf(q)>=0)hits.push(["📅 "+e.title,"eventsView"]);});
   if(isStaff()){data.staff_tasks.forEach(function(t){if(t.task.toLowerCase().indexOf(q)>=0)hits.push(["✅ "+t.task,"moreView"]);});
   data.documents.forEach(function(d){if(d.title.toLowerCase().indexOf(q)>=0)hits.push(["📄 "+d.title,"moreView"]);});}
-  box.innerHTML=hits.length?hits.slice(0,10).map(function(h){return '<button class="result" data-goto="'+h[1]+'">'+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer.");
+  box.innerHTML=hits.length?hits.slice(0,10).map(function(h){return '<button type="button" class="result" data-goto="'+h[1]+'"'+(h[2]?' data-anchor="'+h[2]+'"':"")+">"+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer.");
  });
  on("memberSearch","input",renderMembers);on("memberFilter","change",renderMembers);
  on("birthdayMonth","change",renderBirthdays);on("channel","change",renderChat);

@@ -1,6 +1,6 @@
 /* Felix Kids Club Service Worker: Offline-Cache + Push-Anzeige.
    Push-Versand braucht einen Server mit VAPID-Privatschluessel. */
-var CACHE="felix-club-v11";
+var CACHE="felix-club-v12";
 var ASSETS=["./","index.html","styles.css","app.js","config.js","manifest.webmanifest","felix-logo.png","icon-v10-192.png","icon-v10-512.png","icon-v10-maskable-512.png","apple-touch-icon-v10.png","favicon-v10.png"];
 self.addEventListener("install",function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));

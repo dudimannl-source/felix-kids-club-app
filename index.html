@@ -6,13 +6,13 @@
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
 <div class="headbox"><h1>Felix Kids Club</h1><p id="roleSubtitle">Eltern · Kinder ab 11 · Mitarbeiter</p>
 <p><span data-i18n="role">Rolle</span>: <b id="roleLabel">Nicht eingeloggt</b> · Leitung/Admin: Felix, Sybila, Dustin</p>
-<label class="sr" for="globalSearch" data-i18n="search">Globale Suche</label>
-<input id="globalSearch" data-i18n-ph="searchPh" placeholder="Global suchen: Kind, Termin, Aufgabe, Dokument…">
-<div id="searchResults" aria-live="polite"></div><p><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App herunterladen / installieren</button> <button id="downloadAppBtn" class="green" type="button">⬇️ App-Datei herunterladen</button></p></div>
+<label class="search-label" for="globalSearch">🔎 <span data-i18n="search">Suche</span></label>
+<input id="globalSearch" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Suchen: Kind, Termin, Freigaben, Aufgabe …">
+<div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App herunterladen / installieren</button> <button id="downloadAppBtn" class="green" type="button">⬇️ App-Datei herunterladen</button></p></div>
 </header>
 <main>
 <section id="home" class="active">
-<div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><div id="roleTiles" class="tiles"></div>
+<div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
 <p class="small">Deine Ansicht richtet sich nach deiner Rolle in Supabase (Kind, Eltern, Betreuer, Mitarbeiter, Leitung).</p></div>
 <div class="card" id="authCard"><h2 id="authTitle">🔐 Registrierung & Login</h2>
 <p class="small" id="authIntro"><b>Anmeldung mit E-Mail + Passwort (Supabase Auth).</b> Nach der Registrierung kommt eine <b>Bestätigungs-E-Mail</b> – bitte Link anklicken (auch Spam prüfen). Danach gibt die Leitung (Felix/Sybila/Dustin) dein Konto frei; bis dahin siehst du keine Daten. Kinderkonto erst ab 11, jüngere Kinder nur über Eltern.</p><p id="supaStatus" class="small" aria-live="polite"></p>
@@ -48,17 +48,19 @@
 <p class="small">Nach der Registrierung muss ein Admin/Mitarbeiter das Konto freigeben. Kinderkonto nur ab 11 Jahren, jüngere Kinder nur über Eltern.</p>
 </div>
 <div id="accountsSection" hidden><h3>Konten & Freigaben</h3><p class="small">Wartende Konten stehen oben. Auf <b>Freigeben</b> tippen – danach steht hier die Bestätigung.</p><p id="accountInfo" class="account-info" aria-live="polite"></p><div id="accountList"></div></div></div>
+<div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
+<h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
+<h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
+<details class="card home-more"><summary>📊 Zahlen, Abzeichen &amp; Quiz anzeigen</summary><div class="home-more-body">
 <div class="card"><h2>Dashboard</h2><div id="stats" class="grid"></div><h3 data-i18n="badges">Abzeichen</h3><div id="badges"></div>
 <p class="small" data-i18n="spondGoal">Ziel: Spond ersetzen, wenn diese App im Alltag besser ist. Bis dahin bleibt Spond als Übergang verlinkt.</p>
 <p><a class="btn purple" href="https://spond.com/invite/RNHNH" target="_blank" rel="noopener">Spond-Übergang öffnen</a></p>
 <p class="small">Breidbacher Tor 9, 42651 Solingen · Offene Tür Mi/Do 15–18 · Mädchen-Tag Fr 16–18</p></div>
 <div class="card"><h2 data-i18n="visitorStats">Besucher-Statistik</h2><div id="visitorStats" class="grid"></div><div id="statsChart"></div><p class="small">Anwesenheiten aus Supabase.</p></div>
-<div class="card"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
-<h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
-<h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
 <div class="card"><h2>Quiz</h2><p data-i18n="quizQ">Wann ist Offene Tür?</p>
 <select id="quizAnswer"><option value="">Bitte wählen</option><option value="mi-do">Mittwoch & Donnerstag 15–18 Uhr</option><option value="mo">Montag 16–18 Uhr</option><option value="fr">Freitag 16–18 Uhr</option></select>
 <button type="button" id="quizBtn" class="green" data-i18n="check">Antwort prüfen</button><p id="quizInfo"></p></div>
+</div></details>
 </section>
 
 <section id="teamView">
@@ -388,7 +390,7 @@
 </section>
 </main>
 <nav aria-label="Hauptnavigation">
-<button type="button" data-view="home" class="active">🏠 <span data-i18n="home">Start</span></button><button type="button" data-view="teamView">🧑‍🤝‍🧑 Team</button><button type="button" data-view="eventsView">📅 <span data-i18n="events">Termine</span></button><button type="button" data-view="membersView">👥 <span data-i18n="membersShort">Mitglieder</span></button><button type="button" data-view="qrView">📷 QR-Check-in</button><button type="button" data-view="chatView">💬 Chat</button><button type="button" data-view="cardView">⭐ <span data-i18n="clubcard">Clubkarte</span></button><button type="button" data-view="mediaView">📷 <span data-i18n="media">Medien</span></button><button type="button" data-view="moreView">✅ <span data-i18n="more">Mehr</span></button><button type="button" data-view="clubView">🎨 Angebote & Sprechtag</button><button type="button" data-view="discoverView">🌈 Entdecken</button><button type="button" data-view="settingsView">⚙️ <span data-i18n="settings">Einstellungen</span></button>
+<button type="button" data-view="home" class="active">🏠 <span data-i18n="home">Start</span></button><button type="button" data-view="teamView">🧑‍🤝‍🧑 Team</button><button type="button" data-view="eventsView">📅 <span data-i18n="events">Termine</span></button><button type="button" data-view="membersView">👥 <span data-i18n="membersShort">Mitglieder</span></button><button type="button" data-view="qrView" title="QR-Check-in">📷 QR</button><button type="button" data-view="chatView">💬 Chat</button><button type="button" data-view="cardView">⭐ <span data-i18n="clubcard">Clubkarte</span></button><button type="button" data-view="mediaView">📷 <span data-i18n="media">Medien</span></button><button type="button" data-view="moreView">✅ <span data-i18n="more">Mehr</span></button><button type="button" data-view="clubView" title="Angebote & Sprechtag">🎨 Angebote</button><button type="button" data-view="discoverView">🌈 Entdecken</button><button type="button" data-view="settingsView">⚙️ <span data-i18n="settings">Einstellungen</span></button>
 </nav>
 <script src="config.js"></script><script src="app.js"></script>
 </body></html>
