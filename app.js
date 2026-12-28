@@ -820,9 +820,10 @@ function saveLocalCardPhoto(key,data){
 function loadLocalCardPhoto(key){
  try{return localStorage.getItem("felix-card-photo:"+key)||"";}catch(e){return "";}
 }
-/* Kontaktkarten-Angaben (Telefon/E-Mail/Adresse/Notiz) nur lokal
-   auf diesem Geraet, kein Upload. SQL-Spalten contact_phone /
-   contact_email sind in supabase.sql nur optional vorbereitet. */
+/* Kontaktkarten-Angaben (Handy, Club-Telefon, WhatsApp, E-Mail,
+   Website, Sprachen, Erreichbarkeit, Adresse, Notiz) nur lokal
+   auf diesem Geraet, kein Upload. SQL-Spalten contact_* sind in
+   supabase.sql nur optional vorbereitet. */
 function saveLocalCardContact(key,obj){
  try{if(obj)localStorage.setItem("felix-card-contact:"+key,JSON.stringify(obj));
   else localStorage.removeItem("felix-card-contact:"+key);}catch(e){}
@@ -831,7 +832,10 @@ function loadLocalCardContact(key){
  try{return JSON.parse(localStorage.getItem("felix-card-contact:"+key)||"null");}catch(e){return null;}
 }
 function currentCardContact(){
- return {phone:val("cardContactPhone"),email:val("cardContactEmail"),
+ return {mobile:val("cardContactMobile"),phone:val("cardContactPhone"),
+  whatsapp:val("cardContactWhatsApp"),email:val("cardContactEmail"),
+  email2:val("cardContactEmail2"),website:val("cardContactWebsite"),
+  languages:val("cardContactLanguages"),availability:val("cardContactAvailability"),
   address:val("cardContactAddress"),note:val("cardContactNote"),
   area:val("cardArea"),staffRole:el("cardStaffRole")?el("cardStaffRole").value:""};
 }
@@ -1799,7 +1803,7 @@ function translateBasis(text,target){
  }).join("");
  return changed?out:null;
 }
-/* --- QR-Code Version 1-15 ---
+/* --- QR-Code Version 1-20 ---
    Kinder/Eltern: Payload ist nur der Clubkarten-Code
    (Fehlerkorrektur M, alphanumerisch).
    Mitarbeiter/Leitung: Payload ist eine vCard-Kontaktkarte
@@ -1822,21 +1826,27 @@ function qrMatrix(text,ecLevel){
  }
  var ALIGN={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],
   7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],
-  12:[6,32,58],13:[6,34,62],14:[6,26,46,66],15:[6,26,48,70]};
- var REM={1:0,2:7,3:7,4:7,5:7,6:7,7:0,8:0,9:0,10:0,11:0,12:0,13:0,14:3,15:3};
+  12:[6,32,58],13:[6,34,62],14:[6,26,46,66],15:[6,26,48,70],
+  16:[6,26,50,74],17:[6,30,54,78],18:[6,30,56,82],19:[6,30,58,86],
+  20:[6,34,62,90]};
+ var REM={1:0,2:7,3:7,4:7,5:7,6:7,7:0,8:0,9:0,10:0,11:0,12:0,13:0,14:3,15:3,16:3,17:3,18:3,19:3,20:3};
  /* [Version, EC-Codewoerter pro Block, [[Blockzahl,Daten pro Block],...]] */
  var SPECS_M=[
   [1,10,[[1,16]]],[2,16,[[1,28]]],[3,26,[[1,44]]],[4,18,[[2,32]]],
   [5,24,[[2,43]]],[6,16,[[4,27]]],[7,18,[[4,31]]],[8,22,[[2,38],[2,39]]],
   [9,22,[[3,36],[2,37]]],[10,26,[[4,43],[1,44]]],[11,30,[[1,50],[4,51]]],
   [12,22,[[6,36],[2,37]]],[13,22,[[8,37],[1,38]]],[14,24,[[4,40],[5,41]]],
-  [15,24,[[5,41],[5,42]]]];
+  [15,24,[[5,41],[5,42]]],[16,28,[[7,45],[3,46]]],
+  [17,28,[[10,46],[1,47]]],[18,26,[[9,43],[4,44]]],
+  [19,26,[[3,44],[11,45]]],[20,26,[[3,41],[13,42]]]];
  var SPECS_L=[
   [1,7,[[1,19]]],[2,10,[[1,34]]],[3,15,[[1,55]]],[4,20,[[1,80]]],
   [5,26,[[1,108]]],[6,18,[[2,68]]],[7,20,[[2,78]]],[8,24,[[2,97]]],
   [9,30,[[2,116]]],[10,18,[[2,68],[2,69]]],[11,20,[[4,81]]],
   [12,24,[[2,92],[2,93]]],[13,26,[[4,107]]],[14,30,[[3,115],[1,116]]],
-  [15,22,[[5,87],[1,88]]]];
+  [15,22,[[5,87],[1,88]]],[16,24,[[5,98],[1,99]]],
+  [17,28,[[1,107],[5,108]]],[18,30,[[5,120],[1,121]]],
+  [19,28,[[3,113],[4,114]]],[20,28,[[3,107],[5,108]]]];
  var table=ecLevel==="L"?SPECS_L:SPECS_M;
  function dataBitsLen(v){
   return useAlpha?(4+(v<=9?9:11)+(Math.floor(text.length/2)*11)+(text.length%2?6:0))
@@ -2125,9 +2135,18 @@ function prefillClubcard(child,force){
     E-Mail der eigenen Karte wird aus dem Login vorgeschlagen,
     kann geloescht werden; Telefon bleibt leer, bis eingetragen. */
  var savedContact=(type==="mitarbeiter"||type==="leitung")?loadLocalCardContact(cardPhotoKey(type,child,own)):null;
- if(el("cardContactPhone"))el("cardContactPhone").value=savedContact?savedContact.phone||"":"";
+ /* Alte gespeicherte Telefonnummer (v41) war meist das Handy:
+    ohne Handy-Feld dorthin uebernehmen, nicht doppelt anzeigen. */
+ var legacyPhone=savedContact&&!savedContact.mobile&&savedContact.phone?savedContact.phone:"";
+ if(el("cardContactMobile"))el("cardContactMobile").value=savedContact?(savedContact.mobile||legacyPhone):"";
+ if(el("cardContactPhone"))el("cardContactPhone").value=savedContact&&savedContact.mobile?savedContact.phone||"":"";
+ if(el("cardContactWhatsApp"))el("cardContactWhatsApp").value=savedContact?savedContact.whatsapp||"":"";
  if(el("cardContactEmail"))el("cardContactEmail").value=savedContact?savedContact.email||"":
   (profile&&own&&own===displayClubCode(profile)&&session&&session.user?session.user.email||"":"");
+ if(el("cardContactEmail2"))el("cardContactEmail2").value=savedContact?savedContact.email2||"":"";
+ if(el("cardContactWebsite"))el("cardContactWebsite").value=savedContact?savedContact.website||"":"";
+ if(el("cardContactLanguages"))el("cardContactLanguages").value=savedContact?savedContact.languages||"":"";
+ if(el("cardContactAvailability"))el("cardContactAvailability").value=savedContact?savedContact.availability||"":"";
  if(el("cardContactAddress"))el("cardContactAddress").value=savedContact?savedContact.address||"":"";
  if(el("cardContactNote"))el("cardContactNote").value=savedContact?savedContact.note||"":"";
  if(savedContact&&savedContact.area&&el("cardArea"))el("cardArea").value=savedContact.area;
@@ -2160,6 +2179,20 @@ function vcardFold(line){
  }
  return out+cur;
 }
+function utf8ByteLen(v){
+ var n=0;for(var i=0;i<String(v||"").length;i++){var c=String(v).codePointAt(i);if(c>0xFFFF)i++;n+=c<0x80?1:c<0x800?2:c<0x10000?3:4;}return n;
+}
+function normalizeWebsite(v){
+ var s=String(v||"").trim();if(!s)return "https://felix-kids-club.github.io/";
+ if(!/^https?:\/\//i.test(s))s="https://"+s;
+ return s;
+}
+function whatsappLink(v){
+ var digits=String(v||"").replace(/\D/g,"");
+ if(digits.indexOf("00")===0)digits=digits.slice(2);
+ else if(digits.indexOf("0")===0)digits="49"+digits.slice(1);
+ return digits.length>=7?"https://wa.me/"+digits:"";
+}
 function staffVcard(d){
  var firstLower=String(d.firstName||"").trim().toLowerCase();
  var title=firstLower==="felix"?"Leitung":
@@ -2167,18 +2200,32 @@ function staffVcard(d){
   firstLower==="dustin"?"Co-Leitung/Mitarbeiter":
   (d.staffRole==="Ehrenamtliche/r Mitarbeiter/in"?"Mitarbeiter/in (ehrenamtlich)":
    d.staffRole||"Mitarbeiter/in (ehrenamtlich)");
- var noteParts=["Offene Tür Mi/Do 15-18 Uhr","Mädchen-Tag Fr 16-18 Uhr"];
- if(d.area)noteParts.push("Bereich: "+d.area);
+ /* Nur ausgefuellte Felder in den QR, damit er nicht zu dicht
+    wird. Wichtigste Daten: Name, Organisation, Rolle/Bereich,
+    Telefon, E-Mail, Website, Adresse, kurze Notiz. */
+ var noteParts=[];
+ if(d.languages)noteParts.push("Sprachen: "+d.languages);
+ if(d.availability)noteParts.push("Erreichbar: "+d.availability);
  if(d.contactNote)noteParts.push(d.contactNote);
+ noteParts.push("Offene Tür Mi/Do 15-18, Mädchen-Tag Fr 16-18");
  var lines=["BEGIN:VCARD","VERSION:3.0",
   "FN:"+vcardEscape(d.fullName||"Felix Kids Club Team"),
-  "ORG:Felix Kids Club",
-  "TITLE:"+vcardEscape(title)];
- if(d.contactPhone)lines.push("TEL:"+vcardEscape(d.contactPhone));
- if(d.contactEmail)lines.push("EMAIL:"+vcardEscape(d.contactEmail));
- lines.push("URL:https://felix-kids-club.github.io/");
- if(d.contactAddress)lines.push("ADR:;;"+vcardEscape(d.contactAddress)+";;;;");
- else lines.push("ADR:;;Breidbacher Tor 9;Solingen;;42651;");
+  "ORG:Felix Kids Club","TITLE:"+vcardEscape(title)];
+ if(d.area)lines.push("ROLE:"+vcardEscape(d.area));
+ if(d.contactMobile)lines.push("TEL;TYPE=CELL:"+vcardEscape(d.contactMobile));
+ if(d.contactPhone)lines.push("TEL;TYPE=WORK:"+vcardEscape(d.contactPhone));
+ if(d.contactEmail)lines.push("EMAIL;TYPE=PREF:"+vcardEscape(d.contactEmail));
+ if(d.contactEmail2&&d.contactEmail2!==d.contactEmail)
+  lines.push("EMAIL;TYPE=WORK:"+vcardEscape(d.contactEmail2));
+ lines.push("URL:"+vcardEscape(normalizeWebsite(d.contactWebsite)));
+ var wa=whatsappLink(d.contactWhatsApp);
+ if(wa){
+  /* WhatsApp als beschrifteter Link (iOS) plus X-Eintrag;
+     die Nummer selbst steht auch auf der Karten-Rueckseite. */
+  lines.push("item1.URL:"+wa,"item1.X-ABLabel:WhatsApp");
+ }
+ if(d.contactAddress)lines.push("ADR;TYPE=WORK:;;"+vcardEscape(d.contactAddress)+";;;;");
+ else lines.push("ADR;TYPE=WORK:;;Breidbacher Tor 9;Solingen;;42651;");
  lines.push("NOTE:"+vcardEscape(noteParts.join(" · ")));
  lines.push("END:VCARD");
  return lines.map(vcardFold).join("\r\n");
@@ -2202,7 +2249,10 @@ function clubcardData(child){
   birthDate:birthDate,age:age,design:design,colorKey:colorKey,color:CARD_COLORS[colorKey],
   parentPhone:val("cardParentPhone"),ownCode:ownCode,childCode:childCode,childName:childFull,
   staffRole:el("cardStaffRole")?el("cardStaffRole").value:"",area:val("cardArea"),
-  contactPhone:val("cardContactPhone"),contactEmail:val("cardContactEmail"),
+  contactMobile:val("cardContactMobile"),contactPhone:val("cardContactPhone"),
+  contactWhatsApp:val("cardContactWhatsApp"),contactEmail:val("cardContactEmail"),
+  contactEmail2:val("cardContactEmail2"),contactWebsite:val("cardContactWebsite"),
+  languages:val("cardContactLanguages"),availability:val("cardContactAvailability"),
   contactAddress:val("cardContactAddress"),contactNote:val("cardContactNote"),
   photo:cardPhotoData||"",code:ownCode};
  if(type==="kind"){
@@ -2243,10 +2293,17 @@ function clubcardData(child){
    ["Code",ownCode||"wird automatisch vergeben"]];
   d.cardSubtitle="Clubkarte · "+(type==="leitung"?"Leitung":type==="praktikant"?"Praktikant":"Mitarbeiter");d.backTitle="Wichtige Informationen";
   d.backLines=[];
-  if((type==="mitarbeiter"||type==="leitung")&&d.contactPhone)d.backLines.push("📞 "+d.contactPhone);
-  if((type==="mitarbeiter"||type==="leitung")&&d.contactEmail)d.backLines.push("✉️ "+d.contactEmail);
-  d.backLines.push("Offene Tür Mi/Do 15–18 Uhr","Mädchen-Tag Fr 16–18 Uhr",
-   d.contactAddress||"Breidbacher Tor 9, 42651 Solingen","🚨 Notfall: 112");
+  if(type==="mitarbeiter"||type==="leitung"){
+   /* Rueckseite: wichtigste Angaben, aber nicht ueberfuellen. */
+   if(d.contactMobile)d.backLines.push("📱 "+d.contactMobile);
+   if(d.contactPhone)d.backLines.push("☎️ Club: "+d.contactPhone);
+   if(d.contactWhatsApp)d.backLines.push("💬 WhatsApp: "+d.contactWhatsApp);
+   if(d.contactEmail)d.backLines.push("✉️ "+d.contactEmail);
+   if(d.languages)d.backLines.push("🗣️ "+d.languages);
+   if(d.availability)d.backLines.push("🕐 "+d.availability);
+   if(d.contactWebsite)d.backLines.push("🌐 "+normalizeWebsite(d.contactWebsite).replace(/^https?:\/\//,""));
+  }
+  d.backLines.push("Mi/Do 15–18 · Fr 16–18 · "+(d.contactAddress||"Breidbacher Tor 9, Solingen")+" · 🚨112");
  }
  return d;
 }
@@ -2261,7 +2318,17 @@ function drawQrAusweis(child,boxId,canvasId){
   return null;
  }
  var matrix=qrMatrix(d.type==="kind"||d.type==="eltern"||d.type==="betreuer"?d.qrPayload.toUpperCase():d.qrPayload,d.qrEc||"M");
- if(!matrix){box.innerHTML=empty(d.qrEc==="L"?"Kontaktangaben sind für den QR-Code zu lang. Bitte Notiz/Adresse kürzen – Telefon und E-Mail können bleiben.":"QR-Code konnte nicht erzeugt werden.");return null;}
+ if(!matrix){
+  if(el("cardContactQrInfo"))el("cardContactQrInfo").textContent="⚠️ QR-Code zu lang: Bitte Angaben kürzen – zuerst Notiz, Sprachen, Erreichbarkeit, zweite E-Mail oder Adresse. Handy, E-Mail und Website können bleiben.";
+  box.innerHTML=empty(d.qrEc==="L"?"⚠️ Kontaktangaben sind für den QR-Code zu lang. Bitte kürzen: zuerst Notiz, Sprachen, Erreichbarkeit, zweite E-Mail oder Adresse. Handy, E-Mail und Website können bleiben.":"QR-Code konnte nicht erzeugt werden.");return null;}
+ if(d.type==="mitarbeiter"||d.type==="leitung"){
+  var qrBytes=utf8ByteLen(d.qrPayload),qrVersion=(matrix.length-17)/4;
+  d.qrBytes=qrBytes;d.qrVersion=qrVersion;
+  if(el("cardContactQrInfo"))el("cardContactQrInfo").textContent=
+   qrVersion>=16?"⚠️ QR-Code ist sehr dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Bitte Angaben kürzen – zuerst Notiz, Sprachen, Erreichbarkeit oder zweite E-Mail – sonst scannt er schlecht, vor allem gedruckt.":
+   qrVersion>=13?"ℹ️ QR-Code ist dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Er geht, aber kürzer scannt besser – unwichtige Felder leer lassen.":
+   "✅ QR-Code gut scanbar ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Nur ausgefüllte Felder sind im QR.";
+ }
  var photoHtml=d.photo?'<img class="cc-photo" alt="Foto auf der Clubkarte" src="'+d.photo+'">'
   :'<div class="cc-emoji" aria-hidden="true">'+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+'</div>';
  var fieldsHtml=(d.frontFields||[]).map(function(f){
@@ -2371,7 +2438,7 @@ function helpHtml(){
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
-  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange, QR = Kontaktkarte (vCard) mit Name, Rolle, Clubadresse und Zeiten; Telefon/E-Mail nur freiwillig unter „Angaben / Foto ändern“ eintragen – wer scannt, sieht sie. Angaben bleiben nur auf dem Gerät. Codes: Kind01, Eltern01, Mitarbeiter01 usw. Foto freiwillig, nur auf dem Gerät."],
+  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange, QR = Kontaktkarte (vCard) mit Name, Felix Kids Club, Rolle/Bereich, Website, Clubadresse und Zeiten; Handy, Club-Telefon, WhatsApp, E-Mail, Sprachen und Erreichbarkeit nur freiwillig unter „Angaben / Foto ändern“ eintragen – wer scannt, sieht alle eingetragenen Angaben. Nur ausgefüllte Felder kommen in den QR, bei zu vielen Angaben warnt die App vor einem zu dichten QR-Code. Angaben bleiben nur auf dem Gerät. Codes: Kind01, Eltern01, Mitarbeiter01 usw. Foto freiwillig, nur auf dem Gerät."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
   ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];
@@ -2594,7 +2661,7 @@ function bindFeatures(){
  on("chatRefreshBtn","click",function(){refreshChat(true);});
  on("ausweisChild","change",function(){prefillClubcard(selectedChild("ausweisChild"),true);drawQrAusweis(selectedChild("ausweisChild"));});
  on("cardType","change",function(){prefillClubcard(selectedChild("ausweisChild"),true);drawQrAusweis(selectedChild("ausweisChild"));});
- ["cardFirstName","cardLastName","cardBirthDate","cardParentPhone","cardDesign","cardColorOverride","cardStaffRole","cardArea","cardOwnCode","cardContactPhone","cardContactEmail","cardContactAddress","cardContactNote"].forEach(function(id){
+ ["cardFirstName","cardLastName","cardBirthDate","cardParentPhone","cardDesign","cardColorOverride","cardStaffRole","cardArea","cardOwnCode","cardContactMobile","cardContactPhone","cardContactWhatsApp","cardContactEmail","cardContactEmail2","cardContactWebsite","cardContactLanguages","cardContactAvailability","cardContactAddress","cardContactNote"].forEach(function(id){
   on(id,"input",function(){drawQrAusweis(selectedChild("ausweisChild"));});
   on(id,"change",function(){drawQrAusweis(selectedChild("ausweisChild"));});
  });
@@ -2633,7 +2700,7 @@ function bindFeatures(){
   saveLocalCardPhoto(cardPhotoKey(type,c,val("cardOwnCode")),cardPhotoData);
   saveCurrentCardContact(type,c,val("cardOwnCode"));
   if(type!=="kind"){
-   el("cardPrintInfo").textContent="Gespeichert auf diesem Gerät"+(cardPhotoData?" (inkl. Foto nur für diese Karte)":"")+". Kontaktangaben werden nicht hochgeladen. Wer den QR scannt, sieht eingetragene Telefon/E-Mail. Code wird automatisch bei der Registrierung vergeben.";
+   el("cardPrintInfo").textContent="Gespeichert auf diesem Gerät"+(cardPhotoData?" (inkl. Foto nur für diese Karte)":"")+". Kontaktangaben werden nicht hochgeladen. Wer den QR scannt, sieht alle eingetragenen Angaben. Code wird automatisch bei der Registrierung vergeben.";
    drawQrAusweis(c);return;
   }
   if(!c)return el("cardPrintInfo").textContent="Bitte zuerst ein Kind wählen.";
@@ -2670,28 +2737,38 @@ function bindFeatures(){
   var w=window.open("","_blank");
   if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
   var col=d.color;
-  var cardCss="body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
-   ".page{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always}"+
+  /* Viele Kontaktangaben auf der Rueckseite: QR etwas kleiner,
+     damit alles auf die 100x60-mm-Karte passt. */
+  var qrMm=d.backLines.length>7?19:d.backLines.length>5?21:d.backLines.length>3?23:27;
+  var cardCss="@page{size:A4;margin:12mm}"+
+   "body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
+   /* Kein 100vh: das ist im Druck groesser als der bedruckbare
+      Bereich und schnitt oben Kopfbalken/Text ab. Karte mit
+      sicherem Abstand zum Seitenrand, je Seite eine Karte. */
+   ".page{display:flex;flex-direction:column;align-items:center;padding-top:14mm;page-break-after:always;page-break-inside:avoid}"+
    ".page:last-child{page-break-after:auto}"+
-   ".hint{font-size:12px;color:#666;margin-bottom:10mm}"+
+   ".hint{font-size:12px;color:#666;margin-bottom:8mm;text-align:center}"+
    ".card{width:100mm;height:60mm;border:1.1mm solid "+col.border+";border-radius:5mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-sizing:border-box}"+
-   ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:3mm;padding:1.8mm 3.5mm;min-height:13mm;box-sizing:border-box}"+
-   ".logo{width:23mm;height:9.5mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.7mm;box-sizing:border-box}"+
-   ".club{font-weight:900;font-size:17pt;line-height:1}.subtitle{font-size:10pt;margin-top:1mm}"+
-   ".chip{margin-left:auto;font-weight:900;font-size:9pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:1mm 2.4mm;white-space:nowrap}"+
-   ".body{flex:1;display:flex;align-items:center;gap:4mm;padding:3mm 5mm;box-sizing:border-box}"+
-   ".main{flex:1;min-width:0}.name{font-weight:900;font-size:19pt;line-height:1.05;word-break:break-word;margin-bottom:1mm}"+
+   /* Kopfbalken 15mm hoch (25% der 60mm-Karte wie Vorschau),
+      Logo vollstaendig darin, Text mit Luft oben/unten. */
+   ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:2.5mm;padding:2mm 3mm;height:15mm;flex:0 0 15mm;box-sizing:border-box;overflow:hidden}"+
+   ".logo{width:20mm;height:11mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.8mm;box-sizing:border-box;flex:0 0 auto}"+
+   ".head-text{min-width:0;flex:1}"+
+   ".club{font-weight:900;font-size:14pt;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.subtitle{font-size:8.5pt;line-height:1.25;margin-top:.6mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+   ".chip{margin-left:auto;font-weight:900;font-size:7.5pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:.8mm 2mm;white-space:nowrap;flex:0 0 auto}"+
+   ".body{flex:1;min-height:0;display:flex;align-items:center;gap:4mm;padding:2.5mm 5mm;box-sizing:border-box;overflow:hidden}"+
+   ".main{flex:1;min-width:0}.name{font-weight:900;font-size:18pt;line-height:1.12;word-break:break-word;margin-bottom:.8mm}"+
    ".role{font-weight:800;font-size:11pt;margin-bottom:1.5mm}"+
-   ".field{margin-top:1.6mm}.field span{display:block;font-size:8.5pt;font-weight:700;color:#607d8b}.field b{font-size:12.5pt}"+
-   ".photo{width:24mm;height:30mm;border-radius:3mm;object-fit:cover;border:.7mm solid "+col.border+"}"+
-   ".emoji{width:24mm;height:30mm;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:30pt}"+
-   ".body-back{flex-direction:column;justify-content:center;gap:1.2mm;padding:2mm 5mm;text-align:center}"+
-   ".qr{width:32mm;height:32mm;image-rendering:pixelated;background:#fff}"+
-   ".code{font-weight:900;font-size:14pt;letter-spacing:.5px;line-height:1.1}.small{font-size:7.8pt;color:#455a64;line-height:1.25}.small span{margin:0 1.2mm}";
+   ".field{margin-top:1.2mm}.field span{display:block;font-size:8pt;font-weight:700;color:#607d8b}.field b{font-size:11.5pt;line-height:1.15}"+
+   ".photo{width:22mm;height:28mm;border-radius:3mm;object-fit:cover;border:.7mm solid "+col.border+"}"+
+   ".emoji{width:22mm;height:28mm;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:30pt}"+
+   ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
+   ".qr{width:"+qrMm+"mm;height:"+qrMm+"mm;image-rendering:pixelated;background:#fff}"+
+   ".qr{display:block}.code{font-weight:900;font-size:13pt;letter-spacing:.5px;line-height:1.15}.small{font-size:7.5pt;color:#455a64;line-height:1.3}.small span{margin:0 1.2mm}";
   var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?(d.ownCode||"Felix Kids Club App"):d.childCode;
   var headPrint=function(subtitle){
    return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
-    "<div><div class='club'>Felix Kids Club</div><div class='subtitle'>"+esc(subtitle)+"</div></div>"+
+    "<div class='head-text'><div class='club'>Felix Kids Club</div><div class='subtitle'>"+esc(subtitle)+"</div></div>"+
     (d.ownCode?"<div class='chip'>"+esc(d.ownCode)+"</div>":"")+"</div>";};
   w.document.write("<html><head><title>Felix Clubkarte "+esc(d.ownCode||d.childCode)+"</title><style>"+cardCss+"</style></head><body>"+
    "<div class='page'><div class='hint'>Seite 1: Vorderseite, länglich 100×60 mm quer ("+esc(col.label)+") ausschneiden / beidseitig drucken (an langer Kante wenden)</div>"+
