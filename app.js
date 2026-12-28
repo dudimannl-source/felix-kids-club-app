@@ -120,6 +120,59 @@ function isStampDay(dateStr){
  var dow=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay();
  return dow===3||dow===4; /* Mittwoch / Donnerstag = Offene Tür */
 }
+/* Besucher-Statistik (v46): Besucher zaehlen NUR, wenn der Club
+   auf ist - Mi/Do 15-18 Uhr Offene Tuer, Fr 16-18 Uhr Maedchen-Tag
+   (Europe/Berlin). Eintraege ausserhalb der Oeffnungszeiten werden
+   in der Statistik nicht mitgezaehlt. Anwesenheit/Stempel bleiben
+   unveraendert (Stempel weiter nur Mi/Do). */
+function berlinParts(date){
+ try{
+  var o={},parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+  parts.forEach(function(p){o[p.type]=p.value;});
+  var dow={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday];
+  return{year:+o.year,month:+o.month,day:+o.day,dow:dow,minutes:(+o.hour%24)*60+(+o.minute),
+   iso:o.year+"-"+o.month+"-"+o.day};
+ }catch(e){
+  return{year:date.getFullYear(),month:date.getMonth()+1,day:date.getDate(),dow:date.getDay(),
+   minutes:date.getHours()*60+date.getMinutes(),
+   iso:date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")};
+ }
+}
+function clubOpening(dow){
+ if(dow===3||dow===4)return{start:15,end:18,label:"Offene Tür"};
+ if(dow===5)return{start:16,end:18,label:"Mädchen-Tag"};
+ return null;
+}
+function clubStatusAt(date){
+ var p=berlinParts(date||new Date()),opening=clubOpening(p.dow);
+ var open=!!opening&&p.minutes>=opening.start*60&&p.minutes<opening.end*60;
+ var next=null;
+ for(var add=0;add<=7&&!next;add++){
+  var dt=new Date(Date.UTC(p.year,p.month-1,p.day+add)),dow=dt.getUTCDay(),op=clubOpening(dow);
+  if(!op)continue;
+  if(add===0&&p.minutes>=op.start*60)continue; /* heute schon offen oder vorbei */
+  next={year:dt.getUTCFullYear(),month:dt.getUTCMonth()+1,day:dt.getUTCDate(),dow:dow,opening:op};
+ }
+ return{open:open,opening:opening,parts:p,next:next};
+}
+function clubNextOpeningText(next){
+ if(!next)return"";
+ var day=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][next.dow];
+ return day+", "+String(next.day).padStart(2,"0")+"."+String(next.month).padStart(2,"0")+"."+next.year+
+  " "+next.opening.start+":00–"+next.opening.end+":00 Uhr ("+next.opening.label+")";
+}
+function isVisitorAttendance(a){
+ /* Nur Eintraege zaehlen, die waehrend der Oeffnungszeiten
+    eingetragen wurden (created_at, Europe/Berlin) und deren
+    Besuchstag dazu passt. Ohne Zeitstempel kein Nachweis = 0. */
+ if(!a||!a.created_at)return false;
+ var d=new Date(a.created_at);if(isNaN(d))return false;
+ var p=berlinParts(d),opening=clubOpening(p.dow);
+ if(!opening||p.minutes<opening.start*60||p.minutes>=opening.end*60)return false;
+ if(a.visit_date&&String(a.visit_date).slice(0,10)!==p.iso)return false;
+ return true;
+}
+function visitorAttendance(){return data.attendance.filter(isVisitorAttendance);}
 function stampEmojiForDate(dateStr){
  var m=String(dateStr||today()).match(/^(\d{4})-(\d{2})-(\d{2})$/);
  if(!m)return STAMP_EMOJIS[0];
@@ -421,11 +474,29 @@ function renderStats(){
   '<div class="stat"><b>'+ready+"</b>Geschenk offen</div>"+
   '<div class="stat"><b>'+data.profiles.filter(function(p){return p.status==="pending";}).length+"</b>Freigaben offen</div>";
  el("badges").innerHTML=listHtml(data.help_badges.slice(0,20),function(b){return '<span class="badge">'+esc(b.badge)+" · "+esc(childName(b.child_id))+"</span>";},"Noch keine Abzeichen.");
- var days=[0,1,2,3,4,5,6].map(function(d){var dt=new Date();dt.setDate(dt.getDate()-d);var iso=dt.toISOString().slice(0,10);
-  return{label:dt.toLocaleDateString("de-DE",{weekday:"short"}),n:data.attendance.filter(function(a){return a.visit_date===iso;}).length};}).reverse();
+ /* Besucher nur waehrend der Oeffnungszeiten zaehlen (v46):
+    Mi/Do 15-18 Offene Tuer, Fr 16-18 Maedchen-Tag. Ausserhalb
+    zeigt die Statistik geschlossen + naechste Oeffnung. */
+ var visitors=visitorAttendance(),status=clubStatusAt(new Date());
+ var visitorToday=visitors.filter(function(a){return a.visit_date===today();}).length;
+ var bp=status.parts;
+ var days=[6,5,4,3,2,1,0].map(function(back){
+  var dt=new Date(Date.UTC(bp.year,bp.month-1,bp.day-back));
+  var iso=dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");
+  var dow=dt.getUTCDay(),op=clubOpening(dow);
+  return{label:["So","Mo","Di","Mi","Do","Fr","Sa"][dow]+" "+iso.slice(8,10)+"."+iso.slice(5,7)+".",
+   closed:!op,n:op?visitors.filter(function(a){return a.visit_date===iso;}).length:0};
+ });
  var max=Math.max.apply(null,days.map(function(x){return x.n;}).concat([1]));
- setHtml(el("visitorStats"),'<div class="stat"><b>'+present+"</b>Heute</div>"+'<div class="stat"><b>'+data.attendance.length+"</b>Anwesenheiten gesamt</div>");
- el("statsChart").innerHTML=days.map(function(x){return '<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar"><i style="width:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+"</b></div>";}).join("");
+ var statusHtml=status.open
+  ?'<div class="stat" style="grid-column:1/-1;text-align:left">🟢 <b>Jetzt geöffnet</b> · '+esc(status.opening.label)+' bis '+status.opening.end+':00 Uhr – Besucher werden jetzt gezählt.</div>'
+  :'<div class="stat" style="grid-column:1/-1;text-align:left">🔴 <b>Jetzt geschlossen</b> – Besucher werden nicht gezählt.<br>Nächste Öffnung: <b>'+esc(clubNextOpeningText(status.next))+'</b></div>';
+ setHtml(el("visitorStats"),statusHtml+
+  '<div class="stat"><b>'+visitorToday+"</b>Besucher heute (nur Öffnungszeit)</div>"+
+  '<div class="stat"><b>'+visitors.length+"</b>Besucher gesamt (nur Öffnungszeiten)</div>");
+ el("statsChart").innerHTML=days.map(function(x){
+  return '<div class="bar-row"><span>'+esc(x.label)+(x.closed?" · geschlossen":"")+'</span><div class="bar"><i style="width:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+"</b></div>";
+ }).join("");
 }
 function renderTeam(){
  var team=data.team_members.length?data.team_members:TEAM_FALLBACK;
@@ -2881,7 +2952,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=45").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=46").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
