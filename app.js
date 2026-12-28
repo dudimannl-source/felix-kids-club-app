@@ -41,8 +41,12 @@ function displayRoleName(p){
 function displayClubCode(p){
  if(!p||!p.clubcard_code)return "";
  var code=canonicalClubCode(p.clubcard_code,p.role);
- if(isDustinProfile(p))code=code.replace(/^Leitung(\d+)$/,"Mitarbeiter$1");
+ if(isDustinProfile(p))code=code.replace(/^L(\d+)$/,"M$1");
  return code;
+}
+function childClubCode(c){
+ if(!c||!c.clubcard_code)return "";
+ return canonicalClubCode(c.clubcard_code);
 }
 /* Yvonne: ehrenamtliche Mitarbeiterin, Rolle "mitarbeiter", Bereich Mädchen-Tag (Fr 16–18). Erkennung über Anzeigename, keine eigene DB-Rolle. */
 function isYvonne(){return (role()==="mitarbeiter"||role()==="ehrenamt")&&profile&&String(profile.display_name||"").trim().toLowerCase()==="yvonne";}
@@ -302,7 +306,7 @@ function setText(node,text){if(node&&node.textContent!==text)node.textContent=te
 function actionBtn(action,id,label,cls){return '<button type="button" class="'+(cls||"secondary")+'" data-action="'+action+'" data-id="'+esc(id)+'">'+esc(label)+"</button>";}
 function fillChildSelect(id,allowEmpty){
  var s=el(id);if(!s)return;var cur=s.value;var _h=(allowEmpty?'<option value="">Bitte wählen</option>':"")+
-  (data.children.length?data.children.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.first_name)+(c.clubcard_code?" ("+esc(canonicalClubCode(c.clubcard_code))+")":"")+"</option>";}).join(""):'<option value="">Noch keine Kinder eingetragen</option>');
+  (data.children.length?data.children.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.first_name)+(c.clubcard_code?" ("+esc(childClubCode(c))+")":"")+"</option>";}).join(""):'<option value="">Noch keine Kinder eingetragen</option>');
  if(s.innerHTML!==_h)s.innerHTML=_h;
  if(cur)s.value=cur;
 }
@@ -475,7 +479,7 @@ function renderMembers(){
   var present=data.attendance.some(function(a){return a.child_id===c.id&&a.visit_date===today()&&!a.checked_out_at;});
   return '<div class="member'+(stampsOf(c.id)>=30?" ready":"")+'"><b>'+esc(c.first_name)+"</b>"+
    (ageOf(c)!==null?" · "+ageOf(c)+" Jahre":"")+" · "+stampsOf(c.id)+"/30 Stempel"+
-   (c.clubcard_code?" · "+esc(canonicalClubCode(c.clubcard_code)):"")+"<br><span class=\"small\">Fotoerlaubnis: "+(c.photo_permission?"ja":"nein")+
+   (c.clubcard_code?" · "+esc(childClubCode(c)):"")+"<br><span class=\"small\">Fotoerlaubnis: "+(c.photo_permission?"ja":"nein")+
    " · Heute: "+(present?"jetzt da":data.attendance.some(function(a){return a.child_id===c.id&&a.visit_date===today();})?"schon gegangen/abgeholt":"nicht eingecheckt")+"</span>"+
    (c.pickup_persons?"<br>Abholberechtigt: "+esc(c.pickup_persons):"")+
    (c.emergency_contact?"<br>Notfallkontakt: "+esc(c.emergency_contact):"")+
@@ -506,8 +510,8 @@ function renderBirthdays(){
 function renderQr(){
  renderTodayStamp();
  el("qrCodes").innerHTML=isStaff()?listHtml(data.children.filter(function(c){return c.clubcard_code;}),function(c){
-  return '<button class="secondary" data-qr="'+esc(canonicalClubCode(c.clubcard_code))+'">'+esc(canonicalClubCode(c.clubcard_code))+" · "+esc(c.first_name)+"</button>";
- },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (Kind01, Kind02 …)."):empty("Clubkarten-Codes sehen nur ehrenamtliche Mitarbeiter/Leitung.");
+  return '<button class="secondary" data-qr="'+esc(childClubCode(c))+'">'+esc(childClubCode(c))+" · "+esc(c.first_name)+"</button>";
+ },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (K01, K02 …)."):empty("Clubkarten-Codes sehen nur ehrenamtliche Mitarbeiter/Leitung.");
 }
 function channelAllowed(ch){
  if(ch==="Alle")return true;
@@ -544,7 +548,7 @@ function renderCard(){
  var c=selectedChild("cardChild");
  if(!c){el("stampText").textContent="Noch kein Kind eingetragen.";el("stamps").innerHTML="";el("giftBox").innerHTML="";el("giftTasks").innerHTML="";el("giftStatus").innerHTML="";el("giftLog").innerHTML=empty("Noch keine Einträge.");return;}
  var n=stampsOf(c.id);
- setHtml(el("stampText"),"<b>"+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+(c.clubcard_code?" · "+esc(canonicalClubCode(c.clubcard_code)):""));
+ setHtml(el("stampText"),"<b>"+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+(c.clubcard_code?" · "+esc(childClubCode(c)):""));
  var stampDates=stampDatesOf(c.id,n),stampEmojis=stampEmojisOf(c.id,n);
  var html="";for(var i=1;i<=30;i++)html+='<div class="stamp'+(i<=n?" on":"")+'" title="Stempel '+i+(i<=n&&stampDates[i-1]?" · "+stampDayName(stampDates[i-1])+" "+stampDates[i-1]:"")+'">'+(i<=n?stampEmojis[i-1]:i)+"</div>";
  setHtml(el("stamps"),html);
@@ -817,8 +821,13 @@ function compressPhoto(file,cb){
 function saveLocalCardPhoto(key,data){
  try{if(data)localStorage.setItem("felix-card-photo:"+key,data);else localStorage.removeItem("felix-card-photo:"+key);}catch(e){}
 }
+function legacyCardKey(key){
+ return String(key||"").replace(/:K(\d+)$/,":Kind$1").replace(/:E(\d+)$/,":Eltern$1")
+  .replace(/:M(\d+)$/,":Mitarbeiter$1").replace(/:B(\d+)$/,":Betreuer$1")
+  .replace(/:P(\d+)$/,":Praktikant$1").replace(/:L(\d+)$/,":Leitung$1");
+}
 function loadLocalCardPhoto(key){
- try{return localStorage.getItem("felix-card-photo:"+key)||"";}catch(e){return "";}
+ try{return localStorage.getItem("felix-card-photo:"+key)||localStorage.getItem("felix-card-photo:"+legacyCardKey(key))||"";}catch(e){return "";}
 }
 /* Kontaktkarten-Angaben (Handy, Club-Telefon, WhatsApp, E-Mail,
    Website, Sprachen, Erreichbarkeit, Adresse, Notiz) nur lokal
@@ -829,7 +838,7 @@ function saveLocalCardContact(key,obj){
   else localStorage.removeItem("felix-card-contact:"+key);}catch(e){}
 }
 function loadLocalCardContact(key){
- try{return JSON.parse(localStorage.getItem("felix-card-contact:"+key)||"null");}catch(e){return null;}
+ try{return JSON.parse(localStorage.getItem("felix-card-contact:"+key)||localStorage.getItem("felix-card-contact:"+legacyCardKey(key))||"null");}catch(e){return null;}
 }
 function currentCardContact(){
  return {mobile:val("cardContactMobile"),phone:val("cardContactPhone"),
@@ -962,26 +971,31 @@ function checkin(childId,infoId){
  })
  .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);return false;});
 }
-var CODE_PREFIX={kind:"Kind",eltern:"Eltern",mitarbeiter:"Mitarbeiter",ehrenamt:"Mitarbeiter",monika:"Mitarbeiter",micha:"Mitarbeiter",betreuer:"Betreuer",praktikant:"Praktikant",admin:"Leitung",leitung:"Leitung"};
+var CODE_PREFIX={kind:"K",eltern:"E",mitarbeiter:"M",ehrenamt:"M",monika:"M",micha:"M",betreuer:"B",praktikant:"P",admin:"L",leitung:"L"};
+var CODE_PREFIX_OLD={kind:"K",eltern:"E",mitarbeiter:"M",betreuer:"B",praktikant:"P",leitung:"L",k:"K",e:"E",m:"M",b:"B",p:"P",l:"L"};
+/* Kurze Codes (v43/v44): K01 Kind, E01 Eltern, M01 Mitarbeiter,
+   L01 Leitung, B01 Betreuer, P01 Praktikant.
+   Alte Kind01-/Felixkidsclub01-Codes werden als K01 erkannt. */
 function canonicalClubCode(raw,roleHint){
  var s=String(raw||"").trim().replace(/\s+/g,"");
  var m=s.match(/^felixkidsclub(\d+)$/i);
  if(m){
-  var prefix=CODE_PREFIX[roleHint]||"Kind";
+  var prefix=CODE_PREFIX[roleHint]||"K";
   return prefix+String(parseInt(m[1],10)).padStart(2,"0");
  }
- m=s.match(/^(kind|eltern|mitarbeiter|betreuer|praktikant|leitung)(\d+)$/i);
+ m=s.match(/^(kind|eltern|mitarbeiter|betreuer|praktikant|leitung|k|e|m|b|p|l)(\d+)$/i);
  if(m){
   var p=m[1].toLowerCase();
-  return CODE_PREFIX[p]+String(parseInt(m[2],10)).padStart(2,"0");
+  return CODE_PREFIX_OLD[p]+String(parseInt(m[2],10)).padStart(2,"0");
  }
  m=s.match(/^felix-(\d+)$/i);
- if(m)return "Kind"+String(parseInt(m[1],10)).padStart(2,"0");
+ if(m)return "K"+String(parseInt(m[1],10)).padStart(2,"0");
  return s.toUpperCase();
 }
 function parseClubCode(raw){
  var s=String(raw||"").trim();
  var m=s.match(/(felixkidsclub|kind|eltern|mitarbeiter|betreuer|praktikant|leitung)\d+/i);if(m)return canonicalClubCode(m[0]);
+ m=s.match(/\b([kembpl]\d+)\b/i);if(m)return canonicalClubCode(m[1]);
  m=s.match(/FELIX-[A-Za-z0-9-]+/i);if(m)return m[0].toUpperCase();
  try{var u=new URL(s);var q=u.searchParams.get("code")||u.searchParams.get("clubcard")||u.searchParams.get("kind");if(q)return canonicalClubCode(q);
   var parts=u.pathname.split("/").filter(Boolean);if(parts.length)return canonicalClubCode(decodeURIComponent(parts[parts.length-1]));}catch(e){}
@@ -992,17 +1006,17 @@ function checkinByCode(raw,infoId){
     mit Handy-Kamera gescannt kann man den Kontakt speichern.
     Im App-Scanner klare Meldung, kein Stempel. */
  if(/^BEGIN:VCARD/i.test(String(raw||"").trim())){
-  if(infoId)el(infoId).innerHTML="ℹ️ Das ist eine <b>Kontaktkarte</b> (Mitarbeiter-/Leitungskarte) – dafür gibt es <b>keinen Stempel</b>. Mit der Handy-Kamera gescannt kannst du den Kontakt speichern. Für Anwesenheit/Stempel bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. Kind01) scannen; er steht auf Kinder- und Elternkarte.";
+  if(infoId)el(infoId).innerHTML="ℹ️ Das ist eine <b>Kontaktkarte</b> (Mitarbeiter-/Leitungskarte) – dafür gibt es <b>keinen Stempel</b>. Mit der Handy-Kamera gescannt kannst du den Kontakt speichern. Für Anwesenheit/Stempel bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. K01) scannen; er steht auf Kinder- und Elternkarte.";
   return Promise.resolve(false);
  }
  /* Alter Praktikanten-/App-QR enthaelt nur die App-Adresse. */
  if(/felix-kids-club\.github\.io/i.test(String(raw||""))&&!/([?&](code|clubcard|kind)=)/i.test(String(raw||""))){
-  if(infoId)el(infoId).innerHTML="ℹ️ Das ist der <b>App-QR-Code</b> (Mitarbeiter-/Leitungskarte) – dafür gibt es <b>keinen Stempel</b>. Mit der Handy-Kamera gescannt öffnet er die Felix Kids Club App. Für Anwesenheit/Stempel bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. Kind01) scannen; er steht auf Kinder- und Elternkarte.";
+  if(infoId)el(infoId).innerHTML="ℹ️ Das ist der <b>App-QR-Code</b> (Mitarbeiter-/Leitungskarte) – dafür gibt es <b>keinen Stempel</b>. Mit der Handy-Kamera gescannt öffnet er die Felix Kids Club App. Für Anwesenheit/Stempel bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. K01) scannen; er steht auf Kinder- und Elternkarte.";
   return Promise.resolve(false);
  }
  var code=parseClubCode(raw);
- if(/^(Eltern|Mitarbeiter|Betreuer|Praktikant|Leitung)\d+$/.test(code)){
-  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(code)+"</b> ist kein Kind-Code – dafür gibt es keinen Stempel. Bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. Kind01) scannen; er steht auf Kinder- und Elternkarte.";
+ if(/^[EMBPL]\d+$/.test(code)){
+  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(code)+"</b> ist kein Kind-Code – dafür gibt es keinen Stempel. Bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. K01) scannen; er steht auf Kinder- und Elternkarte.";
   return Promise.resolve(false);
  }
  var c=data.children.filter(function(x){return canonicalClubCode(x.clubcard_code||"")===code;})[0];
@@ -1149,8 +1163,8 @@ function bind(){
  on("showRegPassword","change",function(){el("regPassword").type=el("regPassword2").type=this.checked?"text":"password";});
  on("regPassword","input",function(){var v=this.value;var s=v.length>=12?"stark":v.length>=8?"okay":"zu kurz (mind. 8 Zeichen)";
   el("passwordStrength").textContent="Passwortstärke: "+s;});
- var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten (unten eintragen), ab 16 ohne. Kinder 8–10 Jahre nutzen die App über das Elternkonto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Kind01, Eltern01, Mitarbeiter01). Die Leitung prüft die Elternzustimmung und gibt das Konto frei.",
-  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Kinder unter 11 (auch 8–10 Jahre) nutzen die App über dieses Elternkonto und bekommen kein eigenes Konto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Kind01, Eltern01, Mitarbeiter01). Zuordnung durch die Leitung.",
+ var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten (unten eintragen), ab 16 ohne. Kinder 8–10 Jahre nutzen die App über das Elternkonto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. K01, E01, M01). Die Leitung prüft die Elternzustimmung und gibt das Konto frei.",
+  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Kinder unter 11 (auch 8–10 Jahre) nutzen die App über dieses Elternkonto und bekommen kein eigenes Konto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. K01, E01, M01). Zuordnung durch die Leitung.",
   betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
   mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich und registrieren sich selbst. Die Leitung gibt dein Konto danach nur frei. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach der Freigabe.",
   praktikant:"Praktikant: Aufgaben/Dienstplan erst nach Freigabe durch die Leitung."};
@@ -1440,7 +1454,7 @@ function bind(){
  on("exportCsv","click",function(){
   if(!isStaff())return el("backupInfo").textContent="Export nur für ehrenamtliche Mitarbeiter/Leitung.";
   var csv="Name;Clubkarten-Code;Stempel;Fotoerlaubnis\n"+data.children.map(function(c){
-   return[c.first_name,canonicalClubCode(c.clubcard_code||""),stampsOf(c.id),c.photo_permission?"ja":"nein"].map(csvCell).join(";");}).join("\n");
+   return[c.first_name,childClubCode(c),stampsOf(c.id),c.photo_permission?"ja":"nein"].map(csvCell).join(";");}).join("\n");
   download("felix-mitglieder.csv","﻿"+csv,"text/csv;charset=utf-8");
   el("backupInfo").textContent="CSV exportiert.";});
  on("reminderBtn","click",function(){
@@ -1539,7 +1553,7 @@ function addStaffForms(){
    '<label>Kartenfarbe Kind</label><select id="newChildDesign"><option value="neutral">🌈 Neutral (türkis)</option><option value="junge">👦 Junge – unter 12 hellblau, ab 12 dunkelblau</option><option value="maedchen">👧 Mädchen – unter 12 pink, ab 12 rot</option></select>'+
    '<label>Geburtsdatum (für Clubkarte vorne)</label><input id="newChildBirthDate" type="date">'+
    '<label>Telefonnummer der Eltern (für Clubkarte vorne)</label><input id="newChildParentPhone" type="tel" placeholder="z. B. 0170 1234567">'+
-   '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (Kind01, Kind02 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App den Kind-Code des Kind-Kontos; sonst vergibt sie den nächsten freien Kind-Code. Die Leitung trägt keinen Code ein.</p>'+
+   '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (K01, K02 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App den Kind-Code des Kind-Kontos; sonst vergibt sie den nächsten freien Kind-Code. Die Leitung trägt keinen Code ein.</p>'+
    '<label>Eltern-Konto verknüpfen (freigegeben)</label><select id="newChildParent"><option value="">Nicht verknüpft</option></select>'+
    '<label>Kind-Konto ab 11 verknüpfen (freigegeben)</label><select id="newChildProfile"><option value="">Nicht verknüpft</option></select>'+
    '<label class="check"><input type="checkbox" id="newChildPhoto"> Fotoerlaubnis liegt vor</label>'+
@@ -2049,9 +2063,9 @@ function parentPhoneOf(child){
    Genau 12 = dunklere Farbe. Eltern dunkelgruen,
    ehrenamtliche Mitarbeiter orange, Leitung dunkel+orange,
    Betreuer dunkel-tuerkis, Praktikant hellorange.
-   Codes getrennt je Zielgruppe: Kind01, Eltern01,
-   Mitarbeiter01, Betreuer01, Praktikant01, Leitung01.
-   Alte Felixkidsclub01-Codes werden als Kind01 erkannt. */
+   Codes getrennt je Zielgruppe: K01, E01,
+   M01, B01, P01, L01.
+   Alte Kind01-/Felixkidsclub01-Codes werden als K01 erkannt. */
 var CARD_COLORS={
  "junge-u12":{bg:"#bfe6fb",border:"#42a5f5",fg:"#0d2f4d",head:"#42a5f5",headFg:"#ffffff",label:"Hellblau · Junge unter 12"},
  "junge-ab12":{bg:"#123a7a",border:"#0b2450",fg:"#ffffff",head:"#123a7a",headFg:"#ffffff",label:"Dunkelblau · Junge ab 12"},
@@ -2078,16 +2092,16 @@ function childColorKey(design,age){
 function cardType(){return el("cardType")?el("cardType").value:"kind";}
 function profileById(id){return data.profiles.filter(function(x){return x.id===id;})[0]||null;}
 function ownCodeFor(type,child){
- if(type==="kind")return canonicalClubCode(child&&child.clubcard_code||"");
+ if(type==="kind")return childClubCode(child);
  if(type==="eltern"){
   var pp=child&&child.parent_id?profileById(child.parent_id):null;
-  if(pp&&pp.clubcard_code)return canonicalClubCode(pp.clubcard_code,"eltern");
-  if(profile&&profile.role==="eltern")return canonicalClubCode(profile.clubcard_code||"","eltern");
+  if(pp&&pp.clubcard_code)return displayClubCode(pp);
+  if(profile&&profile.role==="eltern")return displayClubCode(profile);
   return "";
  }
- if(type==="betreuer"&&profile&&profile.role==="betreuer")return canonicalClubCode(profile.clubcard_code||"","betreuer");
- if(type==="praktikant"&&profile&&profile.role==="praktikant")return canonicalClubCode(profile.clubcard_code||"","praktikant");
- if(type==="leitung"&&profile&&profile.role==="admin"&&!isDustin())return canonicalClubCode(profile.clubcard_code||"","admin");
+ if(type==="betreuer"&&profile&&profile.role==="betreuer")return displayClubCode(profile);
+ if(type==="praktikant"&&profile&&profile.role==="praktikant")return displayClubCode(profile);
+ if(type==="leitung"&&profile&&profile.role==="admin"&&!isDustin())return displayClubCode(profile);
  if(type==="mitarbeiter"&&profile&&isStaff()&&(profile.role!=="admin"||isDustin()))return displayClubCode(profile);
  return "";
 }
@@ -2230,12 +2244,25 @@ function staffVcard(d){
  lines.push("END:VCARD");
  return lines.map(vcardFold).join("\r\n");
 }
+function samePhoneNumber(a,b){
+ var da=String(a||"").replace(/\D/g,""),db=String(b||"").replace(/\D/g,"");
+ if(da.indexOf("0049")===0)da="0"+da.slice(4);else if(da.indexOf("49")===0&&da.length>10)da="0"+da.slice(2);
+ if(db.indexOf("0049")===0)db="0"+db.slice(4);else if(db.indexOf("49")===0&&db.length>10)db="0"+db.slice(2);
+ return !!da&&da===db;
+}
+function clubcardBackDensity(d){
+ var lines=(d&&d.backLines)||[],chars=lines.join("").length;
+ if(lines.length>=8||chars>190)return "xdense";
+ if(lines.length>=6||chars>140)return "dense";
+ if(lines.length>=4||chars>90)return "compact";
+ return "normal";
+}
 function clubcardData(child){
  prefillClubcard(child,false);
  var type=cardType();
  var first=val("cardFirstName"),last=val("cardLastName");
  var ownCode=canonicalClubCode(val("cardOwnCode")||ownCodeFor(type,child),type==="leitung"?"admin":type);
- var childCode=canonicalClubCode(child&&child.clubcard_code||"");
+ var childCode=childClubCode(child);
  var birthDate=el("cardBirthDate")?el("cardBirthDate").value:birthDateOf(child);
  var age=ageFromBirthDate(birthDate);
  if(age==null&&child&&child.birth_year)age=new Date().getFullYear()-child.birth_year;
@@ -2294,16 +2321,26 @@ function clubcardData(child){
   d.cardSubtitle="Clubkarte · "+(type==="leitung"?"Leitung":type==="praktikant"?"Praktikant":"Mitarbeiter");d.backTitle="Wichtige Informationen";
   d.backLines=[];
   if(type==="mitarbeiter"||type==="leitung"){
-   /* Rueckseite: wichtigste Angaben, aber nicht ueberfuellen. */
-   if(d.contactMobile)d.backLines.push("📱 "+d.contactMobile);
-   if(d.contactPhone)d.backLines.push("☎️ Club: "+d.contactPhone);
-   if(d.contactWhatsApp)d.backLines.push("💬 WhatsApp: "+d.contactWhatsApp);
+   /* Rueckseite: wichtigste Angaben kompakt. Gleiche Handy-/
+      WhatsApp-Nummer nur einmal, damit nichts abgeschnitten wird. */
+   if(d.contactMobile&&d.contactWhatsApp&&samePhoneNumber(d.contactMobile,d.contactWhatsApp))
+    d.backLines.push("📱 Handy/WhatsApp: "+d.contactMobile);
+   else{
+    if(d.contactMobile)d.backLines.push("📱 Handy: "+d.contactMobile);
+    if(d.contactWhatsApp)d.backLines.push("💬 WhatsApp: "+d.contactWhatsApp);
+   }
+   if(d.contactPhone&&!samePhoneNumber(d.contactPhone,d.contactMobile))
+    d.backLines.push("☎️ Club: "+d.contactPhone);
    if(d.contactEmail)d.backLines.push("✉️ "+d.contactEmail);
    if(d.languages)d.backLines.push("🗣️ "+d.languages);
    if(d.availability)d.backLines.push("🕐 "+d.availability);
    if(d.contactWebsite)d.backLines.push("🌐 "+normalizeWebsite(d.contactWebsite).replace(/^https?:\/\//,""));
+   d.backLines.push("🗓️ Mi/Do 15–18 · Fr 16–18");
+   d.backLines.push("📍 "+(d.contactAddress||"Breidbacher Tor 9, Solingen"));
+   d.backLines.push("🚨 Notfall 112");
+  }else{
+   d.backLines.push("Mi/Do 15–18 · Fr 16–18 · "+(d.contactAddress||"Breidbacher Tor 9, Solingen")+" · 🚨112");
   }
-  d.backLines.push("Mi/Do 15–18 · Fr 16–18 · "+(d.contactAddress||"Breidbacher Tor 9, Solingen")+" · 🚨112");
  }
  return d;
 }
@@ -2347,8 +2384,9 @@ function drawQrAusweis(child,boxId,canvasId){
   '</div><div class="cc-photo-box">'+photoHtml+'</div></div></div></div>'+
   '<div class="cc-wrap"><div class="side-label">Rückseite · '+esc(d.qrLabel)+'</div>'+
   '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.backTitle||"Anwesenheit & Stempel")+
-  '<div class="cc-body cc-body-back"><canvas id="'+(canvasId||"ausweisCanvas")+'" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
-  '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode))+'</div>'+
+  '<div class="cc-body cc-body-back'+((d.type==="mitarbeiter"||d.type==="leitung")?" cc-back-staff":"")+' cc-back-'+clubcardBackDensity(d)+'">'+
+  '<div class="cc-qr-box"><canvas id="'+(canvasId||"ausweisCanvas")+'" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
+  '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode))+'</div></div>'+
   '<div class="cc-back-lines">'+d.backLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join("")+'</div>'+
   '</div></div></div></div>';
  var cv=el(canvasId||"ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=4;
@@ -2438,7 +2476,7 @@ function helpHtml(){
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
-  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange, QR = Kontaktkarte (vCard) mit Name, Felix Kids Club, Rolle/Bereich, Website, Clubadresse und Zeiten; Handy, Club-Telefon, WhatsApp, E-Mail, Sprachen und Erreichbarkeit nur freiwillig unter „Angaben / Foto ändern“ eintragen – wer scannt, sieht alle eingetragenen Angaben. Nur ausgefüllte Felder kommen in den QR, bei zu vielen Angaben warnt die App vor einem zu dichten QR-Code. Angaben bleiben nur auf dem Gerät. Codes: Kind01, Eltern01, Mitarbeiter01 usw. Foto freiwillig, nur auf dem Gerät."],
+  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange, QR = Kontaktkarte (vCard) mit Name, Felix Kids Club, Rolle/Bereich, Website, Clubadresse und Zeiten; Handy, Club-Telefon, WhatsApp, E-Mail, Sprachen und Erreichbarkeit nur freiwillig unter „Angaben / Foto ändern“ eintragen – wer scannt, sieht alle eingetragenen Angaben. Nur ausgefüllte Felder kommen in den QR, bei zu vielen Angaben warnt die App vor einem zu dichten QR-Code. Angaben bleiben nur auf dem Gerät. Codes: K01, E01, M01 usw. Foto freiwillig, nur auf dem Gerät."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
   ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];
@@ -2739,7 +2777,11 @@ function bindFeatures(){
   var col=d.color;
   /* Viele Kontaktangaben auf der Rueckseite: QR etwas kleiner,
      damit alles auf die 100x60-mm-Karte passt. */
-  var qrMm=d.backLines.length>7?19:d.backLines.length>5?21:d.backLines.length>3?23:27;
+  var backDensity=clubcardBackDensity(d),backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
+  var qrMm=backStaff?(backDensity==="xdense"?26:backDensity==="dense"?27:backDensity==="compact"?28:29)
+   :(d.backLines.length>7?19:d.backLines.length>5?21:d.backLines.length>3?23:27);
+  var backFontPt=backDensity==="xdense"?7.1:backDensity==="dense"?7.4:backDensity==="compact"?7.7:8.1;
+  var backCols=(backStaff&&(backDensity==="dense"||backDensity==="xdense"))?2:1;
   var cardCss="@page{size:A4;margin:12mm}"+
    "body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
    /* Kein 100vh: das ist im Druck groesser als der bedruckbare
@@ -2763,8 +2805,12 @@ function bindFeatures(){
    ".photo{width:22mm;height:28mm;border-radius:3mm;object-fit:cover;border:.7mm solid "+col.border+"}"+
    ".emoji{width:22mm;height:28mm;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:30pt}"+
    ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
+   ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3mm;padding:1.5mm 4mm;text-align:left}"+
+   ".qr-box{display:flex;flex-direction:column;align-items:center;gap:.7mm;min-width:0}"+
    ".qr{width:"+qrMm+"mm;height:"+qrMm+"mm;image-rendering:pixelated;background:#fff}"+
-   ".qr{display:block}.code{font-weight:900;font-size:13pt;letter-spacing:.5px;line-height:1.15}.small{font-size:7.5pt;color:#455a64;line-height:1.3}.small span{margin:0 1.2mm}";
+   ".qr{display:block}.code{font-weight:900;font-size:"+(backDensity==="xdense"?"11":"13")+"pt;letter-spacing:.5px;line-height:1.1;white-space:nowrap}"+
+   ".small{font-size:"+backFontPt+"pt;color:#455a64;line-height:1.22;display:grid;grid-template-columns:repeat("+backCols+",minmax(0,1fr));gap:.7mm 2.5mm;text-align:"+(backStaff?"left":"center")+"}"+
+   ".small span{min-width:0;overflow-wrap:anywhere;word-break:break-word}";
   var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?(d.ownCode||"Felix Kids Club App"):d.childCode;
   var headPrint=function(subtitle){
    return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
@@ -2780,8 +2826,8 @@ function bindFeatures(){
    "</div></div></div>"+
    "<div class='page'><div class='hint'>Seite 2: Rückseite, länglich 100×60 mm quer – "+esc(d.qrLabel)+"</div>"+
    "<div class='card'>"+headPrint(d.backTitle||"Anwesenheit & Stempel")+
-   "<div class='body body-back'><img class='qr' src='"+cv.toDataURL("image/png")+"'>"+
-   "<div class='code'>"+esc(backCode)+"</div>"+
+   "<div class='body body-back"+(backStaff?" body-back-staff":"")+"'><div class='qr-box'><img class='qr' src='"+cv.toDataURL("image/png")+"'>"+
+   "<div class='code'>"+esc(backCode)+"</div></div>"+
    "<div class='small'>"+d.backLines.map(function(l){return "<span>"+esc(l)+"</span>";}).join("")+"</div></div></div></div>"+
    "<script>window.onload=function(){window.print()}<\/script></body></html>");
   w.document.close();
@@ -2835,7 +2881,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=40").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=45").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -2856,9 +2902,9 @@ function exportSheets(){
  var dayTitle=function(id){var d=data.consultation_days.filter(function(x){return x.id===id;})[0];return d?d.title+" · "+d.scheduled_at:"";};
  return [
   {name:"Profile",rows:[["Name","Rolle","Status","Clubkarten-Code","Registriert","Freigegeben am"]].concat(
-   data.profiles.map(function(p){return[p.display_name,roleName(p.role),p.status,canonicalClubCode(p.clubcard_code||"",p.role),fmtDate(p.created_at),fmtDate(p.approved_at)];}))},
+   data.profiles.map(function(p){return[p.display_name,roleName(p.role),p.status,displayClubCode(p),fmtDate(p.created_at),fmtDate(p.approved_at)];}))},
   {name:"Kinder",rows:[["Vorname","Geburtsjahr","Clubkarten-Code","Fotoerlaubnis","Stempel","Eltern-Profil","Abholberechtigte","Notfallkontakt"]].concat(
-   data.children.map(function(c){return[c.first_name,c.birth_year||"",canonicalClubCode(c.clubcard_code||""),c.photo_permission?"ja":"nein",stampsOf(c.id),profileName(c.parent_id),c.pickup_persons||"",c.emergency_contact||""];}))},
+   data.children.map(function(c){return[c.first_name,c.birth_year||"",childClubCode(c),c.photo_permission?"ja":"nein",stampsOf(c.id),profileName(c.parent_id),c.pickup_persons||"",c.emergency_contact||""];}))},
   {name:"Termin-Anmeldungen",rows:[["Termin","Art","Kind","Angemeldet von","Status","Datum"]].concat(
    data.registrations.map(function(r){return[evTitle(r.event_id),evType(r.event_id),childName(r.child_id),profileName(r.profile_id),r.status,fmtDate(r.created_at)];}))},
   {name:"Nachhilfe",rows:[["Kind","Fach","Wunschtermin","Status","Zuständig","Notiz","Angefragt von","Datum"]].concat(
