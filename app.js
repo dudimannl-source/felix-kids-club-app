@@ -484,7 +484,7 @@ function renderQr(){
  renderTodayStamp();
  el("qrCodes").innerHTML=isStaff()?listHtml(data.children.filter(function(c){return c.clubcard_code;}),function(c){
   return '<button class="secondary" data-qr="'+esc(c.clubcard_code)+'">'+esc(c.clubcard_code)+" · "+esc(c.first_name)+"</button>";
- },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (Felixkidsclub0001, Felixkidsclub0002 …)."):empty("Clubkarten-Codes sehen nur ehrenamtliche Mitarbeiter/Leitung.");
+ },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (Felixkidsclub01, Felixkidsclub02 …)."):empty("Clubkarten-Codes sehen nur ehrenamtliche Mitarbeiter/Leitung.");
 }
 function channelAllowed(ch){
  if(ch==="Alle")return true;
@@ -878,7 +878,7 @@ function checkin(childId,infoId){
 function canonicalClubCode(raw){
  var s=String(raw||"").trim().replace(/\s+/g,"");
  var m=s.match(/^felixkidsclub(\d+)$/i);
- if(m)return "Felixkidsclub"+String(parseInt(m[1],10)).padStart(4,"0");
+ if(m)return "Felixkidsclub"+String(parseInt(m[1],10)).padStart(2,"0");
  return s.toUpperCase();
 }
 function parseClubCode(raw){
@@ -1025,8 +1025,8 @@ function bind(){
  on("showRegPassword","change",function(){el("regPassword").type=el("regPassword2").type=this.checked?"text":"password";});
  on("regPassword","input",function(){var v=this.value;var s=v.length>=12?"stark":v.length>=8?"okay":"zu kurz (mind. 8 Zeichen)";
   el("passwordStrength").textContent="Passwortstärke: "+s;});
- var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten (unten eintragen), ab 16 ohne. Kinder 8–10 Jahre nutzen die App über das Elternkonto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Die Leitung prüft die Elternzustimmung und gibt das Konto frei.",
-  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Kinder unter 11 (auch 8–10 Jahre) nutzen die App über dieses Elternkonto und bekommen kein eigenes Konto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Zuordnung durch die Leitung.",
+ var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten (unten eintragen), ab 16 ohne. Kinder 8–10 Jahre nutzen die App über das Elternkonto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub01). Die Leitung prüft die Elternzustimmung und gibt das Konto frei.",
+  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Kinder unter 11 (auch 8–10 Jahre) nutzen die App über dieses Elternkonto und bekommen kein eigenes Konto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub01). Zuordnung durch die Leitung.",
   betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
   mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich und registrieren sich selbst. Die Leitung gibt dein Konto danach nur frei. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach der Freigabe.",
   praktikant:"Praktikant: Aufgaben/Dienstplan erst nach Freigabe durch die Leitung."};
@@ -1412,7 +1412,7 @@ function addStaffForms(){
    '<p class="small">Nur nach Anmeldung im Club und mit Einwilligung. Keine Kinderdaten ohne Datenschutz-Klärung eintragen.</p>'+
    '<label>Vorname des Kindes</label><input id="newChildName" placeholder="Vorname">'+
    '<label>Geburtsjahr</label><input id="newChildYear" type="number" min="2000" max="2035" placeholder="z. B. 2016">'+
-   '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (Felixkidsclub0001, Felixkidsclub0002 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App dessen Code; sonst vergibt sie den nächsten freien Code. Die Leitung trägt keinen Code ein.</p>'+
+   '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (Felixkidsclub01, Felixkidsclub02 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App dessen Code; sonst vergibt sie den nächsten freien Code. Die Leitung trägt keinen Code ein.</p>'+
    '<label>Eltern-Konto verknüpfen (freigegeben)</label><select id="newChildParent"><option value="">Nicht verknüpft</option></select>'+
    '<label>Kind-Konto ab 11 verknüpfen (freigegeben)</label><select id="newChildProfile"><option value="">Nicht verknüpft</option></select>'+
    '<label class="check"><input type="checkbox" id="newChildPhoto"> Fotoerlaubnis liegt vor</label>'+
@@ -1654,8 +1654,8 @@ function translateBasis(text,target){
 }
 /* --- QR-Code Version 1-M ---
    Payload ist nur der Clubkarten-Code, keine persönlichen Daten.
-   Neue Codes (Felixkidsclub0001) werden im alphanumerischen Modus
-   als FELIXKIDSCLUB0001 codiert (17 Zeichen, Kapazität 20);
+   Neue Codes (Felixkidsclub01) werden im alphanumerischen Modus
+   als FELIXKIDSCLUB01 codiert (15 Zeichen, Kapazität 20);
    der Scanner vereinheitlicht die Schreibweise wieder.
    Ältere kurze Codes laufen weiter im Byte-Modus (max. 14). */
 function qrMatrix(text){
@@ -1790,7 +1790,7 @@ function drawQrAusweis(child){
  var code=canonicalClubCode(child.clubcard_code||"");
  if(!code){box.innerHTML=empty("Für dieses Kind ist noch kein Clubkarten-Code vorhanden. Die App vergibt ihn automatisch bei Registrierung bzw. beim Eintragen des Kindes.");return;}
  var matrix=qrMatrix(code);
- if(!matrix){box.innerHTML=empty("Dieser Code ist zu lang für den QR-Ausweis. Automatische Codes wie Felixkidsclub0001 funktionieren.");return;}
+ if(!matrix){box.innerHTML=empty("Dieser Code ist zu lang für den QR-Ausweis. Automatische Codes wie Felixkidsclub01 funktionieren.");return;}
  box.innerHTML='<div class="ausweis" id="ausweisCard"><div class="ausweis-head">⭐ Felix Kids Club · Kinderausweis</div>'+
   '<canvas id="ausweisCanvas" width="294" height="294" aria-label="QR-Code '+esc(code)+'"></canvas>'+
   '<div class="ausweis-name">'+esc(child.first_name)+'</div><div class="ausweis-code">'+esc(code)+"</div>"+
