@@ -521,17 +521,17 @@ body.role-kind .wa-chat-top b{font-size:19px}
  .cc-back-staff.cc-back-xdense .cc-back-lines{font-size:9px;row-gap:2px}
 }
 
-/* v50 Clubkarten-Foto für alle Zielgruppen deutlich größer:
+/* v51 Clubkarten-Foto für alle Zielgruppen etwas breiter:
    fast ganze Höhe des weißen Bereichs, Foto rechts, Daten links. */
-.cc-body{align-items:stretch;gap:16px;padding:8px 20px}
-.cc-main{align-self:center}
-.cc-photo-box{width:min(158px,30%);align-self:stretch;display:flex}
+.cc-body{align-items:stretch;gap:14px;padding:8px 18px}
+.cc-main{align-self:center;min-width:0}
+.cc-photo-box{width:min(176px,34%);align-self:stretch;display:flex;flex:0 0 auto}
 .clubcard-side .cc-photo,.clubcard-side .cc-emoji{width:100%;height:100%;min-height:150px;border-radius:16px}
 .clubcard-side .cc-photo{object-fit:cover;object-position:center 18%}
 .clubcard-side .cc-emoji{font-size:72px}
 @media(max-width:560px){
- .cc-body{gap:9px;padding:5px 11px}
- .cc-photo-box{width:31%}
+ .cc-body{gap:8px;padding:5px 10px}
+ .cc-photo-box{width:35%}
  .clubcard-side .cc-photo,.clubcard-side .cc-emoji{width:100%;height:100%;min-height:92px;font-size:48px}
  .clubcard-front-name{font-size:clamp(19px,5.6vw,25px);margin-bottom:4px}
  .cc-field b{font-size:clamp(12px,3.5vw,16px)}

@@ -2930,12 +2930,12 @@ function bindFeatures(){
    ".head-text{min-width:0;flex:1}"+
    ".club{font-weight:900;font-size:14pt;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.subtitle{font-size:8.5pt;line-height:1.25;margin-top:.6mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
    ".chip{margin-left:auto;font-weight:900;font-size:7.5pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:.8mm 2mm;white-space:nowrap;flex:0 0 auto}"+
-   ".body{flex:1;min-height:0;display:flex;align-items:stretch;gap:4mm;padding:1.5mm 4mm;box-sizing:border-box;overflow:hidden}"+
+   ".body{flex:1;min-height:0;display:flex;align-items:stretch;gap:3.5mm;padding:1.5mm 3.5mm;box-sizing:border-box;overflow:hidden}"+
    ".main{flex:1;min-width:0;align-self:center}.name{font-weight:900;font-size:17pt;line-height:1.12;word-break:break-word;margin-bottom:.8mm}"+
    ".role{font-weight:800;font-size:11pt;margin-bottom:1.5mm}"+
    ".field{margin-top:1.2mm}.field span{display:block;font-size:8pt;font-weight:700;color:#607d8b}.field b{font-size:11.5pt;line-height:1.15}"+
-   ".photo{width:30mm;height:40mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
-   ".emoji{width:30mm;height:40mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
+   ".photo{width:33mm;height:40mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
+   ".emoji{width:33mm;height:40mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
    ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
    ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:4mm;padding:2mm 4.5mm;text-align:left}"+
    ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7mm;min-width:0}"+
@@ -3013,7 +3013,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=50").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=51").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
