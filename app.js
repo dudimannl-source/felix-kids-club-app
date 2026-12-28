@@ -153,16 +153,42 @@ function scrollToAnchor(anchorId){
  window.scrollTo({top:0,left:0,behavior:"instant"});
  return false;
 }
-function showView(id,scroll,anchorId){
+/* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
+   oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
+   noetig, um wieder auf die Startseite zu kommen. */
+var VIEW_TITLES={home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",settingsView:"⚙️ Einstellungen"};
+var currentViewId="home",navStack=[];
+function updateTopNav(){
+ var t=el("currentViewTitle");if(t)t.textContent=VIEW_TITLES[currentViewId]||"Felix Kids Club";
+ var hb=el("homeBtn");if(hb)hb.classList.toggle("active",currentViewId==="home");
+}
+function goBack(){
+ var prev=navStack.pop();
+ if(prev&&prev!==currentViewId){showView(prev,true,null,{back:true});return;}
+ if(currentViewId!=="home"){showView("home",true,null,{back:true});return;}
+ window.scrollTo({top:0,left:0,behavior:"instant"});
+}
+function goHome(){showView("home",true,null,{back:true});navStack=[];updateTopNav();}
+function showView(id,scroll,anchorId,opts){
+ opts=opts||{};
  var allowed=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
  if(allowed.indexOf(id)<0)id="home";
  if(id!=="qrView"&&qrStream)stopQr();
  var cur=document.querySelector("main section.active");
  var changed=!cur||cur.id!==id;
  if(changed){
+  if(!opts.back&&!opts.fromHistory&&currentViewId&&currentViewId!==id){
+   if(navStack[navStack.length-1]!==currentViewId)navStack.push(currentViewId);
+   if(navStack.length>30)navStack.shift();
+  }
+  currentViewId=id;
   document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
+  if(!opts.fromHistory&&window.history&&history.pushState){
+   try{history.pushState({felixView:id},"","#"+id);}catch(e){}
+  }
  }
+ updateTopNav();
  /* Auch bei gleicher Ansicht rendern + scrollen,
     sonst wirkt die Kachel wie ohne Reaktion. */
  if(typeof renderSection==="function")renderSection(id);
@@ -840,6 +866,14 @@ function on(id,event,fn){var n=el(id);if(n)n.addEventListener(event,fn);}
 function val(id){return el(id)?el(id).value.trim():"";}
 function bind(){
  document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){showView(b.dataset.view);});});
+ on("backBtn","click",goBack);
+ on("homeBtn","click",goHome);
+ window.addEventListener("popstate",function(ev){
+  var id=(ev.state&&ev.state.felixView)||"home";
+  if(navStack[navStack.length-1]===id)navStack.pop();
+  showView(id,true,null,{fromHistory:true});
+ });
+ updateTopNav();
  var tilesBox=el("roleTiles");
  if(tilesBox)tilesBox.addEventListener("click",function(ev){
   var tile=ev.target&&ev.target.closest?ev.target.closest("[data-goto]"):null;
@@ -1856,8 +1890,15 @@ function bindFeatures(){
 function init(){
  bind();addStaffForms();bindFeatures();
  el("onlineBadge").textContent=navigator.onLine?"🟢 Online":"🔴 Offline";
- if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)
-  navigator.serviceWorker.register("sw.js").catch(function(){});
+ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  var hadController=!!navigator.serviceWorker.controller,swReloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+   if(hadController&&!swReloaded){swReloaded=true;location.reload();}
+  });
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+   if(reg&&reg.update)reg.update().catch(function(){});
+  }).catch(function(){});
+ }
  handleAuthRedirect();
  if(session&&session.access_token){
   api("/auth/v1/user").then(function(u){session.user=u;setSession(session);return loadProfile();})

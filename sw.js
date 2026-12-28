@@ -1,7 +1,7 @@
 /* Felix Kids Club Service Worker: Offline-Cache + Push-Anzeige.
    Push-Versand braucht einen Server mit VAPID-Privatschluessel. */
-var CACHE="felix-club-v16";
-var ASSETS=["./","index.html","styles.css","app.js","config.js","manifest.webmanifest","felix-logo.png","icon-v10-192.png","icon-v10-512.png","icon-v10-maskable-512.png","apple-touch-icon-v10.png","favicon-v10.png"];
+var CACHE="felix-club-v17";
+var ASSETS=["./","index.html","styles.css?v=17","app.js?v=17","config.js?v=17","manifest.webmanifest","felix-logo.png","icon-v10-192.png","icon-v10-512.png","icon-v10-maskable-512.png","apple-touch-icon-v10.png","favicon-v10.png"];
 self.addEventListener("install",function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
 });
@@ -16,6 +16,21 @@ self.addEventListener("fetch",function(e){
  if(url.origin!==self.location.origin)return;
  /* Offline: App-Shell aus Cache sofort anzeigen, im Hintergrund aktualisieren.
     Supabase-Daten (andere Domain) werden NICHT lokal gespeichert (Datenschutz). */
+ /* App-Dateien: erst Netzwerk (neue Version sofort, kein Neustart),
+    Cache nur als Offline-Ersatz. Bilder: Cache zuerst. */
+ var isAppFile=e.request.mode==="navigate"||/\/(index\.html|app\.js|styles\.css|config\.js|sw\.js|manifest\.webmanifest)(\?|$)/.test(url.pathname+url.search)||url.pathname.endsWith("/");
+ if(isAppFile){
+  e.respondWith(fetch(e.request).then(function(res){
+   if(res&&res.ok){var copy=res.clone();
+    caches.open(CACHE).then(function(c){c.put(e.request,copy);});}
+   return res;
+  }).catch(function(){
+   return caches.match(e.request,{ignoreSearch:true}).then(function(cached){
+    return cached||caches.match("index.html");
+   });
+  }));
+  return;
+ }
  e.respondWith(
   caches.match(e.request,{ignoreSearch:true}).then(function(cached){
    var network=fetch(e.request).then(function(res){

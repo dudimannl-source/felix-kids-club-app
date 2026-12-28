@@ -121,7 +121,7 @@ a.btn.danger{background:#c62828;font-size:20px;padding:18px 22px}
 /* Kachel-Ziele: sichtbar anspringen + kurz markieren */
 .tile{cursor:pointer;touch-action:manipulation;pointer-events:auto;position:relative;z-index:1}
 .tile:active{transform:scale(.98)}
-#accountsSection,#giftTasks,#monthlyReport,#stamps,#events,#messages,#moderation,#members,#tasks,#dutyList,#sprechtagList,#tutorList,#teamList,#gallery,#storyText,#qrCodes{scroll-margin-top:16px;scroll-margin-bottom:130px}
+#accountsSection,#giftTasks,#monthlyReport,#stamps,#events,#messages,#moderation,#members,#tasks,#dutyList,#sprechtagList,#tutorList,#teamList,#gallery,#storyText,#qrCodes{scroll-margin-top:80px;scroll-margin-bottom:130px}
 .tile-target-flash{outline:4px solid #ff8a00!important;outline-offset:4px;border-radius:14px}
 
 /* Übersichtlicher 22.12.2026: weniger Kacheln, Gruppen, klare Navigation, große Abstände */
@@ -219,3 +219,36 @@ nav button{flex:1 1 0;min-width:0;max-width:none;padding:11px 2px;font-size:13px
  .tile{min-height:88px}
  nav button{font-size:12px}
 }
+
+/* Navigation v17 28.12.2026: Zurück/Start immer sichtbar, untere Leiste
+   scrollt nicht mehr seitlich weg (Start war links aus dem Bild). */
+#topNav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;
+ background:#fff;border-bottom:3px solid #ffb300;padding:8px 10px;
+ box-shadow:0 4px 14px rgba(0,0,0,.12)}
+body.dark #topNav{background:#1e1e1e;border-color:#ffb300;color:#fff}
+#topNav button{margin:0;min-height:52px;padding:10px 18px;font-size:18px;font-weight:900;border-radius:999px;flex:0 0 auto}
+#backBtn{background:#37474f;color:#fff}
+#homeBtn{background:#ff8a00;color:#fff}
+#homeBtn.active{outline:4px solid #263238;outline-offset:1px}
+#currentViewTitle{flex:1 1 auto;min-width:0;font-size:17px;font-weight:800;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+nav{overflow-x:hidden!important;justify-content:space-between;z-index:60}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ min-width:0;min-height:60px;padding:6px 2px;margin:0;border-radius:16px}
+nav button[hidden]{display:none!important}
+nav .nav-icon{font-size:22px;line-height:1.15}
+nav .nav-label{font-size:12px;line-height:1.15;font-weight:800;white-space:nowrap}
+nav button.nav-home{flex:1 1 0}
+nav button.nav-events{flex:1.15 1 0}
+nav button.nav-qr{flex:.75 1 0}
+nav button.nav-chat{flex:.85 1 0}
+nav button.nav-settings{flex:1.45 1 0}
+@media(max-width:560px){
+ #topNav button{font-size:17px;padding:10px 14px}
+ #currentViewTitle{font-size:15px}
+ nav .nav-label{font-size:11px}
+ nav button.nav-settings .nav-label{font-size:11px}
+}
+@media print{#topNav{display:none!important}}
+
+main section .card{scroll-margin-top:80px}
