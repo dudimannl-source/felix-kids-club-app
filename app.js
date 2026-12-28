@@ -1732,7 +1732,7 @@ function helpHtml(){
   ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei."],
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
-  ["Freunde","Folgen und Nachrichten wie eine Pinnwand, aber altersgerecht: Kinder ab 11 sehen nur Kinder und das Team, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge werden erst von Mitarbeitern freigegeben. Keine privaten Nachrichten, keine persönlichen Daten."],
+  ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
   ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. QR-Ausweis steht unter Mitglieder."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
@@ -2309,6 +2309,156 @@ function friendCanMessage(viewer,target){
  if(isStaffRole(viewer)&&target==="kind")return true; /* Team-Nachricht, anderer Mitarbeiter gibt frei */
  return friendCanFollow(viewer,target);
 }
+/* Chat wie ein Messenger (Chatliste + Sprechblasen), aber moderiert:
+   Kinder schreiben nur, wenn sie sich GEGENSEITIG folgen (beide
+   Folgen-Freigaben da) - oder ans Team, dem sie folgen. Team darf
+   Kindern schreiben (anderer Mitarbeiter gibt frei). Erwachsene
+   sehen/schreiben weiterhin keine Kinder. Jede Nachricht bleibt
+   pending, bis ein Mitarbeiter sie freigibt. */
+var _waChatId=null,_waRenderedChat=null,_waRenderedCount=-1;
+function friendMutual(follows,me,other){return !!(follows[me+">"+other]&&follows[other+">"+me]);}
+function friendChatEligible(r,me,card,follows){
+ if(!r||!card||card.id===me)return false;
+ if(!friendCanMessage(r,card.role))return false;
+ if(isStaffRole(r)&&card.role==="kind")return true;
+ if(r==="kind"&&card.role==="kind")return friendMutual(follows,me,card.id);
+ return !!follows[me+">"+card.id];
+}
+function friendChatWaitReason(r,me,card,follows){
+ if(r==="kind"&&card&&card.role==="kind"&&follows[me+">"+card.id]&&!follows[card.id+">"+me])
+  return "⏳ Du folgst schon. Chat geht, wenn "+card.nick+" dir auch folgt (Mitarbeiter geben frei).";
+ return "";
+}
+function waTime(v){var d=new Date(v);return isNaN(d)?"":d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});}
+function waDayKey(v){var d=new Date(v);return isNaN(d)?"":d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function waDayLabel(v){
+ var d=new Date(v);if(isNaN(d))return "";
+ var now=new Date(),y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+ if(waDayKey(v)===waDayKey(now))return "Heute";
+ if(waDayKey(v)===waDayKey(y))return "Gestern";
+ return d.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
+}
+function waListTime(v){
+ var d=new Date(v);if(isNaN(d))return "";
+ if(waDayKey(v)===waDayKey(new Date()))return waTime(v);
+ var y=new Date();y.setDate(y.getDate()-1);
+ if(waDayKey(v)===waDayKey(y))return "Gestern";
+ return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
+}
+function waSeenMap(){if(!prefs.waSeen||typeof prefs.waSeen!=="object")prefs.waSeen={};return prefs.waSeen;}
+function waMarkSeen(id){if(!id)return;waSeenMap()[id]=new Date().toISOString();savePrefs();}
+function friendVisibleMessages(r,me){
+ return data.friend_posts.filter(function(p){
+  var f=friendParse(p);if(f.kind!=="nachricht")return false;
+  var mine=p.author_id===me,toMe=f.data.to===me;
+  if(!(p.status==="approved"&&(mine||toMe||isStaff()))&&!(mine&&(p.status==="pending"||p.status==="rejected")))return false;
+  if(r==="kind"&&isAdultRole(p.author_role))return false;
+  if(isAdultRole(r)&&p.author_role==="kind")return false;
+  if(!isStaff()&&!mine&&isBlocked(p.author_id))return false;
+  return true;
+ }).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});
+}
+function renderWaChats(cards,follows,r,me){
+ var listEl=el("waChatList"),shell=el("waShell");if(!listEl||!shell)return;
+ var msgs=friendVisibleMessages(r,me);
+ /* Chat-Partner: chatberechtigt ODER schon Verlauf vorhanden */
+ var partners={};
+ Object.keys(cards).forEach(function(id){
+  var c=cards[id];
+  if(id!==me&&!isBlocked(id)&&friendChatEligible(r,me,c,follows))partners[id]=c;
+ });
+ msgs.forEach(function(p){
+  var f=friendParse(p),other=p.author_id===me?f.data.to:p.author_id;
+  if(other&&other!==me&&cards[other]&&!isBlocked(other)&&friendCanSee(r,cards[other].role))partners[other]=cards[other];
+ });
+ if(_waChatId&&!partners[_waChatId])_waChatId=null;
+ var q=el("waSearch")?el("waSearch").value.trim().toLowerCase():"";
+ var rows=Object.keys(partners).map(function(id){
+  var c=partners[id];
+  var thread=msgs.filter(function(p){var f=friendParse(p);
+   return (p.author_id===me&&f.data.to===id)||(p.author_id===id&&f.data.to===me);});
+  var last=thread.length?thread[thread.length-1]:null;
+  var seenAt=waSeenMap()[id]||"";
+  var unread=thread.filter(function(p){return p.author_id===id&&p.status==="approved"&&String(p.created_at)>seenAt&&_waChatId!==id;}).length;
+  var pendingMine=thread.filter(function(p){return p.author_id===me&&p.status==="pending";}).length;
+  return{c:c,last:last,unread:unread,pendingMine:pendingMine,eligible:friendChatEligible(r,me,c,follows)};
+ }).filter(function(x){return !q||(x.c.nick+" "+x.c.interests).toLowerCase().indexOf(q)>=0;})
+ .sort(function(a,b){
+  var ta=a.last?String(a.last.created_at):"",tb=b.last?String(b.last.created_at):"";
+  if(ta!==tb)return tb.localeCompare(ta);
+  return a.c.nick.localeCompare(b.c.nick);});
+ if(el("waChatCount"))el("waChatCount").textContent=rows.length?rows.length+(rows.length===1?" Chat":" Chats"):"";
+ if(!r){
+  setHtml(listEl,empty("Nach Login und Freigabe erscheinen hier deine Chats."));
+ }else if(!rows.length){
+  setHtml(listEl,'<div class="wa-empty">💬<br><b>Noch keine Chats.</b><br>'+
+   (r==="kind"?"Folge oben einem Kind oder dem Team. Kinder-Chat geht, wenn ihr euch <b>gegenseitig</b> folgt – Mitarbeiter geben alles vorher frei. 🛡️":
+    "Folge oben einer Person (Freigabe abwarten), dann kannst du hier schreiben. Mitarbeiter prüfen jede Nachricht vorher. 🛡️")+"</div>");
+ }else{
+  setHtml(listEl,rows.map(function(x){
+   var c=x.c,last=x.last,preview,time="";
+   if(last){
+    var lf=friendParse(last);
+    preview=(last.author_id===me?"Du: ":"")+String(lf.data.text||"");
+    if(last.status==="pending")preview="🕐 "+preview+" (wird geprüft)";
+    if(last.status==="rejected")preview="✖ "+preview+" (nicht freigegeben)";
+    time=waListTime(last.created_at);
+   }else preview=x.eligible?"Noch keine Nachrichten – schreib 👋 Hi!":"Chat gerade nicht möglich";
+   return '<button type="button" role="listitem" class="wa-chat-row'+(_waChatId===c.id?" active":"")+
+    '" data-faction="friend-chat-open" data-id="'+esc(c.id)+'">'+
+    '<span class="wa-avatar" aria-hidden="true">'+esc(c.avatar)+"</span>"+
+    '<span class="wa-chat-main"><span class="wa-chat-top"><b>'+esc(c.nick)+'</b>'+
+    '<span class="wa-chat-time'+(x.unread?" unread":"")+'">'+esc(time)+"</span></span>"+
+    '<span class="wa-chat-preview">'+esc(preview)+"</span>"+
+    '<span class="wa-chat-sub">'+esc(roleName(c.role))+(c.interests?" · "+esc(c.interests):"")+"</span></span>"+
+    (x.unread?'<span class="wa-unread" aria-label="'+x.unread+' neue Nachrichten">'+x.unread+"</span>":"")+
+    (x.pendingMine&&!x.unread?'<span class="wa-pending-dot" title="Wartet auf Mitarbeiter-Freigabe">🕐</span>':"")+
+    "</button>";
+  }).join(""));
+ }
+ /* Verlauf */
+ var pane=el("waThreadPane");
+ shell.classList.toggle("wa-open",!!_waChatId);
+ if(!_waChatId){if(pane)pane.hidden=true;_waRenderedChat=null;_waRenderedCount=-1;return;}
+ var card=partners[_waChatId];
+ if(pane)pane.hidden=false;
+ if(el("waThreadAvatar"))el("waThreadAvatar").textContent=card.avatar;
+ if(el("waThreadName"))el("waThreadName").textContent=card.nick;
+ if(el("waThreadSub"))el("waThreadSub").textContent=roleName(card.role)+
+  (card.role==="kind"?" · Chat mit Mitarbeiter-Prüfung 🛡️":" · Mitarbeiter prüfen Nachrichten 🛡️");
+ var thread=msgs.filter(function(p){var f=friendParse(p);
+  return (p.author_id===me&&f.data.to===_waChatId)||(p.author_id===_waChatId&&f.data.to===me);});
+ var html="",lastDay="";
+ if(!thread.length)html='<div class="wa-empty-thread">👋<br><b>Schreib die erste Nachricht an '+esc(card.nick)+'.</b><br>Ein Mitarbeiter prüft sie vorher – erst dann sieht '+esc(card.nick)+' sie. 🛡️</div>';
+ thread.forEach(function(p){
+  var f=friendParse(p),mine=p.author_id===me,day=waDayKey(p.created_at);
+  if(day!==lastDay){lastDay=day;html+='<div class="wa-day"><span>'+esc(waDayLabel(p.created_at))+"</span></div>";}
+  var status=mine?(p.status==="pending"?'<span class="wa-status pending">🕐 wird geprüft</span>':
+   p.status==="rejected"?'<span class="wa-status rejected">✖ nicht freigegeben</span>':
+   '<span class="wa-status ok" title="Von Mitarbeitern freigegeben">✓✓</span>'):"";
+  html+='<div class="wa-row '+(mine?"mine":"theirs")+'"><div class="wa-bubble'+
+   (p.status==="pending"?" pending":"")+(p.status==="rejected"?" rejected":"")+'">'+
+   '<span class="wa-text">'+esc(f.data.text||"")+'</span>'+
+   '<span class="wa-meta">'+esc(waTime(p.created_at))+" "+status+"</span></div></div>";
+ });
+ var msgEl=el("waMessages");
+ if(msgEl){
+  var nearBottom=msgEl.scrollHeight-msgEl.scrollTop-msgEl.clientHeight<140;
+  setHtml(msgEl,html);
+  if(_waRenderedChat!==_waChatId||thread.length!==_waRenderedCount||nearBottom)
+   msgEl.scrollTop=msgEl.scrollHeight;
+ }
+ _waRenderedChat=_waChatId;_waRenderedCount=thread.length;
+ waMarkSeen(_waChatId);
+ var eligible=friendChatEligible(r,me,card,follows);
+ var sendBtn=el("kidMsgBtn"),input=el("kidMsgText");
+ if(sendBtn)sendBtn.disabled=!eligible;
+ if(input){input.disabled=!eligible;
+  input.placeholder=eligible?"Nachricht schreiben …":"Chat gerade nicht möglich";}
+ if(!eligible&&el("kidMsgInfo")&&!el("kidMsgInfo").textContent)
+  el("kidMsgInfo").textContent=friendChatWaitReason(r,me,card,follows)||
+   "Schreiben geht erst nach gegenseitigem Folgen und Mitarbeiter-Freigabe.";
+}
 function friendCards(){
  var cards={};
  data.friend_posts.slice().sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));})
@@ -2362,7 +2512,7 @@ function renderFriends(){
  var r=role(),cards=friendCards(),follows=friendFollows(),me=uid();
  var rules=el("friendsRules");
  if(rules)setHtml(rules,!r?empty("Bitte einloggen. Nach Freigabe durch die Leitung kannst du hier Leute entdecken, folgen und Nachrichten einreichen."):
-  r==="kind"?'<p class="event">🌈 <b>Für dich (ab 11):</b> Du siehst nur Kinder ab 11 und das Team. Folgen und Nachrichten prüfen Mitarbeiter vorher – nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben. Sei freundlich. 💛</p>':
+  r==="kind"?'<p class="event">🌈 <b>Für dich (ab 11):</b> Du siehst nur Kinder ab 11 und das Team. Chat geht, wenn ihr euch gegenseitig folgt. Folgen und Nachrichten prüfen Mitarbeiter vorher – nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben. Sei freundlich. 💛</p>':
   isStaff()?'<p class="event">🛡️ <b>Team:</b> Profilkarten, Folgen, Nachrichten, Beiträge, Herzen und Meldungen unten freigeben oder ablehnen. Eigene Einträge gibt ein anderer Mitarbeiter frei. Erwachsene sehen keine Kinderprofile; Mitarbeiter folgen Kindern nicht sozial, Team-Nachrichten an Kinder sind moderiert.</p>':
   '<p class="event">👨‍👩‍👧 <b>Für Erwachsene:</b> Du siehst Erwachsene und das Team – <b>keine Kinderprofile</b>, kein Folgen/Schreiben an Kinder. Folgen und Nachrichten werden von Mitarbeitern freigegeben, es gibt keine privaten Nachrichten.</p>');
  if(el("parentPauseBox"))el("parentPauseBox").hidden=!(r==="eltern"||r==="betreuer");
@@ -2405,8 +2555,9 @@ function renderFriends(){
     else if(pendF)btn='<span class="badge grey">Folgen-Anfrage wartet ⏳</span>';
     else btn='<button type="button" class="purple" data-faction="friend-follow" data-id="'+esc(c.id)+'">➕ Folgen</button>';
    }
-   var msgBtn=(following&&friendCanMessage(r,c.role))||(isStaff()&&c.role==="kind")?
-    '<button type="button" class="green" data-faction="friend-message-to" data-id="'+esc(c.id)+'">💬 Nachricht</button>':"";
+   var msgBtn=friendChatEligible(r,me,c,follows)?
+    '<button type="button" class="green" data-faction="friend-message-to" data-id="'+esc(c.id)+'">💬 Chat öffnen</button>':
+    (friendChatWaitReason(r,me,c,follows)?'<span class="badge grey">💬 Chat: '+esc(c.nick)+' muss dir auch folgen</span>':"");
    return '<div class="friend-card"><div class="friend-avatar" aria-hidden="true">'+esc(c.avatar)+'</div>'+
     '<b>'+esc(c.nick)+'</b><br><span class="small">'+esc(roleName(c.role))+(c.interests?" · "+esc(c.interests):"")+
     "<br>"+followers+" Follower</span><div class=\"friend-actions\">"+btn+msgBtn+
@@ -2418,38 +2569,8 @@ function renderFriends(){
   '<h4 class="area-group">🚫 Blockiert (auf diesem Gerät)</h4>'+blockedFriends().map(function(id){
    return '<div class="event">'+esc(friendAvatar(id,cards))+" <b>"+esc(friendName(id,cards))+"</b> "+
     '<button type="button" class="secondary" data-faction="friend-unblock" data-id="'+esc(id)+'">Blockierung aufheben</button></div>';}).join(""):"");
- /* Nachrichten-Ziele: nur Gefolgte (+ Team -> Kinder) */
- var sel=el("kidMsgTarget");
- if(sel){
-  var cur=sel.value,targets=[];
-  Object.keys(cards).forEach(function(id){
-   var c=cards[id];
-   if(id===me)return;
-   if(follows[me+">"+id]&&friendCanMessage(r,c.role))targets.push(c);
-   else if(isStaff()&&c.role==="kind")targets.push(c);
-  });
-  targets.sort(function(a,b){return a.nick.localeCompare(b.nick);});
-  var opts=targets.length?targets.map(function(c){
-   return '<option value="'+esc(c.id)+'">'+esc(c.avatar+" "+c.nick+" ("+roleName(c.role)+")")+"</option>";}).join("")
-   :'<option value="">Erst jemandem folgen (Freigabe abwarten)</option>';
-  if(sel.innerHTML!==opts)sel.innerHTML=opts;
-  if(cur&&targets.some(function(c){return c.id===cur;}))sel.value=cur;
- }
- /* Meine Nachrichten */
- var msgs=data.friend_posts.filter(function(p){
-  var f=friendParse(p);if(f.kind!=="nachricht")return false;
-  if(!(p.status==="approved"&&(p.author_id===me||f.data.to===me||isStaff()))&&!(p.status==="pending"&&p.author_id===me))return false;
-  if(r==="kind"&&isAdultRole(p.author_role))return false;
-  if(isAdultRole(r)&&p.author_role==="kind")return false;
-  if(!isStaff()&&isBlocked(p.author_id))return false;
-  return true;
- }).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at));});
- setHtml(el("kidMsgList"),!r?empty("Nach Login und Freigabe."):listHtml(msgs,function(p){
-  var f=friendParse(p);
-  return '<div class="msg'+(p.status==="pending"?" pending":"")+'">'+esc(friendAvatar(p.author_id,cards))+" <b>"+
-   esc(friendName(p.author_id,cards))+"</b> → <b>"+esc(friendName(f.data.to,cards))+"</b> · "+esc(fmtDate(p.created_at))+
-   (p.status==="pending"?" · ⏳ wartet auf Freigabe":"")+"<br>"+esc(f.data.text||"")+"</div>";
- },"Noch keine Nachrichten. Folge erst jemandem, dann kannst du schreiben."));
+ /* Chats: Chatliste + Verlauf wie ein Messenger, moderiert */
+ renderWaChats(cards,follows,r,me);
  /* Pinnwand-Beitraege */
  var posts=data.friend_posts.filter(function(p){
   if(p.status!=="approved"||friendParse(p).kind!=="beitrag")return false;
@@ -2525,19 +2646,20 @@ document.addEventListener("click",function(ev){
  }
  if(b.id==="kidMsgBtn"){
   if(!needApproved("kidMsgInfo"))return;
-  var target=el("kidMsgTarget").value;
-  var text=(el("kidMsgPreset").value+val("kidMsgText")).trim();
-  if(!target)return el("kidMsgInfo").textContent="Erst jemandem folgen und Freigabe abwarten, dann schreiben.";
+  var target=_waChatId;
+  var text=val("kidMsgText").trim();
+  if(!target)return el("kidMsgInfo").textContent="Erst links einen Chat antippen, dann schreiben.";
   if(!text)return el("kidMsgInfo").textContent="Bitte Nachricht schreiben.";
   var bad2=friendTextProblem(text);if(bad2)return el("kidMsgInfo").textContent=bad2;
   var cards=friendCards(),tc=cards[target];
   if(!tc||!friendCanMessage(role(),tc.role))return el("kidMsgInfo").textContent="An diese Person darfst du hier nicht schreiben. Kinder schreiben nur an Kinder ab 11 und ans Team; Erwachsene nicht an Kinder.";
-  if(!(isStaff()&&tc.role==="kind")&&!friendFollows()[uid()+">"+target])
-   return el("kidMsgInfo").textContent="Erst folgen und Freigabe abwarten, dann schreiben.";
+  if(!friendChatEligible(role(),uid(),tc,friendFollows()))
+   return el("kidMsgInfo").textContent=friendChatWaitReason(role(),uid(),tc,friendFollows())||
+    "Chat geht erst nach gegenseitigem Folgen und Mitarbeiter-Freigabe.";
   b.disabled=true;
   friendInsert("NACHRICHT",{to:target,text:text.slice(0,200)},"kidMsgInfo",
    "Nachricht eingereicht. Ein Mitarbeiter prüft sie vorher – keine private Nachricht.",true)
-  .then(function(ok){b.disabled=false;if(ok){el("kidMsgText").value="";el("kidMsgPreset").value="";}});
+  .then(function(ok){b.disabled=false;if(ok){el("kidMsgText").value="";waCharCount();}});
   return;
  }
  if(b.id==="reportBtn"){
@@ -2560,7 +2682,23 @@ document.addEventListener("click",function(ev){
  }
  var a=b.dataset&&b.dataset.faction,id=b.dataset&&b.dataset.id;
  if(!a||a.indexOf("friend-")!==0)return;
- if(a==="friend-quick"){el("kidMsgText").value=id;el("kidMsgText").focus();return;}
+ if(a==="friend-quick"){
+  if(!_waChatId){el("kidMsgInfo").textContent="Erst einen Chat antippen.";return;}
+  el("kidMsgText").value=id;waCharCount();el("kidMsgText").focus();return;}
+ if(a==="friend-emoji"){
+  if(!_waChatId){el("kidMsgInfo").textContent="Erst einen Chat antippen.";return;}
+  var _inp=el("kidMsgText");
+  if((_inp.value+id).length<=200)_inp.value+=id;
+  waCharCount();_inp.focus();return;}
+ if(a==="friend-chat-open"){
+  _waChatId=id;el("kidMsgInfo").textContent="";renderFriends();
+  var _t=el("kidMsgText");if(_t&&window.innerWidth>=720)_t.focus();
+  return;}
+ if(a==="friend-chat-back"){_waChatId=null;renderFriends();return;}
+ if(a==="friend-chat-report"){
+  var _c=friendCards()[_waChatId];
+  el("reportText").value="Chat melden"+(_c?" mit "+_c.nick:"")+": ";
+  scrollToAnchor("reportText");el("reportText").focus();return;}
  if(a==="friend-block"){
   if(!isBlocked(id)){blockedFriends().push(id);savePrefs();}
   el("profileCardInfo").textContent="🚫 Blockiert: Du siehst diese Person hier nicht mehr. Sag im Club einem Mitarbeiter Bescheid, wenn etwas war.";
@@ -2588,10 +2726,9 @@ document.addEventListener("click",function(ev){
    isStaff()?"Herz gegeben. ❤️":"Herz eingereicht. Mitarbeiter geben es frei. ❤️")
   .then(function(){b.disabled=false;});
  }else if(a==="friend-message-to"){
-  var sel=el("kidMsgTarget");
-  if(sel&&Array.prototype.some.call(sel.options,function(o){return o.value===id;})){
-   sel.value=id;scrollToAnchor("kidMsgText");el("kidMsgText").focus();
-  }else el("kidMsgInfo").textContent="Erst folgen und Freigabe abwarten, dann schreiben.";
+  _waChatId=id;el("kidMsgInfo").textContent="";renderFriends();
+  scrollToAnchor("waShell");
+  var _inp2=el("kidMsgText");if(_inp2)_inp2.focus();
  }else if(a==="friend-report-post"){
   var p=data.friend_posts.filter(function(x){return x.id===id;})[0];
   el("reportText").value="Beitrag melden von "+friendName(p?p.author_id:"")+": "+(p?friendParse(p).data.text||"":"");
@@ -2599,6 +2736,18 @@ document.addEventListener("click",function(ev){
  }
 });
 
+function waCharCount(){
+ var i=el("kidMsgText"),c=el("waCharCount");
+ if(i&&c)c.textContent=i.value.length+" / 200";
+}
 document.addEventListener("input",function(ev){
- if(ev.target&&ev.target.id==="friendsSearch")renderFriends();
+ if(!ev.target)return;
+ if(ev.target.id==="friendsSearch"||ev.target.id==="waSearch")renderFriends();
+ if(ev.target.id==="kidMsgText")waCharCount();
+});
+document.addEventListener("keydown",function(ev){
+ if(ev.target&&ev.target.id==="kidMsgText"&&ev.key==="Enter"&&!ev.shiftKey){
+  ev.preventDefault();
+  var b=el("kidMsgBtn");if(b&&!b.disabled)b.click();
+ }
 });
