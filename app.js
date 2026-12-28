@@ -138,13 +138,13 @@ var NAV_BY_ROLE={
  ehrenamt:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
- kind:[["⭐","Meine Clubkarte","cardView","stamps"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
- eltern:[["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"]],
- betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"]],
+ kind:[["⭐","Meine Clubkarte","cardView","stamps"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
+ eltern:[["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
+ betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  monika:[["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
  micha:[["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
-TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
+ admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Moderation","discoverView","friendsCard"]]};
+TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Moderation","discoverView","friendsCard"]];
 TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
@@ -164,6 +164,7 @@ var AREA_SEARCH=[
  ["👥 Mitglieder","membersView","members","mitglieder kinder anwesenheit abholung",0],
  ["📅 Termine","eventsView","events","termine termin ausflug ferien anmeldung",0],
  ["💬 Chat","chatView","messages","chat nachrichten moderation",0],
+ ["🧑‍🤝‍🧑 Freunde","discoverView","friendsCard","freunde folgen nachrichten profilkarte kinder erwachsene mitarbeiter",0],
  ["⭐ Clubkarte","cardView","stamps","clubkarte stempel punkte",0],
  ["📷 Fotos & Videos","mediaView","gallery","fotos videos galerie medien",0],
  ["🌈 Spiele & Geschichten","discoverView","storyText","spiele geschichten entdecken quiz",0],
@@ -200,7 +201,7 @@ function scrollToAnchor(anchorId){
 /* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
    oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
    noetig, um wieder auf die Startseite zu kommen. */
-var VIEW_TITLES={home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",settingsView:"⚙️ Einstellungen"};
+var VIEW_TITLES={home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🧑‍🤝‍🧑 Freunde / Entdecken",settingsView:"⚙️ Einstellungen"};
 var currentViewId="home",navStack=[];
 function updateTopNav(){
  var t=el("currentViewTitle");if(t)t.textContent=VIEW_TITLES[currentViewId]||"Felix Kids Club";
@@ -282,7 +283,9 @@ function render(){
  el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Mitarbeiterin · Mädchen-Tag":roleName(profile.role))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
  el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Mitarbeiter"));
  var g=r?(isYvonne()?GREET.yvonne:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
- el("roleGreeting").textContent=g[0];el("roleIntro").textContent=g[1];
+ el("roleGreeting").textContent=g[0];
+ var _pendFriends=isStaff()?data.friend_posts.filter(function(p){return p.status==="pending";}).length:0;
+ el("roleIntro").textContent=g[1]+(_pendFriends?" 🛡️ "+_pendFriends+" Freunde-Eintrag/Einträge warten auf Moderation (Freunde & Entdecken).":"");
  var tileBtn=function(t,cls){return '<button type="button" class="tile'+(cls||"")+'" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";};
  var myTiles=r?((isYvonne()?TILES.yvonne:TILES[r])||[]):[];
  setHtml(el("roleTiles"),r?('<div class="tiles tiles-main">'+myTiles.slice(0,4).map(function(t){return tileBtn(t);}).join("")+"</div>"+
@@ -294,7 +297,7 @@ function render(){
  var allBox=el("allAreas");if(allBox)allBox.className="";
  if(allBox){var labels={teamView:"🧑‍🤝‍🧑 Team",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",eventsView:"📅 Termine",chatView:"💬 Chat",settingsView:"⚙️ Einstellungen"};
   var views=(r?NAV_BY_ROLE[r]:["teamView","settingsView"]).filter(function(v){return v!=="home";});
-  var groups=[["⭐ Wichtig",["eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView"]],["🎨 Angebote",["clubView","discoverView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
+  var groups=[["⭐ Wichtig",["eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView","discoverView"]],["🎨 Angebote",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
   setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
@@ -635,12 +638,7 @@ function quizRender(idQ,idO,idInfo,qs,idx,action){
 function newMath(){mathA=2+Math.floor(Math.random()*9);mathB=2+Math.floor(Math.random()*9);
  el("mathQuestion").textContent="Was ist "+mathA+" + "+mathB+"?";el("mathAnswer").value="";el("mathInfo").textContent="";}
 function renderDiscover(){
- simpleList("friendList",data.friend_posts.filter(function(p){return p.status==="approved";}),function(p){
-  return '<div class="msg"><b>'+esc(profileName(p.author_id)||roleName(p.author_role))+"</b><br>"+esc(p.body)+"</div>";
- },"Noch keine freigegebenen Beiträge.");
- simpleList("friendModeration",isStaff()?data.friend_posts.filter(function(p){return p.status==="pending";}):[],function(p){
-  return '<div class="msg pending">'+esc(p.body)+"<br>"+actionBtn("approve-friend",p.id,"Freigeben","green")+actionBtn("reject-friend",p.id,"Ablehnen","grey")+"</div>";
- },isStaff()?"Keine Beiträge warten auf Freigabe.":"Moderation nur für Mitarbeiter/Leitung.");
+ renderFriends();
  simpleList("tournamentList",data.tournaments,function(t){
   var regs=data.tournament_registrations.filter(function(r){return r.tournament_id===t.id;});
   return '<div class="event">🏆 <b>'+esc(t.kind)+"</b> · "+esc(t.scheduled_label)+" · "+regs.length+" angemeldet"+(t.result?" · Ergebnis: "+esc(t.result):"")+
@@ -890,8 +888,12 @@ document.addEventListener("click",function(ev){
   "trip-done":function(){doUpdate("trip_checklist_items",id,{done:true,checked_by:uid(),checked_at:new Date().toISOString()},null,"Abgehakt.");},
   "approve-wish":function(){doUpdate("wish_box",id,{status:"approved",moderated_by:uid()},"wishInfo","Wunsch freigegeben.");},
   "reject-wish":function(){doUpdate("wish_box",id,{status:"rejected",moderated_by:uid()},"wishInfo","Wunsch abgelehnt.");},
-  "approve-friend":function(){doUpdate("friend_posts",id,{status:"approved",moderated_by:uid()},"friendInfo","Beitrag freigegeben.");},
-  "reject-friend":function(){doUpdate("friend_posts",id,{status:"rejected",moderated_by:uid()},"friendInfo","Beitrag abgelehnt.");},
+  "approve-friend":function(){var fp=data.friend_posts.filter(function(x){return x.id===id;})[0];
+    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Mitarbeiter prüfen lassen.";
+    doUpdate("friend_posts",id,{status:"approved",moderated_by:uid()},"friendInfo","Freigegeben.");},
+  "reject-friend":function(){var fp=data.friend_posts.filter(function(x){return x.id===id;})[0];
+    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Mitarbeiter prüfen lassen.";
+    doUpdate("friend_posts",id,{status:"rejected",moderated_by:uid()},"friendInfo","Abgelehnt.");},
   "join-tournament":function(){var c=selectedChild("helpChild");if(!c)return alert("Noch kein Kind eingetragen.");
     doInsert("tournament_registrations",{tournament_id:id,child_id:c.id,profile_id:uid()},"tournamentInfo","Anmeldung gespeichert.");},
   "join-music":function(){var c=selectedChild("helpChild");if(!c)return alert("Noch kein Kind eingetragen.");
@@ -1152,10 +1154,13 @@ function bind(){
    "Wunsch eingereicht. Sichtbar nach Mitarbeiter-Freigabe.");el("wishText").value="";});
  on("reportMonth","change",renderReport);
  on("reportDownload","click",function(){download("felix-monatsbericht.txt",reportText());});
- on("friendBtn","click",function(){if(!val("friendText"))return el("friendInfo").textContent="Bitte Beitrag schreiben.";
-  doInsert("friend_posts",{author_id:uid(),author_role:role(),body:val("friendText"),
-   status:role()==="kind"?"pending":"approved"},"friendInfo",
-   role()==="kind"?"Eingereicht. Sichtbar nach Mitarbeiter-Freigabe.":"Beitrag veröffentlicht.");el("friendText").value="";});
+ on("friendBtn","click",function(){var t=val("friendText");
+  if(!t)return el("friendInfo").textContent="Bitte Beitrag schreiben.";
+  var bad=friendTextProblem(t);if(bad)return el("friendInfo").textContent=bad;
+  doInsert("friend_posts",{author_id:uid(),author_role:role(),body:t.slice(0,280),
+   status:isStaff()?"approved":"pending"},"friendInfo",
+   isStaff()?"Beitrag veröffentlicht.":"Eingereicht. Sichtbar nach Mitarbeiter-Freigabe.")
+  .then(function(ok){if(ok)el("friendText").value="";});});
  on("addTournament","click",function(){if(!isStaff())return el("tournamentInfo").textContent="Turniere anlegen nur Mitarbeiter/Leitung.";
   doInsert("tournaments",{kind:el("tournamentType").value,scheduled_label:val("tournamentWhen")||"Termin folgt",created_by:uid()},"tournamentInfo","Turnier angelegt.");});
  on("storyRead","click",function(){
@@ -1673,6 +1678,7 @@ function helpHtml(){
   ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei."],
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
+  ["Freunde","Folgen und Nachrichten wie eine Pinnwand, aber altersgerecht: Kinder ab 11 sehen nur Kinder und das Team, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge werden erst von Mitarbeitern freigegeben. Keine privaten Nachrichten, keine persönlichen Daten."],
   ["Clubkarte","1 Stempel pro Besuch, bei 30 Stempeln bereitet Felix ein Geschenk vor. QR-Ausweis steht unter Mitglieder."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
@@ -2065,4 +2071,350 @@ document.addEventListener("click",function(ev){
   b.disabled=true;insert("emergency_alerts",{reported_by:uid(),note:"VORFALL: "+el("incidentKind").value+" · "+tx+" · eingetragen von "+profile.display_name,done:true})
   .then(function(){el("incidentText").value="";el("incidentInfo").textContent="Protokoll gespeichert.";return loadAll();})
   .catch(function(e){el("incidentInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+});
+
+/* ---------- Felix-Freunde: Folgen & Nachrichten, altersgerecht ----------
+   28.12.2026. Wie Instagram/Facebook, aber sicher fuer den Club:
+   - Kinder ab 11 sehen nur Kinder ab 11 + Team. Erwachsene sehen
+     keine Kinderprofile und koennen Kindern nicht folgen/schreiben.
+   - Mitarbeiter koennen Kindern nicht sozial folgen (Moderation),
+     aber eine Team-Nachricht schreiben, die ein anderer Mitarbeiter
+     vorher freigibt.
+   - Keine privaten/unmoderierten Nachrichten: Profilkarte, Folgen,
+     Nachricht, Beitrag, Herz und Meldung gehen erst an Mitarbeiter
+     (Status pending in friend_posts, kein neues DB-Table noetig).
+   - Daten stehen als Praefix+JSON in friend_posts.body:
+     PROFIL:/FOLGEN:/ENTFOLGEN:/NACHRICHT:/REAKTION:/MELDUNG:
+     Normaler Text ohne Praefix = Pinnwand-Beitrag (wie bisher). */
+function friendParse(p){
+ var body=String((p&&p.body)||"");
+ var kinds=["PROFIL","FOLGEN","ENTFOLGEN","NACHRICHT","REAKTION","MELDUNG"];
+ for(var i=0;i<kinds.length;i++){
+  var pre=kinds[i]+":";
+  if(body.indexOf(pre)===0){
+   try{return{kind:kinds[i].toLowerCase(),data:JSON.parse(body.slice(pre.length))||{}};}
+   catch(e){return{kind:kinds[i].toLowerCase(),data:{}};}
+  }
+ }
+ return{kind:"beitrag",data:{text:body}};
+}
+function friendTextProblem(t){
+ var s=String(t||"");
+ if(/[\w.+-]+@[\w-]+\.[\w.]+/.test(s))return"Bitte keine E-Mail-Adresse schreiben. Persönliche Daten bleiben privat.";
+ if(/https?:\/\/|www\./i.test(s))return"Bitte keinen Link schreiben. Nur Text im Club, keine fremden Seiten.";
+ if((s.replace(/\D/g,"").length>=7))return"Bitte keine Telefonnummer oder lange Zahl schreiben. Persönliche Daten bleiben privat.";
+ if(/whatsapp|instagram|snapchat|tiktok|telegram|discord/i.test(s))return"Bitte keine anderen Apps oder Kontakte nennen. Schreiben geht nur hier im Club, mit Mitarbeiter-Freigabe.";
+ if(/passwort|geheimtreffen|allein treffen|adresse ist|ich wohne in/i.test(s))return"Das gehört nicht hierher. Keine Passwörter, Adressen oder heimlichen Treffen – sprich im Club mit einem Mitarbeiter.";
+ return null;
+}
+function isStaffRole(r){return["mitarbeiter","monika","micha","admin"].indexOf(r)>=0;}
+function isAdultRole(r){return["eltern","betreuer","ehrenamt","praktikant"].indexOf(r)>=0;}
+function friendCanSee(viewer,target){
+ if(isStaffRole(viewer))return true;
+ if(viewer==="kind")return target==="kind"||isStaffRole(target);
+ if(isAdultRole(viewer))return isAdultRole(target)||isStaffRole(target);
+ return false;
+}
+function friendCanFollow(viewer,target){
+ if(viewer==="kind")return target==="kind"||isStaffRole(target);
+ if(isStaffRole(viewer))return isStaffRole(target)||isAdultRole(target);
+ if(isAdultRole(viewer))return isAdultRole(target)||isStaffRole(target);
+ return false;
+}
+function friendCanMessage(viewer,target){
+ if(isStaffRole(viewer)&&target==="kind")return true; /* Team-Nachricht, anderer Mitarbeiter gibt frei */
+ return friendCanFollow(viewer,target);
+}
+function friendCards(){
+ var cards={};
+ data.friend_posts.slice().sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));})
+ .forEach(function(p){
+  var f=friendParse(p);
+  if(f.kind==="profil"&&p.status==="approved"&&p.author_id)
+   cards[p.author_id]={id:p.author_id,role:p.author_role,avatar:f.data.avatar||"🌈",
+    nick:String(f.data.nick||"Felix-Mitglied").slice(0,20),interests:String(f.data.interests||"").slice(0,60),
+    postId:p.id,created_at:p.created_at};
+ });
+ return cards;
+}
+function friendName(id,cards){
+ cards=cards||friendCards();
+ if(cards[id])return cards[id].nick;
+ return profileName(id)||"Felix-Mitglied";
+}
+function friendAvatar(id,cards){cards=cards||friendCards();return cards[id]?cards[id].avatar:"🌈";}
+function friendFollows(){
+ var set={};
+ data.friend_posts.slice().sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));})
+ .forEach(function(p){
+  if(p.status!=="approved"||!p.author_id)return;
+  var f=friendParse(p);
+  if(f.kind==="folgen"&&f.data.to)set[p.author_id+">"+f.data.to]=true;
+  if(f.kind==="entfolgen"&&f.data.to)delete set[p.author_id+">"+f.data.to];
+ });
+ return set;
+}
+function friendPending(kind,authorId,targetId){
+ return data.friend_posts.some(function(p){
+  if(p.status!=="pending"||p.author_id!==authorId)return false;
+  var f=friendParse(p);return f.kind===kind&&f.data.to===targetId;
+ });
+}
+function friendDescribe(p,cards){
+ var f=friendParse(p),who=friendAvatar(p.author_id,cards)+" "+friendName(p.author_id,cards)+" ("+roleName(p.author_role)+")";
+ if(f.kind==="profil")return"🪪 Profilkarte von "+who+": "+esc(f.data.avatar||"🌈")+" <b>"+esc(f.data.nick||"")+"</b>"+(f.data.interests?" · "+esc(f.data.interests):"");
+ if(f.kind==="folgen")return"➕ <b>"+esc(who)+"</b> möchte <b>"+esc(friendName(f.data.to,cards))+"</b> folgen.";
+ if(f.kind==="entfolgen")return"➖ <b>"+esc(who)+"</b> möchte <b>"+esc(friendName(f.data.to,cards))+"</b> nicht mehr folgen.";
+ if(f.kind==="nachricht")return"💬 Nachricht von <b>"+esc(who)+"</b> an <b>"+esc(friendName(f.data.to,cards))+"</b>:<br>"+esc(f.data.text||"");
+ if(f.kind==="reaktion")return"❤️ <b>"+esc(who)+"</b> gibt ein Herz für einen Beitrag.";
+ if(f.kind==="meldung")return"🆘 <b>Meldung von "+esc(who)+":</b><br>"+esc(f.data.text||"");
+ return"✏️ Beitrag von <b>"+esc(who)+"</b>:<br>"+esc(f.data.text||"");
+}
+var _profileApplied=null;
+function blockedFriends(){if(!Array.isArray(prefs.blockedFriends))prefs.blockedFriends=[];return prefs.blockedFriends;}
+function isBlocked(id){return blockedFriends().indexOf(id)>=0;}
+function renderFriends(){
+ var card=el("friendsCard");if(!card)return;
+ var r=role(),cards=friendCards(),follows=friendFollows(),me=uid();
+ var rules=el("friendsRules");
+ if(rules)setHtml(rules,!r?empty("Bitte einloggen. Nach Freigabe durch die Leitung kannst du hier Leute entdecken, folgen und Nachrichten einreichen."):
+  r==="kind"?'<p class="event">🌈 <b>Für dich (ab 11):</b> Du siehst nur Kinder ab 11 und das Team. Folgen und Nachrichten prüfen Mitarbeiter vorher – nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben. Sei freundlich. 💛</p>':
+  isStaff()?'<p class="event">🛡️ <b>Team:</b> Profilkarten, Folgen, Nachrichten, Beiträge, Herzen und Meldungen unten freigeben oder ablehnen. Eigene Einträge gibt ein anderer Mitarbeiter frei. Erwachsene sehen keine Kinderprofile; Mitarbeiter folgen Kindern nicht sozial, Team-Nachrichten an Kinder sind moderiert.</p>':
+  '<p class="event">👨‍👩‍👧 <b>Für Erwachsene:</b> Du siehst Erwachsene und das Team – <b>keine Kinderprofile</b>, kein Folgen/Schreiben an Kinder. Folgen und Nachrichten werden von Mitarbeitern freigegeben, es gibt keine privaten Nachrichten.</p>');
+ if(el("parentPauseBox"))el("parentPauseBox").hidden=!(r==="eltern"||r==="betreuer");
+ /* Meine Profilkarte */
+ var myCard=me?cards[me]:null;
+ var myPending=data.friend_posts.filter(function(p){return p.author_id===me&&p.status==="pending"&&friendParse(p).kind==="profil";})[0];
+ setHtml(el("myProfileStatus"),!r?"":myPending?'<p class="event">⏳ Deine Profilkarte wartet auf Mitarbeiter-Freigabe.</p>':
+  myCard?'<p class="event">'+esc(myCard.avatar)+" <b>"+esc(myCard.nick)+"</b>"+(myCard.interests?" · "+esc(myCard.interests):"")+'<br><span class="small">✅ Sichtbar für erlaubte Leute im Club. Ändern geht jederzeit, neue Karte wird wieder geprüft.</span></p>':
+  '<p class="event">Noch keine Profilkarte. Ohne Karte können andere dich nicht entdecken oder dir folgen.</p>');
+ if(r&&me){var _fol=Object.keys(follows).filter(function(k){return k.split(">")[0]===me;}).length;
+  var _fer=Object.keys(follows).filter(function(k){return k.split(">")[1]===me;}).length;
+  el("myProfileStatus").innerHTML+='<p class="small">➕ Du folgst '+_fol+" · ❤️ "+_fer+" Follower</p>";}
+ if(myCard&&_profileApplied!==myCard.postId&&document.activeElement!==el("profileNickname")){
+  _profileApplied=myCard.postId;
+  if(el("profileAvatar"))el("profileAvatar").value=myCard.avatar;
+  if(el("profileNickname"))el("profileNickname").value=myCard.nick;
+  if(el("profileInterests"))el("profileInterests").value=myCard.interests;
+ }
+ if(r&&profile&&el("profileNickname")&&!el("profileNickname").value&&document.activeElement!==el("profileNickname"))
+  el("profileNickname").value=String(profile.display_name||"").split(" ")[0].slice(0,20);
+ /* Verzeichnis */
+ var groups=[["🧒 Kinder ab 11",function(c){return c.role==="kind";}],
+             ["🧑‍🏫 Team & Mitarbeiter",function(c){return isStaffRole(c.role);}],
+             ["👨‍👩‍👧 Erwachsene",function(c){return isAdultRole(c.role);}]];
+ var dirHtml=!r?empty("Nach Login und Freigabe erscheinen hier Profilkarten."):groups.map(function(g){
+  var _q=el("friendsSearch")?el("friendsSearch").value.trim().toLowerCase():"";
+  var rows=Object.keys(cards).map(function(id){return cards[id];})
+   .filter(function(c){return c.id!==me&&g[1](c)&&friendCanSee(r,c.role)&&!isBlocked(c.id)&&
+    (!_q||(c.nick+" "+c.interests).toLowerCase().indexOf(_q)>=0);})
+   .sort(function(a,b){return a.nick.localeCompare(b.nick);});
+  if(!rows.length)return "";
+  return '<h4 class="area-group">'+g[0]+'</h4><div class="friend-grid">'+rows.map(function(c){
+   var followers=Object.keys(follows).filter(function(k){return k.split(">")[1]===c.id;}).length;
+   var following=!!follows[me+">"+c.id];
+   var pendF=friendPending("folgen",me,c.id),pendU=friendPending("entfolgen",me,c.id);
+   var btn="";
+   if(friendCanFollow(r,c.role)){
+    if(following)btn=pendU?'<span class="badge grey">Entfolgen wartet ⏳</span>':
+     '<span class="badge green">Du folgst ✓</span><button type="button" class="grey" data-faction="friend-unfollow" data-id="'+esc(c.id)+'">Nicht mehr folgen</button>';
+    else if(pendF)btn='<span class="badge grey">Folgen-Anfrage wartet ⏳</span>';
+    else btn='<button type="button" class="purple" data-faction="friend-follow" data-id="'+esc(c.id)+'">➕ Folgen</button>';
+   }
+   var msgBtn=(following&&friendCanMessage(r,c.role))||(isStaff()&&c.role==="kind")?
+    '<button type="button" class="green" data-faction="friend-message-to" data-id="'+esc(c.id)+'">💬 Nachricht</button>':"";
+   return '<div class="friend-card"><div class="friend-avatar" aria-hidden="true">'+esc(c.avatar)+'</div>'+
+    '<b>'+esc(c.nick)+'</b><br><span class="small">'+esc(roleName(c.role))+(c.interests?" · "+esc(c.interests):"")+
+    "<br>"+followers+" Follower</span><div class=\"friend-actions\">"+btn+msgBtn+
+    '<button type="button" class="grey" data-faction="friend-block" data-id="'+esc(c.id)+'">🚫 Blockieren</button></div></div>';
+  }).join("")+"</div>";
+ }).join("");
+ setHtml(el("friendsDirectory"),dirHtml||empty("Noch keine Profilkarten sichtbar. Erst eigene Profilkarte einreichen – Mitarbeiter geben Karten frei, dann erscheinen Leute hier."));
+ setHtml(el("blockedList"),blockedFriends().length?
+  '<h4 class="area-group">🚫 Blockiert (auf diesem Gerät)</h4>'+blockedFriends().map(function(id){
+   return '<div class="event">'+esc(friendAvatar(id,cards))+" <b>"+esc(friendName(id,cards))+"</b> "+
+    '<button type="button" class="secondary" data-faction="friend-unblock" data-id="'+esc(id)+'">Blockierung aufheben</button></div>';}).join(""):"");
+ /* Nachrichten-Ziele: nur Gefolgte (+ Team -> Kinder) */
+ var sel=el("kidMsgTarget");
+ if(sel){
+  var cur=sel.value,targets=[];
+  Object.keys(cards).forEach(function(id){
+   var c=cards[id];
+   if(id===me)return;
+   if(follows[me+">"+id]&&friendCanMessage(r,c.role))targets.push(c);
+   else if(isStaff()&&c.role==="kind")targets.push(c);
+  });
+  targets.sort(function(a,b){return a.nick.localeCompare(b.nick);});
+  var opts=targets.length?targets.map(function(c){
+   return '<option value="'+esc(c.id)+'">'+esc(c.avatar+" "+c.nick+" ("+roleName(c.role)+")")+"</option>";}).join("")
+   :'<option value="">Erst jemandem folgen (Freigabe abwarten)</option>';
+  if(sel.innerHTML!==opts)sel.innerHTML=opts;
+  if(cur&&targets.some(function(c){return c.id===cur;}))sel.value=cur;
+ }
+ /* Meine Nachrichten */
+ var msgs=data.friend_posts.filter(function(p){
+  var f=friendParse(p);if(f.kind!=="nachricht")return false;
+  if(!(p.status==="approved"&&(p.author_id===me||f.data.to===me||isStaff()))&&!(p.status==="pending"&&p.author_id===me))return false;
+  if(r==="kind"&&isAdultRole(p.author_role))return false;
+  if(isAdultRole(r)&&p.author_role==="kind")return false;
+  if(!isStaff()&&isBlocked(p.author_id))return false;
+  return true;
+ }).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at));});
+ setHtml(el("kidMsgList"),!r?empty("Nach Login und Freigabe."):listHtml(msgs,function(p){
+  var f=friendParse(p);
+  return '<div class="msg'+(p.status==="pending"?" pending":"")+'">'+esc(friendAvatar(p.author_id,cards))+" <b>"+
+   esc(friendName(p.author_id,cards))+"</b> → <b>"+esc(friendName(f.data.to,cards))+"</b> · "+esc(fmtDate(p.created_at))+
+   (p.status==="pending"?" · ⏳ wartet auf Freigabe":"")+"<br>"+esc(f.data.text||"")+"</div>";
+ },"Noch keine Nachrichten. Folge erst jemandem, dann kannst du schreiben."));
+ /* Pinnwand-Beitraege */
+ var posts=data.friend_posts.filter(function(p){
+  if(p.status!=="approved"||friendParse(p).kind!=="beitrag")return false;
+  if(!isStaff()&&isBlocked(p.author_id))return false;
+  if(isStaff())return true;
+  if(r==="kind")return p.author_role==="kind"||isStaffRole(p.author_role);
+  if(isAdultRole(r))return p.author_role!=="kind";
+  return false;
+ }).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at));});
+ var myFollowing=Object.keys(follows).filter(function(k){return k.split(">")[0]===me;})
+  .map(function(k){return k.split(">")[1];});
+ var feed=myFollowing.length?posts.filter(function(p){
+  return p.author_id===me||myFollowing.indexOf(p.author_id)>=0||isStaffRole(p.author_role);}):posts;
+ setHtml(el("friendList"),!r?empty("Nach Login und Freigabe."):
+  (myFollowing.length?"":'<p class="small">Du folgst noch niemandem – hier sind alle erlaubten Beiträge. Folge Leuten oben, dann zeigt die Pinnwand zuerst ihre Beiträge.</p>')+
+  listHtml(feed,function(p){
+   var hearts=data.friend_posts.filter(function(x){
+    var f=friendParse(x);return f.kind==="reaktion"&&f.data.post===p.id&&x.status==="approved";}).length;
+   var reacted=data.friend_posts.some(function(x){
+    var f=friendParse(x);return f.kind==="reaktion"&&f.data.post===p.id&&x.author_id===me&&x.status!=="rejected";});
+   return '<div class="msg"><span class="friend-avatar-inline" aria-hidden="true">'+esc(friendAvatar(p.author_id,cards))+"</span> <b>"+
+    esc(friendName(p.author_id,cards))+"</b> <span class=\"small\">"+esc(roleName(p.author_role))+" · "+esc(fmtDate(p.created_at))+"</span><br>"+
+    esc(friendParse(p).data.text||"")+'<div class="friend-actions"><span class="badge pink">❤️ '+hearts+"</span>"+
+    (p.author_id!==me&&!reacted?'<button type="button" class="pink" data-faction="friend-heart" data-id="'+esc(p.id)+'">❤️ Herz geben</button>':"")+
+    (p.author_id!==me?'<button type="button" class="grey" data-faction="friend-report-post" data-id="'+esc(p.id)+'">🆘 Melden</button>':"")+
+    "</div></div>";
+  },"Noch keine freigegebenen Beiträge. Schreib den ersten Beitrag – Mitarbeiter geben ihn frei."));
+ /* Moderation / eigene Meldungen */
+ if(isStaff()){
+  var _prio={meldung:0,nachricht:1,profil:2,folgen:3,entfolgen:3,beitrag:4,reaktion:5};
+  var pending=data.friend_posts.filter(function(p){return p.status==="pending";})
+   .sort(function(a,b){return (_prio[friendParse(a).kind]-_prio[friendParse(b).kind])||
+    String(a.created_at).localeCompare(String(b.created_at));});
+  var _cnt=function(k){return pending.filter(function(p){return friendParse(p).kind===k;}).length;};
+  setHtml(el("friendModeration"),(pending.length?'<p class="event">🛡️ <b>'+pending.length+" warten:</b> 🆘 "+_cnt("meldung")+
+   " Meldungen · 💬 "+_cnt("nachricht")+" Nachrichten · 🪪 "+_cnt("profil")+" Profilkarten · ➕ "+(_cnt("folgen")+_cnt("entfolgen"))+
+   " Folgen · ✏️ "+_cnt("beitrag")+" Beiträge · ❤️ "+_cnt("reaktion")+" Herzen. Meldungen stehen oben.</p>":"")+
+   listHtml(pending,function(p){
+   return '<div class="msg pending">'+friendDescribe(p,cards)+'<br><span class="small">'+esc(fmtDate(p.created_at))+"</span><br>"+
+    (p.author_id===me?'<span class="small">Dein eigener Eintrag – bitte anderen Mitarbeiter prüfen lassen.</span>':
+     actionBtn("approve-friend",p.id,"✅ Freigeben","green")+actionBtn("reject-friend",p.id,"Ablehnen","grey"))+"</div>";
+  },"Keine Einträge warten auf Freigabe. 🎉"));
+ }else{
+  var myReports=data.friend_posts.filter(function(p){
+   return p.author_id===me&&friendParse(p).kind==="meldung";});
+  setHtml(el("friendModeration"),empty("Moderation nur für Mitarbeiter/Leitung.")+
+   (myReports.length?listHtml(myReports,function(p){
+    return '<div class="msg'+(p.status==="pending"?" pending":"")+'">🆘 Deine Meldung · '+
+     (p.status==="pending"?"⏳ Mitarbeiter schauen sie an":p.status==="approved"?"✅ Mitarbeiter haben sie gesehen":"geschlossen")+
+     "<br>"+esc(friendParse(p).data.text||"")+"</div>";},""):""));
+ }
+}
+function friendInsert(kind,dataObj,infoId,okText,forcePending){
+ if(!needApproved(infoId))return Promise.resolve(false);
+ return doInsert("friend_posts",{author_id:uid(),author_role:role(),
+  body:kind+":"+JSON.stringify(dataObj),
+  status:(forcePending||!isStaff())?"pending":"approved"},infoId,okText);
+}
+document.addEventListener("click",function(ev){
+ var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
+ if(!t||!t.closest)return;
+ var b=t.closest("button");if(!b)return;
+ if(b.id==="profileCardBtn"){
+  if(!needApproved("profileCardInfo"))return;
+  var nick=val("profileNickname"),interests=val("profileInterests");
+  if(nick.length<2)return el("profileCardInfo").textContent="Bitte Spitznamen/Vornamen eintragen (mind. 2 Zeichen).";
+  var bad=friendTextProblem(nick+" "+interests);if(bad)return el("profileCardInfo").textContent=bad;
+  b.disabled=true;
+  friendInsert("PROFIL",{avatar:el("profileAvatar").value,nick:nick.slice(0,20),interests:interests.slice(0,60)},
+   "profileCardInfo",isStaff()?"Profilkarte sichtbar.":"Profilkarte eingereicht. Mitarbeiter geben sie frei.")
+  .then(function(){b.disabled=false;});
+  return;
+ }
+ if(b.id==="kidMsgBtn"){
+  if(!needApproved("kidMsgInfo"))return;
+  var target=el("kidMsgTarget").value;
+  var text=(el("kidMsgPreset").value+val("kidMsgText")).trim();
+  if(!target)return el("kidMsgInfo").textContent="Erst jemandem folgen und Freigabe abwarten, dann schreiben.";
+  if(!text)return el("kidMsgInfo").textContent="Bitte Nachricht schreiben.";
+  var bad2=friendTextProblem(text);if(bad2)return el("kidMsgInfo").textContent=bad2;
+  var cards=friendCards(),tc=cards[target];
+  if(!tc||!friendCanMessage(role(),tc.role))return el("kidMsgInfo").textContent="An diese Person darfst du hier nicht schreiben. Kinder schreiben nur an Kinder ab 11 und ans Team; Erwachsene nicht an Kinder.";
+  if(!(isStaff()&&tc.role==="kind")&&!friendFollows()[uid()+">"+target])
+   return el("kidMsgInfo").textContent="Erst folgen und Freigabe abwarten, dann schreiben.";
+  b.disabled=true;
+  friendInsert("NACHRICHT",{to:target,text:text.slice(0,200)},"kidMsgInfo",
+   "Nachricht eingereicht. Ein Mitarbeiter prüft sie vorher – keine private Nachricht.",true)
+  .then(function(ok){b.disabled=false;if(ok){el("kidMsgText").value="";el("kidMsgPreset").value="";}});
+  return;
+ }
+ if(b.id==="reportBtn"){
+  if(!needApproved("reportInfo"))return;
+  var rt=val("reportText");
+  if(!rt)return el("reportInfo").textContent="Bitte kurz beschreiben, was passiert ist.";
+  b.disabled=true;
+  friendInsert("MELDUNG",{text:rt.slice(0,300)},"reportInfo",
+   "Danke, Meldung ist bei den Mitarbeitern. Sprich im Club auch direkt mit einem Mitarbeiter.",true)
+  .then(function(ok){b.disabled=false;if(ok)el("reportText").value="";});
+  return;
+ }
+ if(b.id==="parentPauseBtn"){
+  if(!needApproved("reportInfo"))return;
+  b.disabled=true;
+  friendInsert("MELDUNG",{text:"Eltern/Betreuer "+profile.display_name+" bittet um Prüfung/Pause der Freunde-Aktivität des eigenen Kindes."},
+   "reportInfo","Anfrage ist bei den Mitarbeitern. Sie melden sich im Club.",true)
+  .then(function(){b.disabled=false;});
+  return;
+ }
+ var a=b.dataset&&b.dataset.faction,id=b.dataset&&b.dataset.id;
+ if(!a||a.indexOf("friend-")!==0)return;
+ if(a==="friend-quick"){el("kidMsgText").value=id;el("kidMsgText").focus();return;}
+ if(a==="friend-block"){
+  if(!isBlocked(id)){blockedFriends().push(id);savePrefs();}
+  el("profileCardInfo").textContent="🚫 Blockiert: Du siehst diese Person hier nicht mehr. Sag im Club einem Mitarbeiter Bescheid, wenn etwas war.";
+  renderFriends();return;
+ }
+ if(a==="friend-unblock"){
+  prefs.blockedFriends=blockedFriends().filter(function(x){return x!==id;});savePrefs();
+  el("profileCardInfo").textContent="Blockierung aufgehoben.";
+  renderFriends();return;
+ }
+ if(a==="friend-follow"||a==="friend-unfollow"){
+  if(!needApproved("profileCardInfo"))return;
+  var c2=friendCards()[id];
+  if(!c2||!friendCanFollow(role(),c2.role))
+   return el("profileCardInfo").textContent="Folgen geht hier nur in erlaubten Gruppen: Kinder → Kinder/Team, Erwachsene → Erwachsene/Team, Team → Erwachsene/Team.";
+  b.disabled=true;
+  friendInsert(a==="friend-follow"?"FOLGEN":"ENTFOLGEN",{to:id},"profileCardInfo",
+   isStaff()?(a==="friend-follow"?"Du folgst jetzt.":"Nicht mehr gefolgt."):
+   (a==="friend-follow"?"Folgen-Anfrage eingereicht. Mitarbeiter geben sie frei.":"Entfolgen eingereicht. Mitarbeiter geben es frei."))
+  .then(function(){b.disabled=false;});
+ }else if(a==="friend-heart"){
+  if(!needApproved("friendInfo"))return;
+  b.disabled=true;
+  friendInsert("REAKTION",{post:id},"friendInfo",
+   isStaff()?"Herz gegeben. ❤️":"Herz eingereicht. Mitarbeiter geben es frei. ❤️")
+  .then(function(){b.disabled=false;});
+ }else if(a==="friend-message-to"){
+  var sel=el("kidMsgTarget");
+  if(sel&&Array.prototype.some.call(sel.options,function(o){return o.value===id;})){
+   sel.value=id;scrollToAnchor("kidMsgText");el("kidMsgText").focus();
+  }else el("kidMsgInfo").textContent="Erst folgen und Freigabe abwarten, dann schreiben.";
+ }else if(a==="friend-report-post"){
+  var p=data.friend_posts.filter(function(x){return x.id===id;})[0];
+  el("reportText").value="Beitrag melden von "+friendName(p?p.author_id:"")+": "+(p?friendParse(p).data.text||"":"");
+  scrollToAnchor("reportText");el("reportText").focus();
+ }
+});
+
+document.addEventListener("input",function(ev){
+ if(ev.target&&ev.target.id==="friendsSearch")renderFriends();
 });

@@ -258,3 +258,17 @@ main section .card{scroll-margin-top:80px}
  background:#fff8e1;border:3px solid #ffb300;border-radius:18px;color:#263238}
 .today-stamp-emoji{font-size:54px;line-height:1;flex:0 0 auto}
 body.dark .today-stamp{background:#3a2f12;color:#fff}
+
+/* Felix-Freunde 28.12.2026: Profilkarten, Folgen, moderierte Nachrichten */
+.friends-rules .event{font-size:17px}
+.friend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:10px 0}
+.friend-card{background:#fff3f8;border:3px solid #f8bbd0;border-radius:20px;padding:16px;text-align:center;color:#263238}
+body.dark .friend-card{background:#2a2a2a;color:#fff;border-color:#880e4f}
+.friend-avatar{font-size:54px;line-height:1.15}
+.friend-avatar-inline{font-size:26px;vertical-align:middle}
+.friend-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.friend-card .friend-actions{justify-content:center}
+.friend-actions button{min-height:52px;font-size:16px;margin:0}
+body.role-kind .friend-card{border-radius:26px}
+body.role-kind .friend-actions button{font-size:18px;padding:14px 18px}
+#friendsCard h4{margin:18px 0 6px;font-size:19px}

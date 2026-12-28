@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=18"></head>
+<title>Felix Kids Club App</title><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=20"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -293,10 +293,52 @@
 
 
 <section id="discoverView">
-<div class="card"><h2>🧑‍🤝‍🧑 Felix-Freunde</h2><p class="small">Moderierte Beiträge, keine privaten Kinderchats. Kinderbeiträge werden erst nach Mitarbeiter-Freigabe sichtbar.</p>
-<label>Beitrag schreiben</label><textarea id="friendText" rows="3" placeholder="Was möchtest du mit Felix-Freunden teilen?"></textarea>
-<button type="button" id="friendBtn" class="green">Beitrag einreichen</button><p id="friendInfo" class="small"></p>
-<h3>Freigegebene Beiträge</h3><div id="friendList"></div><h3>Moderation</h3><div id="friendModeration"></div></div>
+<div class="card" id="friendsCard"><h2>🧑‍🤝‍🧑 Felix-Freunde – Folgen & Nachrichten</h2>
+<div class="friends-rules" id="friendsRules"></div>
+<details class="more-tiles"><summary>📜 Unsere Regeln (für alle)</summary>
+<ul>
+<li>✅ Freundlich schreiben, andere nicht ärgern oder ausschließen.</li>
+<li>🔒 Keine persönlichen Daten: keine Adresse, Schule, Telefonnummer, Passwörter, Links oder andere Apps.</li>
+<li>📷 Keine Fotos von anderen Kindern hier teilen. Fotos gehen nur über „Fotos“ mit Fotoerlaubnis + Mitarbeiter-Freigabe.</li>
+<li>🧑‍🤝‍🧑 Nur Leute folgen, die du aus dem Club kennst.</li>
+<li>🛡️ Mitarbeiter prüfen Profilkarten, Folgen, Nachrichten und Beiträge vorher. Nichts ist privat oder geheim.</li>
+<li>🆘 Etwas komisch? Melden, blockieren und im Club einem Mitarbeiter sagen. Bei Gefahr: Erwachsenen holen / 112.</li>
+<li>⏰ Mitarbeiter prüfen zu den Clubzeiten (Mi/Do 15–18, Fr 16–18). Freigabe kann dauern.</li>
+</ul></details>
+<div id="parentPauseBox" hidden><p class="small">Eltern/Betreuer: Ihr seht keine Kinderprofile. Wenn ihr möchtet, dass Mitarbeiter die Freunde-Aktivität eures Kindes prüfen oder pausieren, hier anfragen:</p>
+<button type="button" id="parentPauseBtn" class="pink">⏸️ Prüfung / Pause für mein Kind anfragen</button></div>
+<h3>🪪 Meine Profilkarte</h3>
+<p class="small">Nur Spitzname/Vorname, Emoji und Interessen – <b>kein Foto, keine Adresse, keine Schule, keine Telefonnummer</b>. Mitarbeiter prüfen die Karte, bevor andere sie sehen.</p>
+<div id="myProfileStatus" aria-live="polite"></div>
+<label>Mein Emoji</label><select id="profileAvatar"><option>🌈</option><option>⭐</option><option>🦊</option><option>🐼</option><option>🚀</option><option>⚽</option><option>🎨</option><option>🎵</option><option>🦁</option><option>🐸</option><option>🌻</option><option>🎈</option></select>
+<label>Spitzname / Vorname</label><input id="profileNickname" maxlength="20" placeholder="z. B. Ben, Lina, Alex">
+<label>Meine Interessen</label><input id="profileInterests" maxlength="60" placeholder="z. B. Fußball, Basteln, Musik">
+<button type="button" id="profileCardBtn" class="purple">Profilkarte einreichen</button><p id="profileCardInfo" class="small" aria-live="polite"></p>
+<h3>👀 Leute im Club entdecken & folgen</h3>
+<p class="small">Folgen geht erst nach Mitarbeiter-Freigabe. Kinder sehen nur Kinder ab 11 und das Team. Erwachsene sehen keine Kinderprofile.</p>
+<label>Leute suchen</label><input id="friendsSearch" type="search" placeholder="Spitzname oder Interesse suchen …"><div id="friendsDirectory"></div><div id="blockedList"></div>
+<h3>💬 Nachricht schreiben</h3>
+<p class="small"><b>Keine private Nachricht:</b> Mitarbeiter lesen vorher mit und geben frei. Erst folgen, dann schreiben. Freundlich bleiben, keine persönlichen Daten, keine Treffpunkte allein ausmachen.</p>
+<label>An wen?</label><select id="kidMsgTarget"></select>
+<label>Satzanfang (optional)</label><select id="kidMsgPreset"><option value="">– selbst schreiben –</option><option>Hi! Spielst du heute mit? </option><option>Cool, dass du im Club bist! </option><option>Dein Beitrag war toll! </option><option>Wollen wir im Club zusammen basteln? </option><option>Bis Mittwoch im Club! </option></select>
+<p class="small">Schnellnachricht antippen:</p><div class="row">
+<button type="button" class="secondary" data-faction="friend-quick" data-id="👋 Hi!">👋 Hi!</button>
+<button type="button" class="secondary" data-faction="friend-quick" data-id="🎲 Spielst du mit?">🎲 Spielst du mit?</button>
+<button type="button" class="secondary" data-faction="friend-quick" data-id="🌈 Toller Beitrag!">🌈 Toller Beitrag!</button>
+<button type="button" class="secondary" data-faction="friend-quick" data-id="🎨 Basteln wir zusammen?">🎨 Basteln?</button>
+<button type="button" class="secondary" data-faction="friend-quick" data-id="⚽ Bis im Club!">⚽ Bis im Club!</button></div>
+<label>Nachricht (max. 200 Zeichen)</label><textarea id="kidMsgText" rows="3" maxlength="200" placeholder="Freundliche Nachricht schreiben …"></textarea>
+<button type="button" id="kidMsgBtn" class="green">Nachricht einreichen</button><p id="kidMsgInfo" class="small" aria-live="polite"></p>
+<h3>📬 Meine Nachrichten</h3><div id="kidMsgList"></div>
+<h3>✏️ Beitrag für alle (wie eine Pinnwand)</h3>
+<label>Beitrag schreiben (max. 280 Zeichen)</label><textarea id="friendText" rows="3" maxlength="280" placeholder="Was möchtest du mit Felix-Freunden teilen? z. B. Heute war Kicker toll!"></textarea>
+<button type="button" id="friendBtn" class="green">Beitrag einreichen</button><p id="friendInfo" class="small" aria-live="polite"></p>
+<h3>🌈 Beiträge</h3><div id="friendList"></div>
+<h3>🆘 Hilfe / etwas melden</h3>
+<p class="small">Wenn dich etwas ärgert oder unsicher macht: hier melden. Nur Mitarbeiter sehen die Meldung. Bei Gefahr immer einen Erwachsenen holen / 112.</p>
+<label>Was ist passiert?</label><textarea id="reportText" rows="2" maxlength="300" placeholder="Kurz beschreiben …"></textarea>
+<button type="button" id="reportBtn" class="pink">An Mitarbeiter melden</button><p id="reportInfo" class="small" aria-live="polite"></p>
+<h3>🛡️ Moderation (nur Mitarbeiter)</h3><div id="friendModeration"></div></div>
 
 <div class="card"><h2>🏆 Turniere</h2><p class="small">Tischtennis, Kicker und Fußball mit Anmeldung und Ergebnissen.</p><div id="tournamentList"></div>
 <h3>Turnier anlegen (Mitarbeiter)</h3><label>Art</label><select id="tournamentType"><option>Tischtennis</option><option>Kicker</option><option>Fußball</option></select>
@@ -407,5 +449,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Karte</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Medien</button><button type="button" data-view="moreView" hidden>Mehr</button><button type="button" data-view="clubView" hidden>Angebote</button><button type="button" data-view="discoverView" hidden>Entdecken</button>
 </nav>
-<script src="config.js?v=18"></script><script src="app.js?v=18"></script>
+<script src="config.js?v=20"></script><script src="app.js?v=20"></script>
 </body></html>
