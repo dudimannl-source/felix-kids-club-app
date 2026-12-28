@@ -155,7 +155,7 @@ function stampRow(n,childId){
 var NAV_BY_ROLE={
  kind:["home","teamView","eventsView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
  eltern:["home","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
- betreuer:["home","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","settingsView"],
+ betreuer:["home","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
  mitarbeiter:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  monika:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  micha:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
@@ -1411,7 +1411,8 @@ function addStaffForms(){
   d.innerHTML='<h3>Kind eintragen (ehrenamtliche Mitarbeiter/Leitung)</h3>'+
    '<p class="small">Nur nach Anmeldung im Club und mit Einwilligung. Keine Kinderdaten ohne Datenschutz-Klärung eintragen.</p>'+
    '<label>Vorname des Kindes</label><input id="newChildName" placeholder="Vorname">'+
-   '<label>Geburtsjahr</label><input id="newChildYear" type="number" min="2000" max="2035" placeholder="z. B. 2016">'+
+   '<label>Geburtsdatum (für Clubkarte vorne)</label><input id="newChildBirthDate" type="date">'+
+   '<label>Telefonnummer der Eltern (für Clubkarte vorne)</label><input id="newChildParentPhone" type="tel" placeholder="z. B. 0170 1234567">'+
    '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (Felixkidsclub01, Felixkidsclub02 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App dessen Code; sonst vergibt sie den nächsten freien Code. Die Leitung trägt keinen Code ein.</p>'+
    '<label>Eltern-Konto verknüpfen (freigegeben)</label><select id="newChildParent"><option value="">Nicht verknüpft</option></select>'+
    '<label>Kind-Konto ab 11 verknüpfen (freigegeben)</label><select id="newChildProfile"><option value="">Nicht verknüpft</option></select>'+
@@ -1421,10 +1422,18 @@ function addStaffForms(){
   d.querySelector("#addChildBtn").addEventListener("click",function(){
    if(!isStaff())return el("childInfo").textContent="Nur ehrenamtliche Mitarbeiter/Leitung dürfen Kinder eintragen.";
    if(!val("newChildName"))return el("childInfo").textContent="Bitte Vornamen eintragen.";
-   doInsert("children",{first_name:val("newChildName"),birth_year:Number(el("newChildYear").value)||null,
+   var bd=parseBirthDate(val("newChildBirthDate"));
+   var row={first_name:val("newChildName"),birth_year:bd?bd.year:null,birthday_month:bd?bd.month:null,birthday_day:bd?bd.day:null,
+    parent_phone:val("newChildParentPhone")||null,emergency_contact:val("newChildParentPhone")||null,
     photo_permission:el("newChildPhoto").checked,
-    parent_id:el("newChildParent").value||null,child_profile_id:el("newChildProfile").value||null},
-    "childInfo","Kind eingetragen. Der Clubkarten-Code wurde automatisch vergeben.");
+    parent_id:el("newChildParent").value||null,child_profile_id:el("newChildProfile").value||null};
+   if(!needApproved("childInfo"))return;
+   insert("children",row).catch(function(e){
+    /* Falls parent_phone in der Datenbank noch fehlt: ohne diese Spalte speichern, Telefon steht dann im Notfallkontakt. */
+    if(String(e.message||"").indexOf("parent_phone")<0)throw e;
+    delete row.parent_phone;return insert("children",row);
+   }).then(function(){el("childInfo").textContent="Kind eingetragen. Clubkarten-Code + QR-Code werden automatisch vergeben (Clubkarte unter Mitglieder drucken).";return loadAll();})
+   .catch(function(e){el("childInfo").textContent=e.message;});
   });
  }
  var eventsCard=document.querySelector("#eventsView .card");
@@ -1785,20 +1794,62 @@ function qrMatrix(text){
  for(var mask=0;mask<8;mask++){var m=build(mask),s=penalty(m);if(s<bestScore){bestScore=s;best=m;}}
  return best;
 }
+function parseBirthDate(v){
+ var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!m)return null;
+ return {year:+m[1],month:+m[2],day:+m[3]};
+}
+function birthDateOf(child){
+ if(!child||!child.birth_year)return "";
+ var mo=child.birthday_month?String(child.birthday_month).padStart(2,"0"):"01";
+ var da=child.birthday_day?String(child.birthday_day).padStart(2,"0"):"01";
+ return child.birth_year+"-"+mo+"-"+da;
+}
+function formatBirthDate(v){
+ var b=parseBirthDate(v);
+ return b?String(b.day).padStart(2,"0")+"."+String(b.month).padStart(2,"0")+"."+b.year:"";
+}
+function parentPhoneOf(child){
+ if(!child)return "";
+ return child.parent_phone||phoneOf(child.emergency_contact)||"";
+}
+function prefillClubcard(child,force){
+ if(!child||!el("cardFirstName"))return;
+ if(!force&&el("cardFirstName").dataset.childId===String(child.id))return;
+ el("cardFirstName").dataset.childId=String(child.id);
+ el("cardFirstName").value=child.first_name||"";
+ el("cardBirthDate").value=birthDateOf(child);
+ el("cardParentPhone").value=parentPhoneOf(child);
+}
+function clubcardData(child){
+ prefillClubcard(child,false);
+ return {
+  firstName:(el("cardFirstName")&&val("cardFirstName"))||(child&&child.first_name)||"",
+  birthDate:(el("cardBirthDate")&&el("cardBirthDate").value)||birthDateOf(child),
+  parentPhone:(el("cardParentPhone")&&val("cardParentPhone"))||parentPhoneOf(child),
+  code:canonicalClubCode(child&&child.clubcard_code||"")
+ };
+}
 function drawQrAusweis(child){
- var box=el("ausweisBox");if(!box||!child)return;
- var code=canonicalClubCode(child.clubcard_code||"");
- if(!code){box.innerHTML=empty("Für dieses Kind ist noch kein Clubkarten-Code vorhanden. Die App vergibt ihn automatisch bei Registrierung bzw. beim Eintragen des Kindes.");return;}
+ var box=el("ausweisBox");if(!box||!child)return null;
+ var d=clubcardData(child),code=d.code;
+ if(!code){box.innerHTML=empty("Für dieses Kind ist noch kein Clubkarten-Code vorhanden. Die App vergibt ihn automatisch bei Registrierung bzw. beim Eintragen des Kindes.");return null;}
  var matrix=qrMatrix(code);
- if(!matrix){box.innerHTML=empty("Dieser Code ist zu lang für den QR-Ausweis. Automatische Codes wie Felixkidsclub01 funktionieren.");return;}
- box.innerHTML='<div class="ausweis" id="ausweisCard"><div class="ausweis-head">⭐ Felix Kids Club · Kinderausweis</div>'+
+ if(!matrix){box.innerHTML=empty("Dieser Code ist zu lang für den QR-Code. Automatische Codes wie Felixkidsclub01 funktionieren.");return null;}
+ box.innerHTML='<div class="clubcard-preview">'+
+  '<div class="clubcard-side"><div class="side-label">Vorderseite</div><div class="club-name">⭐ Felix Kids Club</div>'+
+  '<div class="clubcard-front-name">'+esc(d.firstName||"Vorname")+'</div>'+
+  '<div class="clubcard-front-line">🎂 '+(d.birthDate?esc(formatBirthDate(d.birthDate)):"Geburtsdatum fehlt")+'</div>'+
+  '<div class="clubcard-front-line">📞 '+(d.parentPhone?esc(d.parentPhone):"Telefon Eltern fehlt")+'</div></div>'+
+  '<div class="clubcard-side"><div class="side-label">Rückseite · Anwesenheit &amp; Stempel</div>'+
   '<canvas id="ausweisCanvas" width="294" height="294" aria-label="QR-Code '+esc(code)+'"></canvas>'+
-  '<div class="ausweis-name">'+esc(child.first_name)+'</div><div class="ausweis-code">'+esc(code)+"</div>"+
-  '<div class="small">Beim Besuch zeigen oder Code nennen. Keine persönlichen Daten im QR-Code.</div></div>';
+  '<div class="clubcard-back-code">'+esc(code)+'</div>'+
+  '<div class="small">QR-Code beim Besuch scannen. Stempel nur Mi/Do Offene Tür.</div></div></div>';
  var cv=el("ausweisCanvas"),ctx=cv.getContext("2d"),cell=12,quiet=2;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,294,294);ctx.fillStyle="#111";
  for(var y=0;y<21;y++)for(var x=0;x<21;x++)
   if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+ return d;
 }
 /* --- Hilfe --- */
 function helpHtml(){
@@ -1808,7 +1859,7 @@ function helpHtml(){
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
-  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. QR-Ausweis steht unter Mitglieder."],
+  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Clubkarte drucken steht unter Mitglieder: vorne Vorname, Geburtsdatum und Telefon der Eltern, hinten QR-Code für Anwesenheit und Stempel."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
   ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];
@@ -1894,7 +1945,7 @@ function checkDueReminders(){if(!window.Notification||Notification.permission!==
  if(changed)savePrefs();}
 function renderFeatures(section){
  if(section==="home"){checkDueReminders();renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
- if(section==="membersView"){renderRsvp();renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
+ if(section==="membersView"){renderRsvp();renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");prefillClubcard(selectedChild("ausweisChild"),false);}
  if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();renderQual();renderHours();renderClose();}
  if(section==="discoverView"){renderFeedbackStars();}
  if(section==="settingsView"){renderHelp();renderOffline();renderEasyPrefs();renderPrivacy();}
@@ -2029,18 +2080,53 @@ function bindFeatures(){
   el("icsInfo").textContent="Alle Termine als Kalender-Datei heruntergeladen.";
  });
  on("chatRefreshBtn","click",function(){refreshChat(true);});
+ on("ausweisChild","change",function(){prefillClubcard(selectedChild("ausweisChild"),true);drawQrAusweis(selectedChild("ausweisChild"));});
  on("ausweisBtn","click",function(){drawQrAusweis(selectedChild("ausweisChild"));});
- on("ausweisPrintBtn","click",function(){
-  var cv=el("ausweisCanvas");
-  if(!cv){drawQrAusweis(selectedChild("ausweisChild"));cv=el("ausweisCanvas");}
-  if(!cv)return;
+ on("cardSaveBtn","click",function(){
   var c=selectedChild("ausweisChild");
+  if(!c)return el("cardPrintInfo").textContent="Bitte zuerst ein Kind wählen.";
+  if(!isStaff())return el("cardPrintInfo").textContent="Nur ehrenamtliche Mitarbeiter/Leitung dürfen die Clubkarten-Angaben speichern.";
+  var bd=parseBirthDate(el("cardBirthDate").value);
+  var patch={first_name:val("cardFirstName")||c.first_name,birth_year:bd?bd.year:null,
+   birthday_month:bd?bd.month:null,birthday_day:bd?bd.day:null,
+   parent_phone:val("cardParentPhone")||null,emergency_contact:val("cardParentPhone")||c.emergency_contact||null};
+  if(!needApproved("cardPrintInfo"))return;
+  update("children",c.id,patch).catch(function(e){
+   if(String(e.message||"").indexOf("parent_phone")<0)throw e;
+   delete patch.parent_phone;return update("children",c.id,patch);
+  }).then(function(){
+   el("cardPrintInfo").textContent="Gespeichert: Vorname, Geburtsdatum und Telefon der Eltern stehen jetzt auf der Clubkarten-Vorderseite.";
+   return loadAll();
+  }).then(function(){prefillClubcard(selectedChild("ausweisChild"),true);drawQrAusweis(selectedChild("ausweisChild"));})
+  .catch(function(e){el("cardPrintInfo").textContent="⚠️ "+e.message;});
+ });
+ on("ausweisPrintBtn","click",function(){
+  var c=selectedChild("ausweisChild");
+  var d=drawQrAusweis(c);
+  var cv=el("ausweisCanvas");
+  if(!c||!d||!cv)return;
+  if(!d.birthDate||!d.parentPhone){
+   el("cardPrintInfo").textContent="Bitte Geburtsdatum und Telefonnummer der Eltern eintragen – beides steht vorne auf der Clubkarte.";
+  }
   var w=window.open("","_blank");
   if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
-  w.document.write("<html><head><title>Felix Kinderausweis</title></head><body style='font-family:sans-serif;text-align:center'>"+
-   "<h1>⭐ Felix Kids Club</h1><h2>Kinderausweis</h2><img src='"+cv.toDataURL("image/png")+"' width='320'>"+
-   "<h2>"+esc(c?c.first_name:"")+"</h2><p style='font-size:24px'>"+esc(c&&c.clubcard_code||"")+"</p>"+
-   "<p>QR-Code enthält nur den Clubkarten-Code.</p><script>window.onload=function(){window.print()}<\/script></body></html>");
+  var cardCss="body{font-family:sans-serif;margin:0;color:#263238}"+
+   ".page{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always}"+
+   ".page:last-child{page-break-after:auto}"+
+   ".hint{font-size:12px;color:#666;margin-bottom:10mm}"+
+   ".card{width:86mm;height:54mm;border:1.2mm solid #ff8a00;border-radius:4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3mm;box-sizing:border-box;background:#fff}"+
+   ".club{font-weight:900;font-size:15pt}.name{font-weight:900;font-size:24pt;margin:2mm 0;line-height:1.1;word-break:break-word}"+
+   ".line{font-weight:700;font-size:12pt;margin-top:1.5mm}.code{font-weight:900;font-size:14pt;letter-spacing:.5px}"+
+   ".small{font-size:8.5pt;color:#555;margin-top:1mm}img{width:34mm;height:34mm;image-rendering:pixelated}";
+  w.document.write("<html><head><title>Felix Clubkarte "+esc(d.code)+"</title><style>"+cardCss+"</style></head><body>"+
+   "<div class='page'><div class='hint'>Seite 1: Vorderseite ausschneiden / beidseitig drucken (an langer Kante wenden)</div>"+
+   "<div class='card'><div class='club'>⭐ Felix Kids Club</div><div class='name'>"+esc(d.firstName)+"</div>"+
+   "<div class='line'>🎂 "+esc(formatBirthDate(d.birthDate)||"Geburtsdatum: __________")+"</div>"+
+   "<div class='line'>📞 "+esc(d.parentPhone||"Telefon Eltern: __________")+"</div></div></div>"+
+   "<div class='page'><div class='hint'>Seite 2: Rückseite – QR-Code für Anwesenheit &amp; Stempel</div>"+
+   "<div class='card'><img src='"+cv.toDataURL("image/png")+"'>"+
+   "<div class='code'>"+esc(d.code)+"</div><div class='small'>QR-Code beim Besuch scannen · Stempel nur Mi/Do Offene Tür</div></div></div>"+
+   "<script>window.onload=function(){window.print()}<\/script></body></html>");
   w.document.close();
  });
  on("shoppingPhotoBtn","click",function(){
@@ -2092,7 +2178,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=32").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=34").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
