@@ -190,3 +190,32 @@ nav button{flex:1 1 0;max-width:170px}
 .pinned-card{border:3px solid #ffb300;background:#fff8e1}
 body.dark .pinned-card{background:#2a2410}
 .event.pinned{font-size:18px;border-left-color:#ffb300}
+
+/* Startseite in Ordnung 28.12.2026 v16: kompakter Kopf, kurze Navi, ruhige Reihenfolge */
+header{padding:12px 14px;gap:12px;border-radius:0 0 22px 22px}
+.logo{width:min(150px,42vw)}
+.headbox{min-width:0}
+header h1{font-size:24px}
+header p{margin:3px 0;font-size:14px}
+.search-label{font-size:15px;margin:8px 0 4px}
+#globalSearch{padding:12px 14px;font-size:16px}
+.install-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.install-row button{margin:0;min-height:40px;padding:8px 12px;font-size:14px}
+main{padding-top:10px}
+.card{margin:14px 0;padding:20px}
+.pinned-card{padding:16px 20px}
+.pinned-card h2{font-size:21px;margin-bottom:8px}
+#roleGreeting{margin-bottom:4px}
+#roleIntro{margin:0 0 6px}
+.group-title{margin:14px 0 2px}
+.tiles{gap:12px}
+.tile{min-height:96px;padding:16px 10px}
+nav{overflow-x:hidden;justify-content:space-between}
+nav button{flex:1 1 0;min-width:0;max-width:none;padding:11px 2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+ header{flex-wrap:nowrap;align-items:flex-start}
+ .logo{width:104px;flex:0 0 auto}
+ header h1{font-size:21px}
+ .tile{min-height:88px}
+ nav button{font-size:12px}
+}

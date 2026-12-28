@@ -8,10 +8,11 @@
 <p><span data-i18n="role">Rolle</span>: <b id="roleLabel">Nicht eingeloggt</b> · Leitung/Admin: Felix, Sybila, Dustin</p>
 <label class="search-label" for="globalSearch">🔎 <span data-i18n="search">Suche</span></label>
 <input id="globalSearch" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Suchen: Kind, Termin, Freigaben, Aufgabe …">
-<div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App herunterladen / installieren</button> <button id="downloadAppBtn" class="green" type="button">⬇️ App-Datei herunterladen</button></p></div>
+<div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App installieren</button></p></div>
 </header>
 <main>
 <section id="home" class="active">
+<div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><details id="pinnedForm" class="more-tiles"><summary>➕ Neue Mitteilung (nur Mitarbeiter)</summary><label>Mitteilungstext</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></details></div>
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
 <details class="more-tiles"><summary>➕ Alle Bereiche</summary><div id="allAreas" class="area-grid"></div></details></div>
 <div class="card" id="authCard"><h2 id="authTitle">🔐 Registrierung & Login</h2>
@@ -48,7 +49,6 @@
 <p class="small">Nach der Registrierung muss ein Admin/Mitarbeiter das Konto freigeben. Kinderkonto nur ab 11 Jahren, jüngere Kinder nur über Eltern.</p>
 </div>
 <div id="accountsSection" hidden><h3>Konten & Freigaben</h3><p class="small">Wartende Konten stehen oben. Auf <b>Freigeben</b> tippen – danach steht hier die Bestätigung.</p><p id="accountInfo" class="account-info" aria-live="polite"></p><div id="accountList"></div></div></div>
-<div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><div id="pinnedForm"><label>Neue Mitteilung (nur Mitarbeiter)</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></div></div>
 <div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
 <h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
 <h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
@@ -375,7 +375,7 @@
 <label class="check"><input type="checkbox" id="pushToggle"> Push gewünscht</label>
 <button type="button" id="pushSubscribeBtn" class="purple">🔔 Push aktivieren</button><button type="button" id="pushTest" class="green">Test-Benachrichtigung</button><p id="pushInfo" class="small"></p></div>
 <div class="card"><h2>☁️ Supabase Echtbetrieb</h2><p class="small">Datenbank mit 49 Tabellen aktiviert, App über GitHub Pages (HTTPS). Anmeldung nur mit E-Mail + Passwort, Freigabe durch die Leitung. Keine Demo-Daten, kein lokaler Fallback.</p><p id="supabaseStatus"></p><h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – Mitarbeiterin Nachhilfe · <b>Micha</b> – Organisation · <b>Yvonne</b> – Mitarbeiterin Mädchen-Tag (Fr 16–18).</p><h3>Stand</h3><ul><li>✅ Datenbank + HTTPS-Link aktiv</li><li>✅ RLS-Policies ausgeführt (mit Testkonten weiter prüfen)</li><li>✅ Erstes Leitungs-Konto freigegeben (Dustin, Co-Leitung/Admin)</li><li>⏳ Datenschutz/Fotoerlaubnis mit Felix und Sybila klären, bevor echte Kinderdaten eingetragen werden</li><li>⏳ Push-Versand (VAPID) aktivieren</li></ul></div>
-<div class="card" id="installCard"><h2>📲 App herunterladen / installieren & Offline</h2>
+<div class="card" id="installCard"><h2>📲 App installieren & Offline</h2>
 <p class="small"><b>Wichtig:</b> Diese App hat einen festen <b>HTTPS-Link</b>. Für die Installation den Link in <b>Chrome</b> (Android) oder <b>Safari</b> (iPhone) öffnen, nicht in WhatsApp – dort zeigt der Browser oft kein Installationsfenster.</p>
 <div class="row"><button id="installBtn2" class="purple" type="button">📲 App installieren</button><button id="downloadAppBtn2" class="green" type="button">⬇️ App-Datei herunterladen</button></div>
 <div id="installHelp" class="event">
@@ -398,7 +398,7 @@
 </section>
 </main>
 <nav aria-label="Hauptnavigation">
-<button type="button" data-view="home" class="active">🏠 <span data-i18n="home">Start</span></button><button type="button" data-view="teamView">🧑‍🤝‍🧑 Team</button><button type="button" data-view="eventsView">📅 <span data-i18n="events">Termine</span></button><button type="button" data-view="membersView">👥 <span data-i18n="membersShort">Mitglieder</span></button><button type="button" data-view="qrView" title="QR-Check-in">📷 QR</button><button type="button" data-view="chatView">💬 Chat</button><button type="button" data-view="cardView">⭐ <span data-i18n="clubcard">Clubkarte</span></button><button type="button" data-view="mediaView">📷 <span data-i18n="media">Medien</span></button><button type="button" data-view="moreView">✅ <span data-i18n="more">Mehr</span></button><button type="button" data-view="clubView" title="Angebote & Sprechtag">🎨 Angebote</button><button type="button" data-view="discoverView">🌈 Entdecken</button><button type="button" data-view="settingsView">⚙️ <span data-i18n="settings">Einstellungen</span></button>
+<button type="button" data-view="home" class="active">🏠 <span data-i18n="home">Start</span></button><button type="button" data-view="teamView">🧑‍🤝‍🧑 Team</button><button type="button" data-view="eventsView">📅 Termine</button><button type="button" data-view="membersView">👥 <span data-i18n="membersShort">Mitglieder</span></button><button type="button" data-view="qrView" title="QR-Check-in">📷 QR</button><button type="button" data-view="chatView">💬 Chat</button><button type="button" data-view="cardView">⭐ Karte</button><button type="button" data-view="mediaView">📷 Medien</button><button type="button" data-view="moreView">✅ Mehr</button><button type="button" data-view="clubView" title="Angebote & Sprechtag">🎨 Angebote</button><button type="button" data-view="discoverView">🌈 Entdecken</button><button type="button" data-view="settingsView">⚙️ <span data-i18n="settings">Einstellungen</span></button>
 </nav>
 <script src="config.js"></script><script src="app.js"></script>
 </body></html>

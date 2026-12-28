@@ -242,7 +242,7 @@ function render(){
  var authCardEl=el("authCard"),settingsSec=el("settingsView"),homeSec=el("home");
  if(authCardEl&&settingsSec&&homeSec){
   if(approved){if(authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);}
-  else if(authCardEl.parentNode!==homeSec){homeSec.insertBefore(authCardEl,el("todayCard")||null);}
+  else if(authCardEl.parentNode!==homeSec){var rh=el("roleHomeCard");homeSec.insertBefore(authCardEl,rh?rh.nextSibling:null);}
  }
  el("authForms").hidden=loggedIn;
  el("logoutRow").hidden=!loggedIn;
@@ -1649,7 +1649,8 @@ function renderShoppingPhotoOptions(){
 
 function renderPinned(){var box=el("pinnedList");if(!box)return;var rows=data.messages.filter(function(m){return m.status==="approved"&&String(m.body||"").indexOf("📌 MITTEILUNG:")===0;}).slice(-3).reverse();
  setHtml(box,listHtml(rows,function(m){return '<div class="event pinned"><b>'+esc(String(m.body).replace("📌 MITTEILUNG:","").trim())+'</b><br><span class="small">'+esc(fmtDate(m.created_at))+" · "+esc(profileName(m.author_id)||"Team")+"</span></div>";},"Keine wichtige Mitteilung."));
- if(el("pinnedForm"))el("pinnedForm").hidden=!isStaff();}
+ if(el("pinnedForm"))el("pinnedForm").hidden=!isStaff();
+ var pc=el("pinnedCard");if(pc)pc.hidden=!rows.length&&!isStaff();}
 function renderAbsence(){fillChildSelect("absenceChild");var box=el("absenceList");if(!box)return;
  if(!isStaff()){setHtml(box,empty("Meldungen sehen nur Mitarbeiter."));return;}
  var rows=data.parent_feedback.filter(function(x){return x.rating==="Abwesenheit";}).slice(0,20);
