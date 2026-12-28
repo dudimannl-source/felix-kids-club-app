@@ -328,7 +328,7 @@ function render(){
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Supabase verbunden. Bitte einloggen oder registrieren.");
- setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.status==="pending"?" – wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
+ setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(profile.clubcard_code)+"</b>":"")+((profile.role==="eltern"||profile.role==="kind")&&!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
  el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
@@ -370,7 +370,7 @@ function renderAccounts(){
    var actions="";
    if(isAdmin()&&p.status!=="approved")actions+='<button type="button" class="green approve-btn" data-action="approve-profile" data-id="'+esc(p.id)+'">✅ Freigeben</button>';
    if(isAdmin()&&p.status!=="rejected")actions+='<button type="button" class="grey reject-btn" data-action="reject-profile" data-id="'+esc(p.id)+'">Ablehnen / sperren</button>';
-   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(statusLabel[p.status]||p.status)+
+   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(statusLabel[p.status]||p.status)+(p.clubcard_code?"<br>⭐ Clubkarten-Code: <b>"+esc(p.clubcard_code)+"</b>":"")+
    (actions?'<div class="account-actions">'+actions+"</div>":"")+"</div>";
   },"Noch keine Konten."));
 }
@@ -474,7 +474,7 @@ function renderQr(){
  renderTodayStamp();
  el("qrCodes").innerHTML=isStaff()?listHtml(data.children.filter(function(c){return c.clubcard_code;}),function(c){
   return '<button class="secondary" data-qr="'+esc(c.clubcard_code)+'">'+esc(c.clubcard_code)+" · "+esc(c.first_name)+"</button>";
- },"Noch keine Clubkarten-Codes vergeben. Codes vergibt die Leitung beim Eintragen des Kindes."):empty("Clubkarten-Codes sehen nur Mitarbeiter/Leitung.");
+ },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (Felixkidsclub0001, Felixkidsclub0002 …)."):empty("Clubkarten-Codes sehen nur Mitarbeiter/Leitung.");
 }
 function channelAllowed(ch){
  if(ch==="Alle")return true;
@@ -772,8 +772,8 @@ function register(){
  authInfo("Registrierung läuft …");
  api("/auth/v1/signup",{method:"POST",body:{email:email,password:pw,data:{display_name:name,role:r,birth_year:r==="kind"&&age?new Date().getFullYear()-age:null}}})
  .then(function(res){
-  if(res&&res.access_token){setSession(res);authInfo("Registriert. Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila/Dustin).");return loadProfile();}
-  authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail von Supabase öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. Dein Konto wartet dann auf Freigabe durch die Leitung.");
+  if(res&&res.access_token){setSession(res);authInfo("Registriert. "+((r==="eltern"||r==="kind")?"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. ":"")+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila/Dustin).");return loadProfile();}
+  authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail von Supabase öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. "+((r==="eltern"||r==="kind")?"Dein automatisch vergebener Clubkarten-Code steht dann unter „Mein Konto“. ":"")+"Dein Konto wartet dann auf Freigabe durch die Leitung.");
  })
  .catch(function(e){authInfo(/already registered|already exists/i.test(e.message)?"Diese E-Mail ist schon registriert. Bitte einloggen oder Passwort zurücksetzen.":e.message);});
 }
@@ -843,16 +843,23 @@ function checkin(childId,infoId){
  })
  .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);return false;});
 }
+function canonicalClubCode(raw){
+ var s=String(raw||"").trim().replace(/\s+/g,"");
+ var m=s.match(/^felixkidsclub(\d+)$/i);
+ if(m)return "Felixkidsclub"+String(parseInt(m[1],10)).padStart(4,"0");
+ return s.toUpperCase();
+}
 function parseClubCode(raw){
  var s=String(raw||"").trim();
- var m=s.match(/FELIX-[A-Za-z0-9-]+/i);if(m)return m[0].toUpperCase();
- try{var u=new URL(s);var q=u.searchParams.get("code")||u.searchParams.get("clubcard")||u.searchParams.get("kind");if(q)return q.trim().toUpperCase();
-  var parts=u.pathname.split("/").filter(Boolean);if(parts.length)return decodeURIComponent(parts[parts.length-1]).toUpperCase();}catch(e){}
- return s.replace(/\s+/g,"").toUpperCase();
+ var m=s.match(/felixkidsclub\d+/i);if(m)return canonicalClubCode(m[0]);
+ m=s.match(/FELIX-[A-Za-z0-9-]+/i);if(m)return m[0].toUpperCase();
+ try{var u=new URL(s);var q=u.searchParams.get("code")||u.searchParams.get("clubcard")||u.searchParams.get("kind");if(q)return canonicalClubCode(q);
+  var parts=u.pathname.split("/").filter(Boolean);if(parts.length)return canonicalClubCode(decodeURIComponent(parts[parts.length-1]));}catch(e){}
+ return canonicalClubCode(s);
 }
 function checkinByCode(raw,infoId){
  var code=parseClubCode(raw);
- var c=data.children.filter(function(x){return(x.clubcard_code||"").toUpperCase()===code;})[0];
+ var c=data.children.filter(function(x){return canonicalClubCode(x.clubcard_code||"")===code;})[0];
  if(!c){if(infoId)el(infoId).innerHTML="❌ Code <b>"+esc(code||"?")+"</b> nicht gefunden. Clubkarte prüfen oder Kind erst eintragen lassen.";return Promise.resolve(false);}
  el("qrCode").value=code;
  return checkin(c.id,infoId);
@@ -977,8 +984,8 @@ function bind(){
  on("showRegPassword","change",function(){el("regPassword").type=el("regPassword2").type=this.checked?"text":"password";});
  on("regPassword","input",function(){var v=this.value;var s=v.length>=12?"stark":v.length>=8?"okay":"zu kurz (mind. 8 Zeichen)";
   el("passwordStrength").textContent="Passwortstärke: "+s;});
- var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Konto wird von der Leitung freigegeben.",
-  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Zuordnung durch die Leitung.",
+ var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Konto wird von der Leitung freigegeben.",
+  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Zuordnung durch die Leitung.",
   betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
   mitarbeiter:"Mitarbeiter: Anwesenheit, Aufgaben, Angebote. Freigabe durch die Leitung.",
   ehrenamt:"Ehrenamtlich: Aufgaben/Dienstplan erst nach Kennenlernen und Freigabe.",
@@ -1353,7 +1360,7 @@ function addStaffForms(){
    '<p class="small">Nur nach Anmeldung im Club und mit Einwilligung. Keine Kinderdaten ohne Datenschutz-Klärung eintragen.</p>'+
    '<label>Vorname des Kindes</label><input id="newChildName" placeholder="Vorname">'+
    '<label>Geburtsjahr</label><input id="newChildYear" type="number" min="2000" max="2035" placeholder="z. B. 2016">'+
-   '<label>Clubkarten-Code</label><input id="newChildCode" placeholder="z. B. FELIX-0001">'+
+   '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (Felixkidsclub0001, Felixkidsclub0002 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App dessen Code; sonst vergibt sie den nächsten freien Code. Die Leitung trägt keinen Code ein.</p>'+
    '<label>Eltern-Konto verknüpfen (freigegeben)</label><select id="newChildParent"><option value="">Nicht verknüpft</option></select>'+
    '<label>Kind-Konto ab 11 verknüpfen (freigegeben)</label><select id="newChildProfile"><option value="">Nicht verknüpft</option></select>'+
    '<label class="check"><input type="checkbox" id="newChildPhoto"> Fotoerlaubnis liegt vor</label>'+
@@ -1363,9 +1370,9 @@ function addStaffForms(){
    if(!isStaff())return el("childInfo").textContent="Nur Mitarbeiter/Leitung dürfen Kinder eintragen.";
    if(!val("newChildName"))return el("childInfo").textContent="Bitte Vornamen eintragen.";
    doInsert("children",{first_name:val("newChildName"),birth_year:Number(el("newChildYear").value)||null,
-    clubcard_code:val("newChildCode").toUpperCase()||null,photo_permission:el("newChildPhoto").checked,
+    photo_permission:el("newChildPhoto").checked,
     parent_id:el("newChildParent").value||null,child_profile_id:el("newChildProfile").value||null},
-    "childInfo","Kind eingetragen.");
+    "childInfo","Kind eingetragen. Der Clubkarten-Code wurde automatisch vergeben.");
   });
  }
  var eventsCard=document.querySelector("#eventsView .card");
@@ -1593,15 +1600,29 @@ function translateBasis(text,target){
  }).join("");
  return changed?out:null;
 }
-/* --- QR-Code Version 1-M (Byte-Modus, max. 14 Zeichen) ---
-   Payload ist nur der Clubkarten-Code, keine persönlichen Daten. */
+/* --- QR-Code Version 1-M ---
+   Payload ist nur der Clubkarten-Code, keine persönlichen Daten.
+   Neue Codes (Felixkidsclub0001) werden im alphanumerischen Modus
+   als FELIXKIDSCLUB0001 codiert (17 Zeichen, Kapazität 20);
+   der Scanner vereinheitlicht die Schreibweise wieder.
+   Ältere kurze Codes laufen weiter im Byte-Modus (max. 14). */
 function qrMatrix(text){
- var bytes=[];for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);if(c>127)return null;bytes.push(c);}
- if(bytes.length>14)return null;
  var bits=[];
  function push(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>i)&1);}
- push(4,4);push(bytes.length,8);
- bytes.forEach(function(b){push(b,8);});
+ var alpha="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+ var upper=String(text||"").toUpperCase();
+ if(upper.length<=20&&upper.split("").every(function(ch){return alpha.indexOf(ch)>=0;})){
+  push(2,4);push(upper.length,9);
+  for(var i=0;i<upper.length;i+=2){
+   if(i+1<upper.length)push(alpha.indexOf(upper[i])*45+alpha.indexOf(upper[i+1]),11);
+   else push(alpha.indexOf(upper[i]),6);
+  }
+ }else{
+  var bytes=[];for(var j=0;j<text.length;j++){var c=text.charCodeAt(j);if(c>127)return null;bytes.push(c);}
+  if(bytes.length>14)return null;
+  push(4,4);push(bytes.length,8);
+  bytes.forEach(function(b){push(b,8);});
+ }
  var cap=16*8;
  for(var t=0;t<4&&bits.length<cap;t++)bits.push(0);
  while(bits.length%8)bits.push(0);
@@ -1714,10 +1735,10 @@ function qrMatrix(text){
 }
 function drawQrAusweis(child){
  var box=el("ausweisBox");if(!box||!child)return;
- var code=(child.clubcard_code||"").toUpperCase();
- if(!code){box.innerHTML=empty("Für dieses Kind ist noch kein Clubkarten-Code vergeben (Leitung/Mitarbeiter).");return;}
+ var code=canonicalClubCode(child.clubcard_code||"");
+ if(!code){box.innerHTML=empty("Für dieses Kind ist noch kein Clubkarten-Code vorhanden. Die App vergibt ihn automatisch bei Registrierung bzw. beim Eintragen des Kindes.");return;}
  var matrix=qrMatrix(code);
- if(!matrix){box.innerHTML=empty("Code zu lang für QR-Ausweis (max. 14 Zeichen, nur Buchstaben/Zahlen/-). Bitte kurzen Code wie FELIX-0001 vergeben.");return;}
+ if(!matrix){box.innerHTML=empty("Dieser Code ist zu lang für den QR-Ausweis. Automatische Codes wie Felixkidsclub0001 funktionieren.");return;}
  box.innerHTML='<div class="ausweis" id="ausweisCard"><div class="ausweis-head">⭐ Felix Kids Club · Kinderausweis</div>'+
   '<canvas id="ausweisCanvas" width="294" height="294" aria-label="QR-Code '+esc(code)+'"></canvas>'+
   '<div class="ausweis-name">'+esc(child.first_name)+'</div><div class="ausweis-code">'+esc(code)+"</div>"+
@@ -2039,8 +2060,8 @@ function exportSheets(){
  var evType=function(id){var e=data.events.filter(function(x){return x.id===id;})[0];return e?(e.event_type||"termin"):"";};
  var dayTitle=function(id){var d=data.consultation_days.filter(function(x){return x.id===id;})[0];return d?d.title+" · "+d.scheduled_at:"";};
  return [
-  {name:"Profile",rows:[["Name","Rolle","Status","Registriert","Freigegeben am"]].concat(
-   data.profiles.map(function(p){return[p.display_name,roleName(p.role),p.status,fmtDate(p.created_at),fmtDate(p.approved_at)];}))},
+  {name:"Profile",rows:[["Name","Rolle","Status","Clubkarten-Code","Registriert","Freigegeben am"]].concat(
+   data.profiles.map(function(p){return[p.display_name,roleName(p.role),p.status,p.clubcard_code||"",fmtDate(p.created_at),fmtDate(p.approved_at)];}))},
   {name:"Kinder",rows:[["Vorname","Geburtsjahr","Clubkarten-Code","Fotoerlaubnis","Stempel","Eltern-Profil","Abholberechtigte","Notfallkontakt"]].concat(
    data.children.map(function(c){return[c.first_name,c.birth_year||"",c.clubcard_code||"",c.photo_permission?"ja":"nein",stampsOf(c.id),profileName(c.parent_id),c.pickup_persons||"",c.emergency_contact||""];}))},
   {name:"Termin-Anmeldungen",rows:[["Termin","Art","Kind","Angemeldet von","Status","Datum"]].concat(
