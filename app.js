@@ -965,6 +965,13 @@ function parseClubCode(raw){
  return canonicalClubCode(s);
 }
 function checkinByCode(raw,infoId){
+ /* Mitarbeiter-/Leitungs-/Praktikanten-QR enthaelt die App-Adresse:
+    mit Handy-Kamera gescannt oeffnet er die App. Im App-Scanner
+    klare Meldung statt "Code nicht gefunden", kein Stempel. */
+ if(/felix-kids-club\.github\.io/i.test(String(raw||""))&&!/([?&](code|clubcard|kind)=)/i.test(String(raw||""))){
+  if(infoId)el(infoId).innerHTML="ℹ️ Das ist der <b>App-QR-Code</b> (Mitarbeiter-/Leitungskarte) – dafür gibt es <b>keinen Stempel</b>. Mit der Handy-Kamera gescannt öffnet er die Felix Kids Club App. Für Anwesenheit/Stempel bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. Kind01) scannen; er steht auf Kinder- und Elternkarte.";
+  return Promise.resolve(false);
+ }
  var code=parseClubCode(raw);
  if(/^(Eltern|Mitarbeiter|Betreuer|Praktikant|Leitung)\d+$/.test(code)){
   if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(code)+"</b> ist kein Kind-Code – dafür gibt es keinen Stempel. Bitte den QR-Code mit dem <b>Kind-Code</b> (z. B. Kind01) scannen; er steht auf Kinder- und Elternkarte.";
@@ -1905,11 +1912,13 @@ function qrMatrix(text){
   }
   var fmt=formatBits(mask);
   function fbit(i){return (fmt>>>i)&1;}
-  for(var i=0;i<=5;i++)m[8][i]=fbit(i);
-  m[8][7]=fbit(6);m[8][8]=fbit(7);m[7][8]=fbit(8);
-  for(var i2=9;i2<15;i2++)m[14-i2][8]=fbit(i2);
-  for(var i3=0;i3<8;i3++)m[N-1-i3][8]=fbit(i3);
-  for(var i4=8;i4<15;i4++)m[8][N-15+i4]=fbit(i4);
+  /* Format-Bits: m[y][x] – x/y nicht vertauschen, sonst ist
+     der QR-Code fuer Scanner unlesbar (geprueft mit jsQR). */
+  for(var i=0;i<=5;i++)m[i][8]=fbit(i);
+  m[7][8]=fbit(6);m[8][8]=fbit(7);m[8][7]=fbit(8);
+  for(var i2=9;i2<15;i2++)m[8][14-i2]=fbit(i2);
+  for(var i3=0;i3<8;i3++)m[8][N-1-i3]=fbit(i3);
+  for(var i4=8;i4<15;i4++)m[N-15+i4][8]=fbit(i4);
   m[N-8][8]=1;
   return m;
  }
@@ -2144,7 +2153,7 @@ function drawQrAusweis(child,boxId,canvasId){
   '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode))+'</div>'+
   '<div class="cc-back-lines">'+d.backLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join("")+'</div>'+
   '</div></div></div></div>';
- var cv=el(canvasId||"ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=2;
+ var cv=el(canvasId||"ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=4;
  var cell=Math.floor(348/(n+quiet*2)),size=cell*(n+quiet*2);
  cv.width=size;cv.height=size;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111";
@@ -2616,7 +2625,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=39").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=40").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
