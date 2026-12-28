@@ -990,7 +990,7 @@ function bind(){
  var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Konto wird von der Leitung freigegeben.",
   eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Zuordnung durch die Leitung.",
   betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
-  mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach Kennenlernen und Freigabe durch die Leitung.",
+  mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich und registrieren sich selbst. Die Leitung gibt dein Konto danach nur frei. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach der Freigabe.",
   praktikant:"Praktikant: Aufgaben/Dienstplan erst nach Freigabe durch die Leitung."};
  function updRoleInfo(){el("regRoleInfo").textContent=roleInfo[el("regRole").value]||"";}
  on("regRole","change",updRoleInfo);updRoleInfo();
