@@ -446,7 +446,7 @@ body.role-kind .wa-chat-top b{font-size:19px}
 .clubcard-side .cc-photo{width:104px;height:132px;border-radius:16px;object-fit:cover;border:3px solid var(--cc-border,#ff8a00);margin:0;background:#eceff1}
 .clubcard-side .cc-emoji{width:104px;height:132px;border-radius:16px;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:54px;line-height:1}
 .cc-body-back{flex-direction:column;justify-content:center;gap:3px;padding:8px 18px;text-align:center}
-.clubcard-side canvas{width:min(138px,36vw);margin:0 auto}
+.clubcard-side canvas{width:min(172px,42vw);margin:0 auto}
 .clubcard-back-code{font-size:22px;font-weight:900;letter-spacing:.5px;line-height:1.15}
 .cc-back-lines{font-size:12.5px;color:#455a64;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}
 @media(max-width:560px){
