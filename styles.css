@@ -413,3 +413,49 @@ body.role-kind .wa-chat-top b{font-size:19px}
 .clubcard-side .cc-photo{width:48px;height:48px}
 .clubcard-side canvas{width:min(108px,38vw)}
 .clubcard-front-name{font-size:23px}
+
+
+/* Clubkarten länglich wie Ausweis v36: Kopfbalken + weißer Bereich */
+.cc-junge-u12{--cc:#42a5f5;--cc-border:#42a5f5}
+.cc-junge-ab12{--cc:#123a7a;--cc-border:#0b2450}
+.cc-maedchen-u12{--cc:#ec407a;--cc-border:#ec407a}
+.cc-maedchen-ab12{--cc:#c62828;--cc-border:#7f1414}
+.cc-neutral{--cc:#00897b;--cc-border:#00897b}
+.cc-eltern{--cc:#14532d;--cc-border:#0a2e18}
+.cc-mitarbeiter{--cc:#ff8a00;--cc-border:#e65100}
+.cc-leitung{--cc:#263238;--cc-border:#ff8a00}
+.cc-betreuer{--cc:#00695c;--cc-border:#003d33}
+.cc-praktikant{--cc:#fb8c00;--cc-border:#fb8c00}
+.clubcard-preview{flex-direction:column;align-items:center;gap:18px}
+.cc-wrap{width:min(560px,96vw)}
+.cc-wrap>.side-label{font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#e65100;margin:0 0 6px 4px;text-align:left}
+.clubcard-side{width:100%;aspect-ratio:100/60;padding:0;background:#fff!important;color:#263238!important;border:3px solid var(--cc-border,#ff8a00)!important;border-radius:22px;text-align:left;justify-content:flex-start}
+.cc-head{background:var(--cc,#ff8a00);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;min-height:82px;box-sizing:border-box}
+.clubcard-side .cc-logo{width:118px;height:52px;max-height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:4px 7px;margin:0;flex:0 0 auto}
+.cc-head-text{min-width:0;flex:1}
+.cc-club{font-size:clamp(19px,4.6vw,32px);overflow:hidden;text-overflow:ellipsis;font-weight:900;line-height:1.05;white-space:nowrap}
+.cc-subtitle{font-size:clamp(12px,2.8vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;margin-top:3px}
+.cc-code-chip{font-weight:900;border:2px solid #fff;border-radius:999px;padding:4px 11px;white-space:nowrap;font-size:14px}
+.cc-body{flex:1;display:flex;align-items:center;gap:18px;padding:14px 24px;box-sizing:border-box;min-height:0}
+.cc-main{flex:1;min-width:0}
+.clubcard-front-name{font-size:clamp(23px,5.4vw,34px);font-weight:900;line-height:1.08;word-break:break-word;margin-bottom:8px}
+.cc-field{margin-top:7px}
+.cc-field span{display:block;font-size:13px;font-weight:700;color:#607d8b}
+.cc-field b{font-size:clamp(15px,3.6vw,20px);line-height:1.2;word-break:break-word}
+.cc-photo-box{flex:0 0 auto}
+.clubcard-side .cc-photo{width:104px;height:132px;border-radius:16px;object-fit:cover;border:3px solid var(--cc-border,#ff8a00);margin:0;background:#eceff1}
+.clubcard-side .cc-emoji{width:104px;height:132px;border-radius:16px;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:54px;line-height:1}
+.cc-body-back{flex-direction:column;justify-content:center;gap:3px;padding:8px 18px;text-align:center}
+.clubcard-side canvas{width:min(138px,36vw);margin:0 auto}
+.clubcard-back-code{font-size:22px;font-weight:900;letter-spacing:.5px;line-height:1.15}
+.cc-back-lines{font-size:12.5px;color:#455a64;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}
+@media(max-width:560px){
+ .cc-head{gap:9px;padding:8px 12px;min-height:64px}
+ .clubcard-side .cc-logo{width:82px;height:40px}
+ .cc-code-chip{font-size:11px;padding:3px 7px}
+ .cc-body{gap:10px;padding:10px 14px}
+ .clubcard-side .cc-photo,.clubcard-side .cc-emoji{width:68px;height:88px;font-size:38px}
+ .cc-field{margin-top:4px}.cc-field span{font-size:11px}
+ .clubcard-side canvas{width:min(104px,34vw)}
+ .clubcard-back-code{font-size:17px}.cc-back-lines{font-size:10.5px}
+}

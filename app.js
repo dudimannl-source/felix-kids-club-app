@@ -1930,7 +1930,7 @@ function parentPhoneOf(child){
  if(!child)return "";
  return child.parent_phone||phoneOf(child.emergency_contact)||"";
 }
-/* --- Clubkarten alle Zielgruppen (v35) ---
+/* --- Clubkarten alle Zielgruppen, länglich (v36) ---
    Farben Kinder: Junge unter 12 hellblau, ab 12 dunkelblau;
    Maedchen unter 12 pink, ab 12 rot; neutral tuerkis.
    Genau 12 = dunklere Farbe. Eltern dunkelgruen,
@@ -1940,16 +1940,16 @@ function parentPhoneOf(child){
    Mitarbeiter01, Betreuer01, Praktikant01, Leitung01.
    Alte Felixkidsclub01-Codes werden als Kind01 erkannt. */
 var CARD_COLORS={
- "junge-u12":{bg:"#bfe6fb",border:"#42a5f5",fg:"#0d2f4d",label:"Hellblau · Junge unter 12"},
- "junge-ab12":{bg:"#123a7a",border:"#0b2450",fg:"#ffffff",label:"Dunkelblau · Junge ab 12"},
- "maedchen-u12":{bg:"#ffd1e8",border:"#ec407a",fg:"#5c1031",label:"Pink · Mädchen unter 12"},
- "maedchen-ab12":{bg:"#c62828",border:"#7f1414",fg:"#ffffff",label:"Rot · Mädchen ab 12"},
- "neutral":{bg:"#b2dfdb",border:"#00897b",fg:"#063f39",label:"Türkis · neutral"},
- "eltern":{bg:"#14532d",border:"#0a2e18",fg:"#ffffff",label:"Dunkelgrün · Eltern"},
- "mitarbeiter":{bg:"#ff8a00",border:"#e65100",fg:"#2b1600",label:"Orange · ehrenamtliche Mitarbeiter"},
- "leitung":{bg:"#263238",border:"#ff8a00",fg:"#ffffff",label:"Dunkel + Orange · Leitung"},
- "betreuer":{bg:"#00695c",border:"#003d33",fg:"#ffffff",label:"Dunkel-Türkis · Betreuer"},
- "praktikant":{bg:"#ffe0b2",border:"#fb8c00",fg:"#4e2600",label:"Hellorange · Praktikant"}};
+ "junge-u12":{bg:"#bfe6fb",border:"#42a5f5",fg:"#0d2f4d",head:"#42a5f5",headFg:"#ffffff",label:"Hellblau · Junge unter 12"},
+ "junge-ab12":{bg:"#123a7a",border:"#0b2450",fg:"#ffffff",head:"#123a7a",headFg:"#ffffff",label:"Dunkelblau · Junge ab 12"},
+ "maedchen-u12":{bg:"#ffd1e8",border:"#ec407a",fg:"#5c1031",head:"#ec407a",headFg:"#ffffff",label:"Pink · Mädchen unter 12"},
+ "maedchen-ab12":{bg:"#c62828",border:"#7f1414",fg:"#ffffff",head:"#c62828",headFg:"#ffffff",label:"Rot · Mädchen ab 12"},
+ "neutral":{bg:"#b2dfdb",border:"#00897b",fg:"#063f39",head:"#00897b",headFg:"#ffffff",label:"Türkis · neutral"},
+ "eltern":{bg:"#14532d",border:"#0a2e18",fg:"#ffffff",head:"#14532d",headFg:"#ffffff",label:"Dunkelgrün · Eltern"},
+ "mitarbeiter":{bg:"#ff8a00",border:"#e65100",fg:"#2b1600",head:"#ff8a00",headFg:"#ffffff",label:"Orange · ehrenamtliche Mitarbeiter"},
+ "leitung":{bg:"#263238",border:"#ff8a00",fg:"#ffffff",head:"#263238",headFg:"#ffffff",label:"Dunkel + Orange · Leitung"},
+ "betreuer":{bg:"#00695c",border:"#003d33",fg:"#ffffff",head:"#00695c",headFg:"#ffffff",label:"Dunkel-Türkis · Betreuer"},
+ "praktikant":{bg:"#ffe0b2",border:"#fb8c00",fg:"#4e2600",head:"#fb8c00",headFg:"#ffffff",label:"Hellorange · Praktikant"}};
 function ageFromBirthDate(v){
  var b=parseBirthDate(v);if(!b)return null;
  var now=new Date(),age=now.getFullYear()-b.year;
@@ -2051,6 +2051,9 @@ function clubcardData(child){
   d.roleLabel="Kind"+(age!=null?" · "+age+" Jahre":"");
   d.frontLines=[birthDate?"🎂 "+formatBirthDate(birthDate):"🎂 Geburtsdatum fehlt",
    d.parentPhone?"📞 "+d.parentPhone:"📞 Telefon Eltern fehlt"];
+  d.frontFields=[["Geburtsdatum",birthDate?formatBirthDate(birthDate):"fehlt – bitte eintragen"],
+   ["Telefonnummer der Eltern",d.parentPhone||"fehlt – bitte eintragen"]];
+  d.cardSubtitle="Clubkarte · "+d.roleLabel;d.backTitle="Anwesenheit & Stempel";
   d.qrPayload=childCode;d.qrLabel="QR = Kind-Code für Anwesenheit & Stempel";
   d.backLines=["Stempel nur Mi/Do Offene Tür 15–18 Uhr"];
  }else if(type==="eltern"||type==="betreuer"){
@@ -2058,6 +2061,10 @@ function clubcardData(child){
   d.frontLines=["👧👦 "+(type==="eltern"?"Eltern von: ":"Kind: ")+(childFull||"Kind wählen"),
    childCode?"⭐ Kind-Code: "+childCode:"⭐ Kind-Code wird automatisch vergeben"];
   if(d.parentPhone)d.frontLines.push("📞 "+d.parentPhone);
+  d.frontFields=[[(type==="eltern"?"Eltern von":"Kind"),childFull||"Kind wählen"],
+   ["Kind-Code",childCode||"wird automatisch vergeben"]];
+  if(d.parentPhone)d.frontFields.push(["Telefon",d.parentPhone]);
+  d.cardSubtitle="Clubkarte · "+d.roleLabel;d.backTitle="Anwesenheit & Stempel";
   d.qrPayload=childCode;d.qrLabel="QR = Kind-Code "+(childCode||"")+" für Anwesenheit & Stempel";
   d.backLines=[(type==="eltern"?"Eltern-Code: ":"Betreuer-Code: ")+(ownCode||"wird automatisch vergeben"),
    "Stempel gibt es nur über den Kind-Code (Mi/Do)"];
@@ -2067,6 +2074,9 @@ function clubcardData(child){
    "⭐ "+(ownCode||"Code wird automatisch vergeben")];
   d.qrPayload="https://felix-kids-club.github.io/";
   d.qrLabel="QR = Felix Kids Club App";
+  d.frontFields=[["Rolle",d.roleLabel],["Bereich",d.area||"Felix Kids Club Team"],
+   ["Code",ownCode||"wird automatisch vergeben"]];
+  d.cardSubtitle="Clubkarte · "+(type==="leitung"?"Leitung":type==="praktikant"?"Praktikant":"Mitarbeiter");d.backTitle="Wichtige Informationen";
   d.backLines=["Offene Tür Mi/Do 15–18 Uhr","Mädchen-Tag Fr 16–18 Uhr",
    "Breidbacher Tor 9, 42651 Solingen","🚨 Notfall: 112"];
  }
@@ -2085,18 +2095,26 @@ function drawQrAusweis(child){
  var matrix=qrMatrix(d.type==="kind"||d.type==="eltern"||d.type==="betreuer"?d.qrPayload.toUpperCase():d.qrPayload);
  if(!matrix){box.innerHTML=empty("QR-Code konnte nicht erzeugt werden.");return null;}
  var photoHtml=d.photo?'<img class="cc-photo" alt="Foto auf der Clubkarte" src="'+d.photo+'">'
-  :'<div class="cc-emoji">'+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+'</div>';
+  :'<div class="cc-emoji" aria-hidden="true">'+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+'</div>';
+ var fieldsHtml=(d.frontFields||[]).map(function(f){
+  return '<div class="cc-field"><span>'+esc(f[0])+'</span><b>'+esc(f[1])+'</b></div>';}).join("");
+ var headHtml=function(subtitle){
+  return '<div class="cc-head"><img class="cc-logo" src="felix-logo.png" alt="Felix Kids Club Logo">'+
+   '<div class="cc-head-text"><div class="cc-club">Felix Kids Club</div>'+
+   '<div class="cc-subtitle">'+esc(subtitle)+'</div></div>'+
+   (d.ownCode?'<div class="cc-code-chip">'+esc(d.ownCode)+'</div>':"")+'</div>';};
  box.innerHTML='<div class="clubcard-preview">'+
-  '<div class="clubcard-side cc-'+d.colorKey+'"><div class="side-label">Vorderseite · '+esc(d.color.label)+'</div>'+
-  '<img class="cc-logo" src="felix-logo.png" alt="Felix Kids Club Logo">'+photoHtml+
-  '<div class="clubcard-front-name">'+esc(d.fullName||"Vorname Nachname")+'</div>'+
-  '<div class="cc-role">'+esc(d.roleLabel)+'</div>'+
-  d.frontLines.map(function(l){return '<div class="clubcard-front-line">'+esc(l)+'</div>';}).join("")+
-  (d.ownCode?'<div class="cc-code-small">'+esc(d.ownCode)+'</div>':"")+'</div>'+
-  '<div class="clubcard-side cc-'+d.colorKey+'"><img class="cc-logo cc-logo-back" src="felix-logo.png" alt="Felix Kids Club Logo"><div class="side-label">Rückseite · '+esc(d.qrLabel)+'</div>'+
-  '<canvas id="ausweisCanvas" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
+  '<div class="cc-wrap"><div class="side-label">Vorderseite · '+esc(d.color.label)+'</div>'+
+  '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.cardSubtitle||("Clubkarte · "+d.roleLabel))+
+  '<div class="cc-body"><div class="cc-main">'+
+  '<div class="clubcard-front-name">'+esc(d.fullName||"Vorname Nachname")+'</div>'+fieldsHtml+
+  '</div><div class="cc-photo-box">'+photoHtml+'</div></div></div></div>'+
+  '<div class="cc-wrap"><div class="side-label">Rückseite · '+esc(d.qrLabel)+'</div>'+
+  '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.backTitle||"Anwesenheit & Stempel")+
+  '<div class="cc-body cc-body-back"><canvas id="ausweisCanvas" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
   '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):d.childCode)+'</div>'+
-  d.backLines.map(function(l){return '<div class="small">'+esc(l)+'</div>';}).join("")+'</div></div>';
+  '<div class="cc-back-lines">'+d.backLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join("")+'</div>'+
+  '</div></div></div></div>';
  var cv=el("ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=2;
  var cell=Math.floor(348/(n+quiet*2)),size=cell*(n+quiet*2);
  cv.width=size;cv.height=size;
@@ -2399,29 +2417,40 @@ function bindFeatures(){
   var w=window.open("","_blank");
   if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
   var col=d.color;
-  var cardCss="body{font-family:sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
+  var cardCss="body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
    ".page{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always}"+
    ".page:last-child{page-break-after:auto}"+
    ".hint{font-size:12px;color:#666;margin-bottom:10mm}"+
-   ".card{width:86mm;height:54mm;border:1.2mm solid "+col.border+";border-radius:4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5mm;box-sizing:border-box;background:"+col.bg+";color:"+col.fg+"}"+
-   ".club{font-weight:900;font-size:13pt}.name{font-weight:900;font-size:19pt;margin:1mm 0;line-height:1.05;word-break:break-word}"+
-   ".role{font-weight:800;font-size:10.5pt}.line{font-weight:700;font-size:10.5pt;margin-top:1mm}"+
-   ".code{font-weight:900;font-size:14pt;letter-spacing:.5px}.small{font-size:8.5pt;margin-top:.8mm}"+
-   ".qr{width:26mm;height:26mm;image-rendering:pixelated;background:#fff;padding:1mm;border-radius:2mm}"+
-   ".logo{width:44mm;max-height:13mm;object-fit:contain;background:#fff;border-radius:2.5mm;padding:1mm}.logo-back{width:34mm;max-height:10mm}.photo{width:11mm;height:11mm;border-radius:50%;object-fit:cover;border:.7mm solid #fff}.emoji{font-size:20pt;line-height:1.1}";
+   ".card{width:100mm;height:60mm;border:1.1mm solid "+col.border+";border-radius:5mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-sizing:border-box}"+
+   ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:3mm;padding:2.2mm 3.5mm;min-height:15mm;box-sizing:border-box}"+
+   ".logo{width:24mm;height:11mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.7mm;box-sizing:border-box}"+
+   ".club{font-weight:900;font-size:17pt;line-height:1}.subtitle{font-size:10pt;margin-top:1mm}"+
+   ".chip{margin-left:auto;font-weight:900;font-size:9pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:1mm 2.4mm;white-space:nowrap}"+
+   ".body{flex:1;display:flex;align-items:center;gap:4mm;padding:3mm 5mm;box-sizing:border-box}"+
+   ".main{flex:1;min-width:0}.name{font-weight:900;font-size:19pt;line-height:1.05;word-break:break-word;margin-bottom:2mm}"+
+   ".field{margin-top:1.6mm}.field span{display:block;font-size:8.5pt;font-weight:700;color:#607d8b}.field b{font-size:12.5pt}"+
+   ".photo{width:24mm;height:30mm;border-radius:3mm;object-fit:cover;border:.7mm solid "+col.border+"}"+
+   ".emoji{width:24mm;height:30mm;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:30pt}"+
+   ".body-back{flex-direction:column;justify-content:center;gap:1.2mm;padding:2mm 5mm;text-align:center}"+
+   ".qr{width:27mm;height:27mm;image-rendering:pixelated;background:#fff}"+
+   ".code{font-weight:900;font-size:15pt;letter-spacing:.5px}.small{font-size:8.5pt;color:#455a64}.small span{margin:0 1.5mm}";
   var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?(d.ownCode||"Felix Kids Club App"):d.childCode;
+  var headPrint=function(subtitle){
+   return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
+    "<div><div class='club'>Felix Kids Club</div><div class='subtitle'>"+esc(subtitle)+"</div></div>"+
+    (d.ownCode?"<div class='chip'>"+esc(d.ownCode)+"</div>":"")+"</div>";};
   w.document.write("<html><head><title>Felix Clubkarte "+esc(d.ownCode||d.childCode)+"</title><style>"+cardCss+"</style></head><body>"+
-   "<div class='page'><div class='hint'>Seite 1: Vorderseite ("+esc(col.label)+") ausschneiden / beidseitig drucken (an langer Kante wenden)</div>"+
-   "<div class='card'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
-   (d.photo?"<img class='photo' src='"+d.photo+"'>":"<div class='emoji'>"+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+"</div>")+
-   "<div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
-   "<div class='role'>"+esc(d.roleLabel)+"</div>"+
-   d.frontLines.map(function(l){return "<div class='line'>"+esc(l)+"</div>";}).join("")+
-   (d.ownCode?"<div class='small'><b>"+esc(d.ownCode)+"</b></div>":"")+"</div></div>"+
-   "<div class='page'><div class='hint'>Seite 2: Rückseite – "+esc(d.qrLabel)+"</div>"+
-   "<div class='card'><img class='logo logo-back' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'><img class='qr' src='"+cv.toDataURL("image/png")+"'>"+
+   "<div class='page'><div class='hint'>Seite 1: Vorderseite, länglich 100×60 mm quer ("+esc(col.label)+") ausschneiden / beidseitig drucken (an langer Kante wenden)</div>"+
+   "<div class='card'>"+headPrint(d.cardSubtitle||("Clubkarte · "+d.roleLabel))+
+   "<div class='body'><div class='main'><div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
+   (d.frontFields||[]).map(function(f){return "<div class='field'><span>"+esc(f[0])+"</span><b>"+esc(f[1])+"</b></div>";}).join("")+
+   "</div>"+(d.photo?"<img class='photo' src='"+d.photo+"'>":"<div class='emoji'>"+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+"</div>")+
+   "</div></div></div>"+
+   "<div class='page'><div class='hint'>Seite 2: Rückseite, länglich 100×60 mm quer – "+esc(d.qrLabel)+"</div>"+
+   "<div class='card'>"+headPrint(d.backTitle||"Anwesenheit & Stempel")+
+   "<div class='body body-back'><img class='qr' src='"+cv.toDataURL("image/png")+"'>"+
    "<div class='code'>"+esc(backCode)+"</div>"+
-   d.backLines.map(function(l){return "<div class='small'>"+esc(l)+"</div>";}).join("")+"</div></div>"+
+   "<div class='small'>"+d.backLines.map(function(l){return "<span>"+esc(l)+"</span>";}).join("")+"</div></div></div></div>"+
    "<script>window.onload=function(){window.print()}<\/script></body></html>");
   w.document.close();
  });
@@ -2474,7 +2503,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=35").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=36").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
