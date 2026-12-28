@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=26"></head>
+<title>Felix Kids Club App</title><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=27"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
-<div class="headbox"><h1>Felix Kids Club</h1><p id="roleSubtitle">Eltern · Kinder ab 11 · Mitarbeiter</p>
+<div class="headbox"><h1>Felix Kids Club</h1><p id="roleSubtitle">Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter</p>
 <p><span data-i18n="role">Rolle</span>: <b id="roleLabel">Nicht eingeloggt</b> · Leitung/Admin: Felix, Sybila, Dustin</p>
 <label class="search-label" for="globalSearch">🔎 <span data-i18n="search">Suche</span></label>
 <input id="globalSearch" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Suchen: Kind, Termin, Freigaben, Aufgabe …">
@@ -17,7 +17,7 @@
 </div>
 <main>
 <section id="home" class="active">
-<div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><details id="pinnedForm" class="more-tiles"><summary>➕ Neue Mitteilung (nur Mitarbeiter)</summary><label>Mitteilungstext</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></details></div>
+<div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><details id="pinnedForm" class="more-tiles"><summary>➕ Neue Mitteilung (nur ehrenamtliche Mitarbeiter)</summary><label>Mitteilungstext</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></details></div>
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
 <details class="more-tiles"><summary>➕ Alle Bereiche</summary><div id="allAreas" class="area-grid"></div></details></div>
 <div class="card" id="authCard"><h2 id="authTitle">🔐 Registrierung & Login</h2>
@@ -40,18 +40,17 @@
 <option value="kind">🧒 Kind ab 11 – kindgerecht, Spiele & Clubkarte</option>
 <option value="eltern">👨‍👩‍👧 Elternteil – eigenes Kind, Termine & Anmeldung</option>
 <option value="betreuer">🏠 Betreuer / Wohngruppe – zugeordnete Kinder & Abholung</option>
-<option value="mitarbeiter">🧑‍🏫 Mitarbeiter – Anwesenheit, Aufgaben & Angebote</option>
-<option value="ehrenamt">🙋 Ehrenamtlich – Aufgaben & Dienstplan nach Freigabe</option>
+<option value="mitarbeiter">🙋 Ehrenamtliche/r Mitarbeiter/in – Anwesenheit, Aufgaben & Angebote</option>
 <option value="praktikant">🎓 Praktikant – Aufgaben & Dienstplan nach Freigabe</option>
 </select><p id="regRoleInfo" class="event" aria-live="polite"></p>
-<p class="small">Leitung (Felix, Sybila, Dustin), Monika und Micha werden von der Leitung eingerichtet – keine Selbstregistrierung als Leitung. Yvonne (Mädchen-Tag) registriert sich als Mitarbeiterin, die Leitung gibt sie frei.</p>
+<p class="small"><b>Alle Mitarbeiterinnen und Mitarbeiter im Felix Kids Club sind ehrenamtlich</b> – es gibt keine bezahlten Mitarbeiter und keine getrennte Ehrenamt-Rolle. Leitung (Felix, Sybila, Dustin), Monika und Micha werden von der Leitung eingerichtet – keine Selbstregistrierung als Leitung. Yvonne (Mädchen-Tag) registriert sich als ehrenamtliche Mitarbeiterin, die Leitung gibt sie frei.</p>
 <label>Alter (nur Kind)</label><input id="regAge" type="number" min="0" max="99" placeholder="z. B. 12">
 <label>Passwort</label><input id="regPassword" type="password" autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
 <label>Passwort wiederholen</label><input id="regPassword2" type="password" autocomplete="new-password" placeholder="Passwort wiederholen">
 <label class="check"><input type="checkbox" id="showRegPassword"> Passwörter anzeigen</label>
 <p id="passwordStrength" class="small" aria-live="polite">Passwortstärke: –</p>
 <button type="button" id="registerBtn" class="purple">Registrieren</button>
-<p class="small">Nach der Registrierung muss ein Admin/Mitarbeiter das Konto freigeben. Kinderkonto nur ab 11 Jahren, jüngere Kinder nur über Eltern. <b>Eltern und Kinder erhalten automatisch einen fortlaufenden Clubkarten-Code</b> (z. B. Felixkidsclub0001, Felixkidsclub0002 …); die Leitung muss keinen Code ausdenken oder eintragen.</p>
+<p class="small">Nach der Registrierung muss die Leitung (Felix/Sybila/Dustin) das Konto freigeben. Kinderkonto nur ab 11 Jahren, jüngere Kinder nur über Eltern. <b>Eltern und Kinder erhalten automatisch einen fortlaufenden Clubkarten-Code</b> (z. B. Felixkidsclub0001, Felixkidsclub0002 …); die Leitung muss keinen Code ausdenken oder eintragen.</p>
 </div>
 <div id="accountsSection" hidden><h3>Konten & Freigaben</h3><p class="small">Wartende Konten stehen oben. Auf <b>Freigeben</b> tippen – danach steht hier die Bestätigung.</p><p id="accountInfo" class="account-info" aria-live="polite"></p><div id="accountList"></div></div></div>
 <div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
@@ -89,21 +88,21 @@
 <p class="small" id="memberHint"></p>
 <label data-i18n="search">Suche</label><input id="memberSearch" placeholder="Name suchen...">
 <label>Filter</label><select id="memberFilter"><option value="alle">Alle</option><option value="u11">Unter 11 (über Eltern)</option><option value="ab11">Ab 11 (eigenes Konto)</option><option value="foto">Mit Fotoerlaubnis</option><option value="ohnefoto">Ohne Fotoerlaubnis</option><option value="geschenk">30 Stempel erreicht</option><option value="anwesend">Heute anwesend</option></select>
-<p class="small">Mitarbeiter: Anwesenheit abhaken = 1 Stempel nur mittwochs/donnerstags (Offene Tür), an anderen Tagen kein Stempel/Zeichen. Abholberechtigte/Notfallkontakt sehen Eltern (eigenes Kind) und Mitarbeiter. Allergien/Medikamente sehen nur Mitarbeiter/Admin.</p>
+<p class="small">Ehrenamtliche Mitarbeiter: Anwesenheit abhaken = 1 Stempel nur mittwochs/donnerstags (Offene Tür), an anderen Tagen kein Stempel/Zeichen. Abholberechtigte/Notfallkontakt sehen Eltern (eigenes Kind) und ehrenamtliche Mitarbeiter. Allergien/Medikamente sehen nur ehrenamtliche Mitarbeiter/Leitung.</p>
 <div id="members"></div></div>
 <div class="card"><h2>🟢 Anwesenheit heute – wer ist da?</h2>
-<p class="small">Mitarbeiter: Kind als <b>abgeholt</b> oder <b>allein gegangen</b> markieren. Eltern/Betreuer sehen nur ihr Kind.</p>
+<p class="small">Ehrenamtliche Mitarbeiter: Kind als <b>abgeholt</b> oder <b>allein gegangen</b> markieren. Eltern/Betreuer sehen nur ihr Kind.</p>
 <div id="presenceToday"></div><p id="presenceInfo" class="small" aria-live="polite"></p>
 <h3>🚨 Notfall-Schnellwahl</h3><div id="emergencyQuick"></div>
 <h3>🪪 QR-Kinderausweis erzeugen</h3>
 <label>Kind</label><select id="ausweisChild"></select>
 <div class="row"><button type="button" id="ausweisBtn" class="purple">QR-Ausweis anzeigen</button><button type="button" id="ausweisPrintBtn" class="secondary">Ausweis drucken</button></div>
 <div id="ausweisBox" aria-live="polite"></div><p class="small">Der QR-Code enthält nur den automatisch vergebenen Clubkarten-Code (z. B. Felixkidsclub0001), keine persönlichen Daten.</p></div>
-<div class="card" id="rsvpCard"><h2>🙋 Kommt mein Kind? (Mi / Do / Fr)</h2><p class="small">Eltern/Betreuer/Kinder ab 11: kurz melden, ob das Kind zum nächsten Clubtag kommt. Hilft dem Team bei Planung, Essen und Material. Nur Mitarbeiter sehen die Liste.</p><label>Kind</label><select id="rsvpChild"></select><label>Clubtag</label><select id="rsvpDay"></select><div class="row"><button type="button" id="rsvpYes" class="green">✅ Kommt</button><button type="button" id="rsvpNo" class="grey">❌ Kommt nicht</button></div><p id="rsvpInfo" class="small" aria-live="polite"></p><h3>Anmeldungen (nur Mitarbeiter)</h3><div id="rsvpList"></div></div>
-<div class="card" id="absenceCard"><h2>🤒 Abwesenheit / Verspätung melden</h2><p class="small">Eltern/Betreuer: kurz Bescheid geben. Nur Mitarbeiter sehen die Meldungen.</p><label>Kind</label><select id="absenceChild"></select><label>Art</label><select id="absenceKind"><option>Kommt heute nicht</option><option>Kommt später</option><option>Wird früher abgeholt</option><option>Krank</option></select><label>Nachricht</label><input id="absenceNote" placeholder="z. B. kommt ca. 16:30"><button type="button" id="absenceBtn" class="green">Meldung senden</button><p id="absenceInfo" class="small" aria-live="polite"></p><h3>Meldungen (nur Mitarbeiter)</h3><div id="absenceList"></div></div>
-<div class="card" id="consentCard"><h2>✅ Einwilligungen auf einen Blick</h2><div id="consentSummary"></div><h3>Einwilligung geben / widerrufen (Eltern/Betreuer)</h3><p class="small">Jede Änderung wird mit Datum gespeichert. Widerruf gilt ab sofort für die Zukunft. Bei Unsicherheit bitte Leitung (Felix/Sybila/Dustin) fragen.</p><label>Kind</label><select id="consentChild"></select><label>Bereich</label><select id="consentKind"><option>Foto/Video intern</option><option>Foto/Video öffentlich</option><option>Ausflüge in Solingen</option><option>Allein nach Hause gehen</option><option>Wasser-/Schwimmangebote</option><option>Kochen & Essen im Club</option></select><label>Entscheidung</label><select id="consentDecision"><option>Erlaubt</option><option>Nicht erlaubt</option><option>Widerrufen</option></select><button type="button" id="consentBtn" class="green">Einwilligung speichern</button><p id="consentInfo" class="small" aria-live="polite"></p><h3>Letzte Entscheidungen (nur Mitarbeiter)</h3><div id="consentList"></div></div>
+<div class="card" id="rsvpCard"><h2>🙋 Kommt mein Kind? (Mi / Do / Fr)</h2><p class="small">Eltern/Betreuer/Kinder ab 11: kurz melden, ob das Kind zum nächsten Clubtag kommt. Hilft dem Team bei Planung, Essen und Material. Nur ehrenamtliche Mitarbeiter sehen die Liste.</p><label>Kind</label><select id="rsvpChild"></select><label>Clubtag</label><select id="rsvpDay"></select><div class="row"><button type="button" id="rsvpYes" class="green">✅ Kommt</button><button type="button" id="rsvpNo" class="grey">❌ Kommt nicht</button></div><p id="rsvpInfo" class="small" aria-live="polite"></p><h3>Anmeldungen (nur ehrenamtliche Mitarbeiter)</h3><div id="rsvpList"></div></div>
+<div class="card" id="absenceCard"><h2>🤒 Abwesenheit / Verspätung melden</h2><p class="small">Eltern/Betreuer: kurz Bescheid geben. Nur ehrenamtliche Mitarbeiter sehen die Meldungen.</p><label>Kind</label><select id="absenceChild"></select><label>Art</label><select id="absenceKind"><option>Kommt heute nicht</option><option>Kommt später</option><option>Wird früher abgeholt</option><option>Krank</option></select><label>Nachricht</label><input id="absenceNote" placeholder="z. B. kommt ca. 16:30"><button type="button" id="absenceBtn" class="green">Meldung senden</button><p id="absenceInfo" class="small" aria-live="polite"></p><h3>Meldungen (nur ehrenamtliche Mitarbeiter)</h3><div id="absenceList"></div></div>
+<div class="card" id="consentCard"><h2>✅ Einwilligungen auf einen Blick</h2><div id="consentSummary"></div><h3>Einwilligung geben / widerrufen (Eltern/Betreuer)</h3><p class="small">Jede Änderung wird mit Datum gespeichert. Widerruf gilt ab sofort für die Zukunft. Bei Unsicherheit bitte Leitung (Felix/Sybila/Dustin) fragen.</p><label>Kind</label><select id="consentChild"></select><label>Bereich</label><select id="consentKind"><option>Foto/Video intern</option><option>Foto/Video öffentlich</option><option>Ausflüge in Solingen</option><option>Allein nach Hause gehen</option><option>Wasser-/Schwimmangebote</option><option>Kochen & Essen im Club</option></select><label>Entscheidung</label><select id="consentDecision"><option>Erlaubt</option><option>Nicht erlaubt</option><option>Widerrufen</option></select><button type="button" id="consentBtn" class="green">Einwilligung speichern</button><p id="consentInfo" class="small" aria-live="polite"></p><h3>Letzte Entscheidungen (nur ehrenamtliche Mitarbeiter)</h3><div id="consentList"></div></div>
 <div class="card"><h2>🏠 Betreuung & Abholung</h2>
-<p class="small">Sensibler Bereich: nur für berechtigte Mitarbeiter/Admin und zuständige Betreuer. Nicht öffentlich. Andere Kinder und Eltern sehen hiervon nichts. Neutrale Bezeichnung, keine Stigmatisierung.</p>
+<p class="small">Sensibler Bereich: nur für berechtigte ehrenamtliche Mitarbeiter/Leitung und zuständige Betreuer. Nicht öffentlich. Andere Kinder und Eltern sehen hiervon nichts. Neutrale Bezeichnung, keine Stigmatisierung.</p>
 <div id="careLocked"></div>
 <div id="careForm">
 <label>Kind</label><select id="careChild"></select>
@@ -111,7 +110,7 @@
 <label>Einrichtung / Wohngruppe (falls zutreffend)</label><input id="careFacility" placeholder="Nur eintragen, wenn nötig">
 <label>Betreuer-Konto verknüpfen (nur Leitung, damit Betreuer nur dieses Kind sieht)</label><select id="careCaregiverProfile"><option value="">Kein Konto verknüpft</option></select>
 <label>Ansprechpartner Betreuer</label><input id="careContact" placeholder="Name des zuständigen Betreuers">
-<label>Telefon Ansprechpartner</label><input id="carePhone" placeholder="Nur für berechtigte Mitarbeiter">
+<label>Telefon Ansprechpartner</label><input id="carePhone" placeholder="Nur für berechtigte ehrenamtliche Mitarbeiter">
 <label>Abholregel</label><input id="carePickup" placeholder="z. B. nur durch benannte Personen abholen">
 <label>Ausgangszeiten</label><input id="careTimes" placeholder="z. B. bis 18:00 Uhr im Club">
 <label>Umgangs-/Besuchsregeln (nur wenn nötig)</label><textarea id="careVisit" rows="2" placeholder="Nur notwendige Hinweise, keine Details ohne Grund"></textarea>
@@ -125,7 +124,7 @@
 </section>
 
 <section id="qrView"><div class="card qr-card"><h2>📷 QR-Code scannen</h2>
-<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b>. <b>1 Emoji-Stempel/Zeichen gibt es nur mittwochs und donnerstags bei der Offenen Tür</b> (max. 1 pro Tag, alle Kinder am selben Tag dasselbe Zeichen). <b>An anderen Tagen gibt es kein Zeichen</b>, auch wenn offen ist – dann wird nur die Anwesenheit eingetragen. Nur Mitarbeiter/Leitung.</p>
+<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b>. <b>1 Emoji-Stempel/Zeichen gibt es nur mittwochs und donnerstags bei der Offenen Tür</b> (max. 1 pro Tag, alle Kinder am selben Tag dasselbe Zeichen). <b>An anderen Tagen gibt es kein Zeichen</b>, auch wenn offen ist – dann wird nur die Anwesenheit eingetragen. Nur ehrenamtliche Mitarbeiter/Leitung.</p>
 <div id="todayStampQr"></div>
 <button type="button" id="qrScan" class="green qr-scan-btn">📷 Clubkarte scannen</button>
 <video id="qrVideo" playsinline muted hidden></video>
@@ -139,7 +138,7 @@
 <section id="chatView">
 <div class="card"><h2>💬 <span data-i18n="chat">Gruppen-Chat</span></h2>
 <p class="small">Kinder ab 11 dürfen schreiben. Alle Kinderbeiträge werden moderiert. Keine privaten Kinderchats, keine Direktnachrichten an Kinder.</p>
-<label>Kanal</label><select id="channel"><option>Alle</option><option>Offene Tür</option><option>Mädchen-Tag</option><option>Nachhilfe</option><option>Ausflüge &amp; Ferien</option><option>Eltern</option><option>Kinder ab 11</option><option>Mitarbeiter</option></select>
+<label>Kanal</label><select id="channel"><option>Alle</option><option>Offene Tür</option><option>Mädchen-Tag</option><option>Nachhilfe</option><option>Ausflüge &amp; Ferien</option><option>Eltern</option><option>Kinder ab 11</option><option value="Mitarbeiter">Ehrenamtliche Mitarbeiter</option></select>
 <p class="small" id="chatRefreshInfo">Chat aktualisiert sich automatisch, wenn dieser Bereich offen ist.</p>
 <div class="row"><button type="button" id="chatRefreshBtn" class="secondary">🔄 Chat jetzt aktualisieren</button>
 <label>Übersetzung (Basis-Wörterbuch, offline)</label><select id="chatTranslateLang"><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="de">Deutsch</option></select></div>
@@ -161,14 +160,14 @@
 <label>Geschenk-Vorschlag (Felix wählt aus)</label><select id="giftType"><option>Spielzeug</option><option>Buch</option><option>Bastelset</option><option>Sport</option><option>Süßigkeit (nur wenn erlaubt)</option><option>Gutschein</option><option>Überraschung</option><option>Sonstiges</option></select>
 <label>Geschenk frei eintragen (genauer Name)</label><input id="giftName" placeholder="z. B. Fußball, Malbuch, Lego-Set">
 <label class="check"><input type="checkbox" id="sweetAllowed"> Süßigkeit erlaubt: Eltern/Allergie geprüft</label>
-<label>Notiz für Mitarbeiter (nicht für Eltern/Kind sichtbar)</label><input id="giftNote" placeholder="z. B. im Büro, noch besorgen">
+<label>Notiz für ehrenamtliche Mitarbeiter (nicht für Eltern/Kind sichtbar)</label><input id="giftNote" placeholder="z. B. im Büro, noch besorgen">
 <div class="row"><button type="button" id="giftChooseBtn" class="purple">Als Felix/Admin Geschenk aussuchen</button><button type="button" id="giftBtn" class="pink">Geschenk übergeben & Karte neu starten</button></div>
 <p id="giftInfo" class="small" aria-live="polite"></p>
 <h3>Geschenk-Protokoll</h3><div id="giftLog"></div>
 <p class="small">Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag). Alle Kinder bekommen am selben Tag dasselbe Emoji-Zeichen auf die analoge Clubkarte. An anderen Tagen kein Zeichen, nur Anwesenheit. Bei 30 bekommt Felix eine Aufgabe, sucht ein Geschenk aus und erst nach der Übergabe startet die Karte neu. Eltern/Kind sehen vorher nur „Geschenk wird vorbereitet“.</p></div></section>
 
 <section id="mediaView"><div class="card"><h2>📷 <span data-i18n="media">Fotos & Videos</span></h2>
-<p class="small">Nur mit Fotoerlaubnis und nach Mitarbeiter-Moderation sichtbar. „Hochladen“ sendet mit Supabase-Login + Internet in den Storage-Bucket <b>media</b> (Status pending); ohne Login/Internet ist kein Upload möglich.</p>
+<p class="small">Nur mit Fotoerlaubnis und nach Moderation durch ehrenamtliche Mitarbeiter sichtbar. „Hochladen“ sendet mit Supabase-Login + Internet in den Storage-Bucket <b>media</b> (Status pending); ohne Login/Internet ist kein Upload möglich.</p>
 <label>Titel</label><input id="mediaTitle" placeholder="z. B. Bastelaktion">
 <label>Foto/Video auswählen</label><input id="mediaFile" type="file" accept="image/*,video/*"><div id="mediaPreview"></div>
 <label class="check"><input type="checkbox" id="mediaPermission"> Fotoerlaubnis für alle sichtbaren Kinder liegt vor</label>
@@ -179,7 +178,7 @@
 <section id="moreView">
 <div class="card"><h2>🗳️ <span data-i18n="polls">Umfragen</span></h2><div id="polls"></div>
 <label>Neue Umfrage</label><input id="pollText" placeholder="Frage eingeben"><button type="button" id="addPoll" class="secondary">Umfrage erstellen</button></div>
-<div class="card"><h2>✅ <span data-i18n="tasks">Aufgaben für Mitarbeiter</span></h2><p class="small">Organisation, Termine und Aufgaben gehen an <b>Micha</b>. Nachhilfe geht an <b>Monika</b>, Mädchen-Tag an <b>Yvonne</b>, Geschenke an <b>Felix</b>.</p><div id="tasks"></div>
+<div class="card"><h2>✅ <span data-i18n="tasks">Aufgaben für ehrenamtliche Mitarbeiter</span></h2><p class="small">Organisation, Termine und Aufgaben gehen an <b>Micha</b>. Nachhilfe geht an <b>Monika</b>, Mädchen-Tag an <b>Yvonne</b>, Geschenke an <b>Felix</b>.</p><div id="tasks"></div>
 <label>Neue Aufgabe</label><input id="taskText" placeholder="Aufgabe eingeben">
 <label>Bereich</label><select id="taskCategory"><option>Organisation</option><option>Termine</option><option>Nachhilfe</option><option>Mädchen-Tag</option><option>Geschenk</option><option>Leitung</option><option>Sonstiges</option></select>
 <label>Zuständig</label><select id="taskAssignee"><option>Micha</option><option>Monika</option><option>Yvonne</option><option>Felix</option><option>Sybila</option><option>Dustin</option></select>
@@ -194,7 +193,7 @@
 <label>Artikel</label><input id="shoppingText" placeholder="z. B. Tonpapier, Kleber">
 <label>Menge</label><input id="shoppingQty" placeholder="z. B. 2 Packungen">
 <button type="button" id="addShopping" class="green">Zur Liste hinzufügen</button>
-<h3>📷 Foto zum Einkauf (Mitarbeiter)</h3>
+<h3>📷 Foto zum Einkauf (ehrenamtliche Mitarbeiter)</h3>
 <label>Einkaufs-Eintrag</label><select id="shoppingPhotoItem"></select>
 <label>Foto auswählen (z. B. Bon / gekaufte Sachen)</label><input id="shoppingPhotoFile" type="file" accept="image/*">
 <button type="button" id="shoppingPhotoBtn" class="purple">Foto hochladen & als erledigt markieren</button>
@@ -203,17 +202,17 @@
 <label>Fundstück</label><input id="lostText" placeholder="z. B. blaue Mütze">
 <label>Wo gefunden</label><input id="lostWhere" placeholder="z. B. Garderobe">
 <button type="button" id="addLost" class="pink">Fundstück eintragen</button></div>
-<div class="card" id="incidentCard"><h2>🩹 Vorfall- & Unfallprotokoll</h2><p class="small">Nur Mitarbeiter. Sachlich eintragen: was, wann, wer informiert, was getan. Bei Gefahr 112.</p><label>Art</label><select id="incidentKind"><option>Unfall / Verletzung</option><option>Streit / Konflikt</option><option>Kinderschutz-Hinweis</option><option>Sachschaden</option><option>Sonstiges</option></select><label>Beschreibung</label><textarea id="incidentText" rows="3" placeholder="Was ist passiert? Wer wurde informiert?"></textarea><button type="button" id="incidentBtn" class="pink">Protokoll speichern</button><p id="incidentInfo" class="small" aria-live="polite"></p><div id="incidentList"></div></div>
-<div class="card" id="qualCard"><h2>🛡️ Team-Nachweise & Fristen</h2><p class="small">Nur Mitarbeiter/Leitung: Führungszeugnis, Erste Hilfe, Kinderschutz- und Hygieneschulung mit Ablaufdatum. Warnung 30 Tage vorher und bei Ablauf.</p><label>Person</label><input id="qualName" placeholder="z. B. Dustin"><label>Nachweis</label><select id="qualKind"><option>Erweitertes Führungszeugnis</option><option>Erste-Hilfe-Kurs</option><option>Kinderschutz-Schulung</option><option>Hygieneschulung</option><option>Sonstiger Nachweis</option></select><label>Gültig bis</label><input id="qualUntil" type="date"><button type="button" id="qualBtn" class="purple">Nachweis speichern</button><p id="qualInfo" class="small" aria-live="polite"></p><div id="qualList"></div></div>
-<div class="card" id="hoursCard"><h2>⏱️ Ehrenamt- & Team-Stunden</h2><p class="small">Stunden eintragen (Ehrenamt, Praktikum, Mitarbeiter). Leitung sieht die Summe pro Person, z. B. für Nachweise und Berichte.</p><label>Name</label><input id="hoursName" placeholder="Dein Name"><label>Datum</label><input id="hoursDate" type="date"><label>Stunden</label><input id="hoursAmount" type="number" min="0.25" step="0.25" placeholder="z. B. 3"><label>Tätigkeit</label><input id="hoursWhat" placeholder="z. B. Offene Tür, Mädchen-Tag, Nachhilfe"><button type="button" id="hoursBtn" class="green">Stunden speichern</button><p id="hoursInfo" class="small" aria-live="polite"></p><div id="hoursList"></div></div>
-<div class="card" id="closeCard"><h2>🌙 Tagesabschluss-Checkliste</h2><p class="small">Nur Mitarbeiter: am Ende des Clubtages abhaken und speichern. So geht kein Kind und kein Raum vergessen.</p><div id="closeChecks"></div><label>Notiz (optional)</label><input id="closeNote" placeholder="z. B. Fundstück in Küche gelegt"><button type="button" id="closeBtn" class="purple">Tagesabschluss speichern</button><p id="closeInfo" class="small" aria-live="polite"></p><div id="closeList"></div></div>
+<div class="card" id="incidentCard"><h2>🩹 Vorfall- & Unfallprotokoll</h2><p class="small">Nur ehrenamtliche Mitarbeiter. Sachlich eintragen: was, wann, wer informiert, was getan. Bei Gefahr 112.</p><label>Art</label><select id="incidentKind"><option>Unfall / Verletzung</option><option>Streit / Konflikt</option><option>Kinderschutz-Hinweis</option><option>Sachschaden</option><option>Sonstiges</option></select><label>Beschreibung</label><textarea id="incidentText" rows="3" placeholder="Was ist passiert? Wer wurde informiert?"></textarea><button type="button" id="incidentBtn" class="pink">Protokoll speichern</button><p id="incidentInfo" class="small" aria-live="polite"></p><div id="incidentList"></div></div>
+<div class="card" id="qualCard"><h2>🛡️ Team-Nachweise & Fristen</h2><p class="small">Nur ehrenamtliche Mitarbeiter/Leitung: Führungszeugnis, Erste Hilfe, Kinderschutz- und Hygieneschulung mit Ablaufdatum. Warnung 30 Tage vorher und bei Ablauf.</p><label>Person</label><input id="qualName" placeholder="z. B. Dustin"><label>Nachweis</label><select id="qualKind"><option>Erweitertes Führungszeugnis</option><option>Erste-Hilfe-Kurs</option><option>Kinderschutz-Schulung</option><option>Hygieneschulung</option><option>Sonstiger Nachweis</option></select><label>Gültig bis</label><input id="qualUntil" type="date"><button type="button" id="qualBtn" class="purple">Nachweis speichern</button><p id="qualInfo" class="small" aria-live="polite"></p><div id="qualList"></div></div>
+<div class="card" id="hoursCard"><h2>⏱️ Stunden ehrenamtliche Mitarbeiter & Team</h2><p class="small">Stunden eintragen (ehrenamtliche Mitarbeiter und Praktikanten). Leitung sieht die Summe pro Person, z. B. für Nachweise und Berichte.</p><label>Name</label><input id="hoursName" placeholder="Dein Name"><label>Datum</label><input id="hoursDate" type="date"><label>Stunden</label><input id="hoursAmount" type="number" min="0.25" step="0.25" placeholder="z. B. 3"><label>Tätigkeit</label><input id="hoursWhat" placeholder="z. B. Offene Tür, Mädchen-Tag, Nachhilfe"><button type="button" id="hoursBtn" class="green">Stunden speichern</button><p id="hoursInfo" class="small" aria-live="polite"></p><div id="hoursList"></div></div>
+<div class="card" id="closeCard"><h2>🌙 Tagesabschluss-Checkliste</h2><p class="small">Nur ehrenamtliche Mitarbeiter: am Ende des Clubtages abhaken und speichern. So geht kein Kind und kein Raum vergessen.</p><div id="closeChecks"></div><label>Notiz (optional)</label><input id="closeNote" placeholder="z. B. Fundstück in Küche gelegt"><button type="button" id="closeBtn" class="purple">Tagesabschluss speichern</button><p id="closeInfo" class="small" aria-live="polite"></p><div id="closeList"></div></div>
 <div class="card"><h2>📄 Dokumente & Vorlagen</h2><p class="small">Dokumente aus Supabase plus Vorlagen als Textdatei. Vorlagen vom Club prüfen lassen.</p><div id="documents"></div></div>
 </section>
 
 
 <section id="clubView">
 <div class="card"><h2>📚 Hausaufgabenhilfe & Nachhilfe buchen</h2>
-<p class="small">Eltern/Kinder buchen einen Wunschtermin. Zuständig ist <b>Monika (Mitarbeiterin Nachhilfe)</b>; sie bestätigt oder lehnt ab, die Leitung kann vertreten.</p>
+<p class="small">Eltern/Kinder buchen einen Wunschtermin. Zuständig ist <b>Monika (ehrenamtliche Mitarbeiterin Nachhilfe)</b>; sie bestätigt oder lehnt ab, die Leitung kann vertreten.</p>
 <label>Kind</label><select id="tutorChild"></select>
 <label>Fach / Thema</label><select id="tutorSubject"><option>Mathe</option><option>Deutsch</option><option>Englisch</option><option>Sachunterricht</option><option>Lesen</option><option>Sonstiges</option></select>
 <label>Wunschtermin</label><input id="tutorWhen" placeholder="z. B. Mittwoch 16:00 Uhr">
@@ -222,30 +221,30 @@
 <h3>Buchungen</h3><div id="tutorList"></div></div>
 
 <div class="card"><h2>🎨 Kreativangebote</h2><p class="small">Anmeldung mit Plätzen und Warteliste.</p><div id="creativeList"></div>
-<h3>Angebot anlegen (Mitarbeiter)</h3><label>Titel</label><input id="creativeTitle" placeholder="z. B. Tonwerkstatt">
+<h3>Angebot anlegen (ehrenamtliche Mitarbeiter)</h3><label>Titel</label><input id="creativeTitle" placeholder="z. B. Tonwerkstatt">
 <label>Termin</label><input id="creativeWhen" placeholder="z. B. Donnerstag 15:30 Uhr">
 <label>Plätze</label><input id="creativeCapacity" type="number" min="1" max="100" value="12">
 <button type="button" id="addCreative" class="purple">Kreativangebot anlegen</button><p id="creativeInfo" class="small"></p></div>
 
 <div class="card"><h2>🍳 Koch- & Backplan</h2>
-<p class="small">⚠️ Allergie-Warnung: Zutaten immer prüfen. Allergien/Medikamente sehen nur Mitarbeiter/Admin.</p><div id="cookingList"></div>
-<h3>Plan hinzufügen (Mitarbeiter)</h3><label>Gericht</label><input id="cookTitle" placeholder="z. B. Gemüsepfanne">
+<p class="small">⚠️ Allergie-Warnung: Zutaten immer prüfen. Allergien/Medikamente sehen nur ehrenamtliche Mitarbeiter/Leitung.</p><div id="cookingList"></div>
+<h3>Plan hinzufügen (ehrenamtliche Mitarbeiter)</h3><label>Gericht</label><input id="cookTitle" placeholder="z. B. Gemüsepfanne">
 <label>Termin</label><input id="cookWhen" placeholder="z. B. Mittwoch 16:00 Uhr">
 <label>Zutaten / mögliche Allergene</label><input id="cookIngredients" placeholder="z. B. Mehl (Gluten), Milch, Ei, Nüsse">
 <button type="button" id="addCooking" class="green">Kochplan hinzufügen</button><p id="cookingInfo" class="small" aria-live="polite"></p></div>
 
 <div class="card"><h2>🎲 Ausleihliste</h2><p class="small">Spiele, Bälle und Geräte ausleihen und Rückgabe abhaken.</p>
-<label>Ausgeliehen an</label><input id="lendPerson" placeholder="Name des Kindes / Mitarbeiters">
+<label>Ausgeliehen an</label><input id="lendPerson" placeholder="Name des Kindes / ehrenamtlichen Mitarbeiters">
 <label>Rückgabe bis</label><input id="lendDue" placeholder="z. B. heute 18:00 Uhr">
 <div id="lendingList"></div><p id="lendingInfo" class="small" aria-live="polite"></p>
-<h3>Gegenstand hinzufügen (Mitarbeiter)</h3><label>Neuer Gegenstand</label><input id="newLendItem" placeholder="z. B. Fußball, Brettspiel, Kamera">
+<h3>Gegenstand hinzufügen (ehrenamtliche Mitarbeiter)</h3><label>Neuer Gegenstand</label><input id="newLendItem" placeholder="z. B. Fußball, Brettspiel, Kamera">
 <button type="button" id="addLendItem" class="secondary">Gegenstand hinzufügen</button></div>
 
 <div class="card"><h2>🗣️ Sprechtag</h2>
-<p class="small">Normaler Sprechtag für Eltern, Kinder und Mitarbeiter: entweder mit Terminvergabe in Zeitfenstern oder als offene Tür ohne Termin.</p>
+<p class="small">Normaler Sprechtag für Eltern, Kinder und ehrenamtliche Mitarbeiter: entweder mit Terminvergabe in Zeitfenstern oder als offene Tür ohne Termin.</p>
 <label>Dein Name für Buchung / Interesse</label><input id="sprechtagName" placeholder="Name">
 <div id="sprechtagList"></div><p id="sprechtagInfo" class="small" aria-live="polite"></p>
-<h3>Sprechtag anlegen (Mitarbeiter)</h3>
+<h3>Sprechtag anlegen (ehrenamtliche Mitarbeiter)</h3>
 <label>Titel</label><input id="sprechtagTitle" placeholder="z. B. Sprechtag im Felix">
 <label>Datum / Zeitraum</label><input id="sprechtagWhen" placeholder="z. B. 15.01.2027, 15:00–18:00 Uhr">
 <label>Art</label><select id="sprechtagMode"><option value="termin">Terminvergabe mit Zeitfenstern</option><option value="offen">Offene Tür ohne Termin</option></select>
@@ -267,20 +266,20 @@
 <button type="button" id="addDonation" class="pink">Freiwillige Spende eintragen</button><p id="donationInfo" class="small" aria-live="polite"></p>
 <h3>Transparenz für Leitung/Admin (Felix / Sybila / Dustin)</h3><div id="donationAdmin"></div></div>
 
-<div class="card emergency"><h2>🚨 Notfall-Button (Mitarbeiter)</h2>
+<div class="card emergency"><h2>🚨 Notfall-Button (ehrenamtliche Mitarbeiter)</h2>
 <p><b>Bei Gefahr immer zuerst 112 anrufen.</b> Der Button erstellt zusätzlich einen internen Notfall-Eintrag für das Team.</p>
 <button type="button" id="emergencyBtn" class="danger">🚨 Notfall melden</button><p id="emergencyInfo" class="small" aria-live="polite"></p>
 <h3>Notfall-Protokoll</h3><div id="emergencyList"></div></div>
 
 <div class="card"><h2>🌦️ Wetter-Hinweis & Ausflug-Checkliste</h2>
 <p id="weatherHint" class="event"></p>
-<label>Wetter-Hinweis (Mitarbeiter)</label><input id="weatherText" placeholder="z. B. Regen möglich: Jacke und feste Schuhe mitbringen">
+<label>Wetter-Hinweis (ehrenamtliche Mitarbeiter)</label><input id="weatherText" placeholder="z. B. Regen möglich: Jacke und feste Schuhe mitbringen">
 <button type="button" id="weatherBtn" class="secondary">Wetter-Hinweis speichern</button>
 <button type="button" id="weatherFetchBtn" class="green">🌦️ Wetter Solingen laden (Ausflug)</button><p id="weatherInfo" class="small" aria-live="polite"></p><div id="weatherLive"></div>
 <h3>Ausflug-Checkliste</h3><div id="tripChecklist"></div></div>
 
 <div class="card"><h2>💡 Kinderwunschbox</h2>
-<p class="small">Wünsche werden moderiert und erst nach Mitarbeiter-Freigabe sichtbar.</p>
+<p class="small">Wünsche werden moderiert und erst nach Freigabe durch ehrenamtliche Mitarbeiter sichtbar.</p>
 <label>Dein Wunsch</label><textarea id="wishText" rows="3" placeholder="Was wünschst du dir im Felix Kids Club?"></textarea>
 <button type="button" id="wishBtn" class="green">Wunsch einreichen</button><p id="wishInfo" class="small" aria-live="polite"></p>
 <h3>Freigegebene Wünsche</h3><div id="wishList"></div>
@@ -301,26 +300,26 @@
 <ul>
 <li>✅ Freundlich schreiben, andere nicht ärgern oder ausschließen.</li>
 <li>🔒 Keine persönlichen Daten: keine Adresse, Schule, Telefonnummer, Passwörter, Links oder andere Apps.</li>
-<li>📷 Keine Fotos von anderen Kindern hier teilen. Fotos gehen nur über „Fotos“ mit Fotoerlaubnis + Mitarbeiter-Freigabe.</li>
+<li>📷 Keine Fotos von anderen Kindern hier teilen. Fotos gehen nur über „Fotos“ mit Fotoerlaubnis + Freigabe durch ehrenamtliche Mitarbeiter.</li>
 <li>🧑‍🤝‍🧑 Nur Leute folgen, die du aus dem Club kennst.</li>
-<li>🛡️ Mitarbeiter prüfen Profilkarten, Folgen, Nachrichten und Beiträge vorher. Nichts ist privat oder geheim.</li>
-<li>🆘 Etwas komisch? Melden, blockieren und im Club einem Mitarbeiter sagen. Bei Gefahr: Erwachsenen holen / 112.</li>
-<li>⏰ Mitarbeiter prüfen zu den Clubzeiten (Mi/Do 15–18, Fr 16–18). Freigabe kann dauern.</li>
+<li>🛡️ Ehrenamtliche Mitarbeiter prüfen Profilkarten, Folgen, Nachrichten und Beiträge vorher. Nichts ist privat oder geheim.</li>
+<li>🆘 Etwas komisch? Melden, blockieren und im Club einem ehrenamtlichen Mitarbeiter sagen. Bei Gefahr: Erwachsenen holen / 112.</li>
+<li>⏰ Ehrenamtliche Mitarbeiter prüfen zu den Clubzeiten (Mi/Do 15–18, Fr 16–18). Freigabe kann dauern.</li>
 </ul></details>
-<div id="parentPauseBox" hidden><p class="small">Eltern/Betreuer: Ihr seht keine Kinderprofile. Wenn ihr möchtet, dass Mitarbeiter die Freunde-Aktivität eures Kindes prüfen oder pausieren, hier anfragen:</p>
+<div id="parentPauseBox" hidden><p class="small">Eltern/Betreuer: Ihr seht keine Kinderprofile. Wenn ihr möchtet, dass ehrenamtliche Mitarbeiter die Freunde-Aktivität eures Kindes prüfen oder pausieren, hier anfragen:</p>
 <button type="button" id="parentPauseBtn" class="pink">⏸️ Prüfung / Pause für mein Kind anfragen</button></div>
 <h3>🪪 Meine Profilkarte</h3>
-<p class="small">Nur Spitzname/Vorname, Emoji und Interessen – <b>kein Foto, keine Adresse, keine Schule, keine Telefonnummer</b>. Mitarbeiter prüfen die Karte, bevor andere sie sehen.</p>
+<p class="small">Nur Spitzname/Vorname, Emoji und Interessen – <b>kein Foto, keine Adresse, keine Schule, keine Telefonnummer</b>. Ehrenamtliche Mitarbeiter prüfen die Karte, bevor andere sie sehen.</p>
 <div id="myProfileStatus" aria-live="polite"></div>
 <label>Mein Emoji</label><select id="profileAvatar"><option>🌈</option><option>⭐</option><option>🦊</option><option>🐼</option><option>🚀</option><option>⚽</option><option>🎨</option><option>🎵</option><option>🦁</option><option>🐸</option><option>🌻</option><option>🎈</option></select>
 <label>Spitzname / Vorname</label><input id="profileNickname" maxlength="20" placeholder="z. B. Ben, Lina, Alex">
 <label>Meine Interessen</label><input id="profileInterests" maxlength="60" placeholder="z. B. Fußball, Basteln, Musik">
 <button type="button" id="profileCardBtn" class="purple">Profilkarte einreichen</button><p id="profileCardInfo" class="small" aria-live="polite"></p>
 <h3>👀 Leute im Club entdecken & folgen</h3>
-<p class="small">Folgen geht erst nach Mitarbeiter-Freigabe. Kinder sehen nur Kinder ab 11 und das Team. Erwachsene sehen keine Kinderprofile.</p>
+<p class="small">Folgen geht erst nach Freigabe durch ehrenamtliche Mitarbeiter. Kinder sehen nur Kinder ab 11 und das Team. Erwachsene sehen keine Kinderprofile.</p>
 <label>Leute suchen</label><input id="friendsSearch" type="search" placeholder="Spitzname oder Interesse suchen …"><div id="friendsDirectory"></div><div id="blockedList"></div>
 <h3>💬 Meine Chats</h3>
-<p class="small"><b>Wie ein Messenger, aber sicher im Club:</b> Kinder ab 11 schreiben nur mit Kindern, denen sie <b>gegenseitig</b> folgen, und mit dem Team. <b>Keine private Nachricht:</b> Mitarbeiter prüfen jede Nachricht vorher und geben sie frei – erst dann sieht sie die andere Person. Freundlich bleiben, keine persönlichen Daten, keine Treffpunkte allein ausmachen.</p>
+<p class="small"><b>Wie ein Messenger, aber sicher im Club:</b> Kinder ab 11 schreiben nur mit Kindern, denen sie <b>gegenseitig</b> folgen, und mit dem Team. <b>Keine private Nachricht:</b> Ehrenamtliche Mitarbeiter prüfen jede Nachricht vorher und geben sie frei – erst dann sieht sie die andere Person. Freundlich bleiben, keine persönlichen Daten, keine Treffpunkte allein ausmachen.</p>
 <div class="wa-shell" id="waShell">
 <div class="wa-list-pane" id="waListPane">
 <div class="wa-list-head"><span>💬 Chats</span><span class="wa-list-count" id="waChatCount"></span></div>
@@ -334,7 +333,7 @@
 <div class="wa-thread-title"><b id="waThreadName">Chat</b><span id="waThreadSub"></span></div>
 <button type="button" class="wa-head-btn" data-faction="friend-chat-report" aria-label="Etwas melden" title="Etwas melden">🆘</button>
 </div>
-<div class="wa-notice">🛡️ <b>Sicher im Club:</b> Mitarbeiter lesen jede Nachricht vorher und geben sie frei. Nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben.</div>
+<div class="wa-notice">🛡️ <b>Sicher im Club:</b> Ehrenamtliche Mitarbeiter lesen jede Nachricht vorher und geben sie frei. Nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben.</div>
 <div class="wa-messages" id="waMessages" aria-live="polite"></div>
 <div class="wa-quick" aria-label="Schnellnachrichten">
 <button type="button" data-faction="friend-quick" data-id="👋 Hi!">👋 Hi!</button>
@@ -356,9 +355,9 @@
 <div class="wa-composer">
 <label class="sr" for="kidMsgText">Nachricht schreiben (max. 200 Zeichen)</label>
 <textarea id="kidMsgText" rows="1" maxlength="200" placeholder="Nachricht schreiben …"></textarea>
-<button type="button" id="kidMsgBtn" class="wa-send" aria-label="Nachricht zur Prüfung senden" title="Senden – Mitarbeiter prüfen vorher">➤</button>
+<button type="button" id="kidMsgBtn" class="wa-send" aria-label="Nachricht zur Prüfung senden" title="Senden – Ehrenamtliche Mitarbeiter prüfen vorher">➤</button>
 </div>
-<p class="small wa-composer-note"><span id="waCharCount">0 / 200</span> · Senden heißt: erst Mitarbeiter-Prüfung 🛡️, dann sieht es die andere Person.</p>
+<p class="small wa-composer-note"><span id="waCharCount">0 / 200</span> · Senden heißt: erst Prüfung durch ehrenamtliche Mitarbeiter 🛡️, dann sieht es die andere Person.</p>
 <p id="kidMsgInfo" class="small" aria-live="polite"></p>
 </div>
 </div>
@@ -367,13 +366,13 @@
 <button type="button" id="friendBtn" class="green">Beitrag einreichen</button><p id="friendInfo" class="small" aria-live="polite"></p>
 <h3>🌈 Beiträge</h3><div id="friendList"></div>
 <h3>🆘 Hilfe / etwas melden</h3>
-<p class="small">Wenn dich etwas ärgert oder unsicher macht: hier melden. Nur Mitarbeiter sehen die Meldung. Bei Gefahr immer einen Erwachsenen holen / 112.</p>
+<p class="small">Wenn dich etwas ärgert oder unsicher macht: hier melden. Nur ehrenamtliche Mitarbeiter sehen die Meldung. Bei Gefahr immer einen Erwachsenen holen / 112.</p>
 <label>Was ist passiert?</label><textarea id="reportText" rows="2" maxlength="300" placeholder="Kurz beschreiben …"></textarea>
-<button type="button" id="reportBtn" class="pink">An Mitarbeiter melden</button><p id="reportInfo" class="small" aria-live="polite"></p>
-<h3>🛡️ Moderation (nur Mitarbeiter)</h3><div id="friendModeration"></div></div>
+<button type="button" id="reportBtn" class="pink">An ehrenamtliche Mitarbeiter melden</button><p id="reportInfo" class="small" aria-live="polite"></p>
+<h3>🛡️ Moderation (nur ehrenamtliche Mitarbeiter)</h3><div id="friendModeration"></div></div>
 
 <div class="card"><h2>🏆 Turniere</h2><p class="small">Tischtennis, Kicker und Fußball mit Anmeldung und Ergebnissen.</p><div id="tournamentList"></div>
-<h3>Turnier anlegen (Mitarbeiter)</h3><label>Art</label><select id="tournamentType"><option>Tischtennis</option><option>Kicker</option><option>Fußball</option></select>
+<h3>Turnier anlegen (ehrenamtliche Mitarbeiter)</h3><label>Art</label><select id="tournamentType"><option>Tischtennis</option><option>Kicker</option><option>Fußball</option></select>
 <label>Titel / Termin</label><input id="tournamentWhen" placeholder="z. B. Freitag 16:30 Uhr">
 <button type="button" id="addTournament" class="purple">Turnier anlegen</button><p id="tournamentInfo" class="small"></p></div>
 
@@ -400,8 +399,8 @@
 <label class="sr">Bewertung</label><select id="feedbackRating" hidden><option>⭐⭐⭐⭐⭐ sehr gut</option><option>⭐⭐⭐⭐ gut</option><option>⭐⭐⭐ okay</option><option>⭐⭐ verbessern</option><option>⭐ nicht gut</option></select>
 <button type="button" id="feedbackBtn" class="green">Feedback senden</button><p id="feedbackInfo" class="small"></p><div id="feedbackList"></div></div>
 
-<div class="card"><h2>🙋 Ehrenamtliche suchen</h2>
-<p>Wir suchen Unterstützung für Nachhilfe, Küche, Sport, Kreativangebote und Ausflüge. Alles freiwillig und nach Kennenlernen.</p>
+<div class="card"><h2>🙋 Ehrenamtliche Mitarbeiter suchen</h2>
+<p>Wir suchen ehrenamtliche Mitarbeiterinnen und Mitarbeiter für Nachhilfe, Küche, Sport, Kreativangebote und Ausflüge. Alle Mitarbeiter im Club sind ehrenamtlich. Alles freiwillig und nach Kennenlernen.</p>
 <div id="volunteerTasks"></div>
 <h3>Interesse melden</h3><label>Name</label><input id="volunteerName" placeholder="Dein Name">
 <label>Aufgabe</label><select id="volunteerTask"><option>Nachhilfe</option><option>Küche</option><option>Sport</option><option>Kreativ</option><option>Ausflüge</option><option>Sonstiges</option></select>
@@ -409,7 +408,7 @@
 <label>Nachricht</label><input id="volunteerNote" placeholder="Kurze Nachricht">
 <p class="warning">Hinweis: Für die Arbeit mit Kindern kann ein erweitertes Führungszeugnis nötig sein. Felix, Sybila und Dustin (Leitung) prüfen jede Anfrage und laden erst zum Kennenlernen ein. Dienstplan erst nach Freigabe.</p>
 <button type="button" id="volunteerBtn" class="purple">Interesse melden</button><p id="volunteerInfo" class="small"></p>
-<h3>Anfragen prüfen (Admin/Mitarbeiter)</h3><div id="volunteerList"></div></div>
+<h3>Anfragen prüfen (nur Leitung/ehrenamtliche Mitarbeiter)</h3><div id="volunteerList"></div></div>
 
 <div class="card"><h2>🎓 Praktikanten-Bereich</h2><p>Infos für Praktikum in Kinderpflege/Erziehung: Kennenlernen, Aufgaben, Reflexion und Ansprechpartner Felix (Leitung), Sybila (2. Leitung) und Dustin (Co-Leitung).</p>
 <label>Name</label><input id="internName" placeholder="Dein Name"><label>Schule / Ausbildung</label><input id="internSchool" placeholder="Schule / Klasse">
@@ -429,7 +428,7 @@
 <label>Unterstützung</label><select id="sponsorGoal"><option>Essen</option><option>Material</option><option>Ausflüge</option><option>Geschenke Clubkarte</option><option>Feste</option><option>Sonstiges</option></select>
 <button type="button" id="sponsorBtn" class="pink">Sponsor-Interesse melden</button><p id="sponsorInfo" class="small"></p></div>
 
-<div class="card"><h2>🏅 Belohnungs-Abzeichen für Helfen</h2><p class="small">Mitarbeiter können Kindern für Helfen, Aufräumen, Fairness und Freundlichkeit Abzeichen geben.</p>
+<div class="card"><h2>🏅 Belohnungs-Abzeichen für Helfen</h2><p class="small">Ehrenamtliche Mitarbeiter können Kindern für Helfen, Aufräumen, Fairness und Freundlichkeit Abzeichen geben.</p>
 <label>Kind</label><select id="helpChild"></select><label>Abzeichen</label><select id="helpBadge"><option>🤝 Helfer</option><option>🧹 Aufräum-Star</option><option>💛 Freundlich</option><option>⚖️ Fair Play</option><option>🎨 Kreativ</option></select>
 <button type="button" id="helpBadgeBtn" class="green">Abzeichen geben</button><p id="helpInfo" class="small"></p><div id="helpBadgeList"></div></div>
 
@@ -440,7 +439,7 @@
 <div class="card"><h2>⛑️ Erste-Hilfe-Checkliste</h2><p><b>Bei Gefahr immer 112 anrufen.</b></p><div id="firstAidList"></div></div>
 
 <div class="card"><h2>🎉 Jahreskalender Feste</h2><div id="festivalList"></div>
-<h3>Fest hinzufügen (Mitarbeiter)</h3><label>Fest</label><input id="festivalTitle" placeholder="z. B. Sommerfest"><label>Datum</label><input id="festivalWhen" placeholder="z. B. 12.07.2027">
+<h3>Fest hinzufügen (ehrenamtliche Mitarbeiter)</h3><label>Fest</label><input id="festivalTitle" placeholder="z. B. Sommerfest"><label>Datum</label><input id="festivalWhen" placeholder="z. B. 12.07.2027">
 <button type="button" id="addFestival" class="purple">Fest hinzufügen</button><p id="festivalInfo" class="small"></p></div>
 </section>
 
@@ -452,12 +451,12 @@
 <label class="check"><input type="checkbox" id="easyToggle"> Leichte Sprache (kurze Sätze, große Buttons)</label>
 <label>Ruhezeit für Erinnerungen (keine Benachrichtigung)</label><div class="row"><input id="quietFrom" type="time" value="21:00" aria-label="Ruhezeit von"><input id="quietTo" type="time" value="07:00" aria-label="Ruhezeit bis"></div>
 <p class="small">Haupttexte werden übersetzt. Arabisch wird rechts-nach-links angezeigt.</p></div>
-<div class="card"><h2>💾 Export (nur Leitung/Mitarbeiter)</h2><p class="small">Export aus Supabase-Daten, die deine Rolle sehen darf. Kein lokaler Import, keine Echtbetrieb-Daten.</p><div class="row"><button type="button" id="exportJson" class="purple">JSON exportieren (Leitung)</button><button type="button" id="exportCsv" class="secondary">Mitglieder CSV (Mitarbeiter)</button><button type="button" id="exportXlsx" class="green">📊 Anmeldungen als Excel (.xlsx, Leitung)</button><button type="button" id="exportCsvAll" class="secondary">Anmeldungen als CSV für Excel (Leitung)</button></div><p id="backupInfo" class="small" aria-live="polite"></p></div>
+<div class="card"><h2>💾 Export (nur Leitung/ehrenamtliche Mitarbeiter)</h2><p class="small">Export aus Supabase-Daten, die deine Rolle sehen darf. Kein lokaler Import, keine Echtbetrieb-Daten.</p><div class="row"><button type="button" id="exportJson" class="purple">JSON exportieren (Leitung)</button><button type="button" id="exportCsv" class="secondary">Mitglieder CSV (ehrenamtliche Mitarbeiter)</button><button type="button" id="exportXlsx" class="green">📊 Anmeldungen als Excel (.xlsx, Leitung)</button><button type="button" id="exportCsvAll" class="secondary">Anmeldungen als CSV für Excel (Leitung)</button></div><p id="backupInfo" class="small" aria-live="polite"></p></div>
 <div class="card"><h2>🔔 Push-Benachrichtigungen</h2>
 <p class="small">Benachrichtigungen erlauben und Push-Abo erstellen. Das Abo wird in Supabase <b>push_subscriptions</b> gespeichert, sobald VAPID-Public-Key in config.js eingetragen und du eingeloggt bist. Versand braucht zusätzlich einen Push-Server mit VAPID-Privatschlüssel – ohne ihn ehrlich nur vorbereitet.</p>
 <label class="check"><input type="checkbox" id="pushToggle"> Push gewünscht</label>
 <button type="button" id="pushSubscribeBtn" class="purple">🔔 Push aktivieren</button><button type="button" id="pushTest" class="green">Test-Benachrichtigung</button><p id="pushInfo" class="small"></p></div>
-<div class="card"><h2>☁️ Supabase Echtbetrieb</h2><p class="small">Datenbank mit 49 Tabellen aktiviert, App über GitHub Pages (HTTPS). Anmeldung nur mit E-Mail + Passwort, Freigabe durch die Leitung. Keine Demo-Daten, kein lokaler Fallback.</p><p id="supabaseStatus"></p><h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – Mitarbeiterin Nachhilfe · <b>Micha</b> – Organisation · <b>Yvonne</b> – Mitarbeiterin Mädchen-Tag (Fr 16–18).</p><h3>Stand</h3><ul><li>✅ Datenbank + HTTPS-Link aktiv</li><li>✅ RLS-Policies ausgeführt (mit Testkonten weiter prüfen)</li><li>✅ Erstes Leitungs-Konto freigegeben (Dustin, Co-Leitung/Admin)</li><li>⏳ Datenschutz/Fotoerlaubnis mit Felix und Sybila klären, bevor echte Kinderdaten eingetragen werden</li><li>⏳ Push-Versand (VAPID) aktivieren</li></ul></div>
+<div class="card"><h2>☁️ Supabase Echtbetrieb</h2><p class="small">Datenbank mit 49 Tabellen aktiviert, App über GitHub Pages (HTTPS). Anmeldung nur mit E-Mail + Passwort, Freigabe durch die Leitung. Keine Demo-Daten, kein lokaler Fallback.</p><p id="supabaseStatus"></p><h3>Team & Admins</h3><p><b>Felix</b> – Leitung/Admin · <b>Sybila</b> – 2. Leitung/Admin · <b>Dustin</b> – Co-Leitung/Admin · <b>Monika</b> – ehrenamtliche Mitarbeiterin Nachhilfe · <b>Micha</b> – ehrenamtlicher Mitarbeiter Organisation · <b>Yvonne</b> – ehrenamtliche Mitarbeiterin Mädchen-Tag (Fr 16–18).</p><h3>Stand</h3><ul><li>✅ Datenbank + HTTPS-Link aktiv</li><li>✅ RLS-Policies ausgeführt (mit Testkonten weiter prüfen)</li><li>✅ Erstes Leitungs-Konto freigegeben (Dustin, Co-Leitung/Admin)</li><li>⏳ Datenschutz/Fotoerlaubnis mit Felix und Sybila klären, bevor echte Kinderdaten eingetragen werden</li><li>⏳ Push-Versand (VAPID) aktivieren</li></ul></div>
 <div class="card" id="installCard"><h2>📲 App installieren & Offline</h2>
 <p class="small"><b>Wichtig:</b> Diese App hat einen festen <b>HTTPS-Link</b>. Für die Installation den Link in <b>Chrome</b> (Android) oder <b>Safari</b> (iPhone) öffnen, nicht in WhatsApp – dort zeigt der Browser oft kein Installationsfenster.</p>
 <div class="row"><button id="installBtn2" class="purple" type="button">📲 App installieren</button><button id="downloadAppBtn2" class="green" type="button">⬇️ App-Datei herunterladen</button></div>
@@ -471,7 +470,7 @@
 <label>Anfrage</label><select id="privacyKind"><option>Auskunft: Welche Daten gibt es über mich/mein Kind?</option><option>Berichtigung: Etwas ist falsch eingetragen</option><option>Löschung: Meine Daten löschen</option><option>Foto/Video: nicht mehr verwenden</option></select>
 <label>Nachricht (kurz)</label><input id="privacyNote" placeholder="z. B. Name falsch geschrieben">
 <button type="button" id="privacyBtn" class="green">Anfrage an Leitung senden</button><p id="privacyInfo" class="small" aria-live="polite"></p>
-<h3>Anfragen (nur Leitung/Mitarbeiter)</h3><div id="privacyList"></div></div>
+<h3>Anfragen (nur Leitung/ehrenamtliche Mitarbeiter)</h3><div id="privacyList"></div></div>
 <div class="card"><h2>❓ Hilfe & Anleitung</h2>
 <div class="row"><button type="button" id="helpReadBtn" class="secondary">🔊 Hilfe vorlesen</button><button type="button" id="helpStopBtn" class="grey">⏹️ Stoppen</button></div>
 <div id="helpGuide"></div></div>
@@ -489,5 +488,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Karte</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Medien</button><button type="button" data-view="moreView" hidden>Mehr</button><button type="button" data-view="clubView" hidden>Angebote</button><button type="button" data-view="discoverView" hidden>Entdecken</button>
 </nav>
-<script src="config.js?v=26"></script><script src="app.js?v=26"></script>
+<script src="config.js?v=27"></script><script src="app.js?v=27"></script>
 </body></html>

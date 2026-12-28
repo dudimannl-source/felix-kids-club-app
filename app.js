@@ -17,21 +17,24 @@ function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}c
 var session=null,profile=null,data={},loadErrors={};
 try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");}catch(e){}
 function setSession(s){session=s;try{if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));else localStorage.removeItem(SESSION_KEY);}catch(e){}}
-var ROLE_NAMES={kind:"Kind ab 11",eltern:"Eltern",betreuer:"Betreuer / Wohngruppe",mitarbeiter:"Mitarbeiter",monika:"Monika · Nachhilfe",micha:"Micha · Organisation",admin:"Leitung / Admin",ehrenamt:"Ehrenamtlich",praktikant:"Praktikant"};
+/* Alle Mitarbeiter sind ehrenamtlich: keine getrennte Ehrenamt-Rolle.
+   "ehrenamt" ist nur noch Alt-Wert alter Konten und wird wie
+   "mitarbeiter" behandelt (SQL-Block v27 wandelt ihn um). */
+var ROLE_NAMES={kind:"Kind ab 11",eltern:"Eltern",betreuer:"Betreuer / Wohngruppe",mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in",monika:"Monika · ehrenamtliche Mitarbeiterin Nachhilfe",micha:"Micha · ehrenamtlicher Mitarbeiter Organisation",admin:"Leitung / Admin",ehrenamt:"Ehrenamtliche/r Mitarbeiter/in",praktikant:"Praktikant"};
 function roleName(r){return ROLE_NAMES[r]||r||"Nicht eingeloggt";}
 function role(){return profile&&profile.status==="approved"?profile.role:null;}
-function isStaff(){return["mitarbeiter","monika","micha","admin"].indexOf(role())>=0;}
+function isStaff(){return["mitarbeiter","ehrenamt","monika","micha","admin"].indexOf(role())>=0;}
 function isAdmin(){return role()==="admin";}
-/* Yvonne: Rolle "mitarbeiter", Bereich Mädchen-Tag (Fr 16–18). Erkennung über Anzeigename, keine eigene DB-Rolle. */
-function isYvonne(){return role()==="mitarbeiter"&&profile&&String(profile.display_name||"").trim().toLowerCase()==="yvonne";}
+/* Yvonne: ehrenamtliche Mitarbeiterin, Rolle "mitarbeiter", Bereich Mädchen-Tag (Fr 16–18). Erkennung über Anzeigename, keine eigene DB-Rolle. */
+function isYvonne(){return (role()==="mitarbeiter"||role()==="ehrenamt")&&profile&&String(profile.display_name||"").trim().toLowerCase()==="yvonne";}
 function uid(){return session&&session.user?session.user.id:null;}
 var TEAM_FALLBACK=[
 {display_name:"Felix",team_role:"Leitung",area:"Leitung & Geschenke",responsibilities:"Gesamtleitung; Geschenk bei 30 Stempeln aussuchen",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Sybila",team_role:"2. Leitung",area:"Leitung",responsibilities:"Vertretung der Leitung; Freigaben",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Dustin",team_role:"Co-Leitung",area:"Leitung & App",responsibilities:"Co-Leitung; App einrichten",permissions:"Admin/Leitung; Monatsbericht"},
-{display_name:"Monika",team_role:"Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Mitarbeiterin; Nachhilfe-Bereich zuständig"},
-{display_name:"Micha",team_role:"Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
-{display_name:"Yvonne",team_role:"Mitarbeiterin Mädchen-Tag",area:"Mädchen-Tag (Fr 16–18)",responsibilities:"Mädchen-Tag jeden Freitag 16–18 Uhr betreuen und organisieren",permissions:"Mitarbeiterin; Mädchen-Tag zuständig"}];
+{display_name:"Monika",team_role:"Ehrenamtliche Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Ehrenamtliche Mitarbeiterin; Nachhilfe-Bereich zuständig"},
+{display_name:"Micha",team_role:"Ehrenamtlicher Mitarbeiter Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Ehrenamtlicher Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
+{display_name:"Yvonne",team_role:"Ehrenamtliche Mitarbeiterin Mädchen-Tag",area:"Mädchen-Tag (Fr 16–18)",responsibilities:"Mädchen-Tag jeden Freitag 16–18 Uhr betreuen und organisieren",permissions:"Ehrenamtliche Mitarbeiterin; Mädchen-Tag zuständig"}];
 var TABLES=["profiles","children","events","registrations","messages","clubcard_stamps","attendance","gift_log","gift_requests","media","team_members","duty_roster","shopping_items","lost_found","documents","polls","poll_votes","staff_tasks","tutoring_bookings","creative_offers","creative_registrations","cooking_plans","lending_items","donations","emergency_alerts","weather_notes","trip_checklist_items","wish_box","consultation_days","consultation_slots","consultation_open_interests","friend_posts","tournaments","tournament_registrations","music_offers","music_registrations","parent_feedback","volunteer_requests","intern_requests","school_cooperations","sponsor_requests","help_badges","cleaning_tasks","repair_requests","first_aid_checks","festivals","child_care_info","reminders"];
 TABLES.forEach(function(t){data[t]=[];});
 function errText(status,body){var msg=(body&&(body.message||body.msg||body.error_description||body.error))||"";
@@ -157,7 +160,7 @@ var NAV_BY_ROLE={
  monika:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  micha:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  admin:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- ehrenamt:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"],
+ ehrenamt:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
  kind:[["⭐","Meine Clubkarte","cardView","stamps"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
@@ -168,7 +171,7 @@ var TILES={
  admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Moderation","discoverView","friendsCard"]]};
 TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Moderation","discoverView","friendsCard"]];
 TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
-TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
+TILES.ehrenamt=TILES.mitarbeiter;TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
 var AREA_SEARCH=[
  ["👤 Mein Konto","settingsView","authCard","konto mein konto logout abmelden profil freigaben",0],
@@ -186,7 +189,7 @@ var AREA_SEARCH=[
  ["👥 Mitglieder","membersView","members","mitglieder kinder anwesenheit abholung",0],
  ["📅 Termine","eventsView","events","termine termin ausflug ferien anmeldung",0],
  ["💬 Chat","chatView","messages","chat nachrichten moderation",0],
- ["🧑‍🤝‍🧑 Freunde","discoverView","friendsCard","freunde folgen nachrichten profilkarte kinder erwachsene mitarbeiter",0],
+ ["🧑‍🤝‍🧑 Freunde","discoverView","friendsCard","freunde folgen nachrichten profilkarte kinder erwachsene mitarbeiter ehrenamtlich",0],
  ["⭐ Clubkarte","cardView","stamps","clubkarte stempel punkte",0],
  ["📷 Fotos & Videos","mediaView","gallery","fotos videos galerie medien",0],
  ["🌈 Spiele & Geschichten","discoverView","storyText","spiele geschichten entdecken quiz",0],
@@ -199,7 +202,7 @@ var AREA_SEARCH=[
  ["✅ Einwilligungen","membersView","consentCard","einwilligung fotoerlaubnis erlaubnis",0],
  ["🙋 Kommt / kommt nicht","membersView","rsvpCard","kommt kommt nicht anmeldung clubtag mittwoch donnerstag freitag",0],
  ["🛡️ Team-Nachweise","moreView","qualCard","fuehrungszeugnis erste hilfe kinderschutz hygiene frist ablauf",1],
- ["⏱️ Stunden","moreView","hoursCard","stunden ehrenamt praktikant zeit nachweis",0],
+ ["⏱️ Stunden","moreView","hoursCard","stunden ehrenamtliche mitarbeiter praktikant zeit nachweis",0],
  ["🌙 Tagesabschluss","moreView","closeCard","tagesabschluss checkliste ende raeume licht tueren",1],
  ["⚙️ Einstellungen","settingsView","","einstellungen sprache dark mode push offline leichte sprache ruhezeit",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
@@ -208,9 +211,9 @@ var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubka
  monika:["Hallo Monika","Nachhilfe-Anfragen stehen vorne. Zuständig: Monika."],
  micha:["Hallo Micha","Organisation, Termine und Aufgaben stehen vorne. Zuständig: Micha."],
  admin:["Leitung / Admin","Freigaben, Geschenke, Berichte und Team für Felix, Sybila und Dustin."]};
-GREET.mitarbeiter=["Arbeitsbereich","Anwesenheit, Aufgaben, Angebote und Moderation."];
+GREET.mitarbeiter=["Ehrenamtliche/r Mitarbeiter/in","Alle Mitarbeiter im Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Moderation."];
 GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne. Zuständig: Yvonne."];
-GREET.ehrenamt=GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
+GREET.ehrenamt=GREET.mitarbeiter;GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
 var qrStream=null,qrTimer=null;
 function stopQr(){if(qrTimer)clearInterval(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(function(t){t.stop();});qrStream=null;var v=el("qrVideo");if(v)v.hidden=true;}
 function scrollToAnchor(anchorId){
@@ -306,8 +309,8 @@ function render(){
  document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(prefs.easy?"easy ":"")+(r?"role-"+r:"");
  applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
- el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Mitarbeiterin · Mädchen-Tag":roleName(profile.role))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
- el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Mitarbeiter"));
+ el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Ehrenamtliche Mitarbeiterin · Mädchen-Tag":roleName(profile.role))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
+ el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
  var g=r?(isYvonne()?GREET.yvonne:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
  el("roleGreeting").textContent=g[0];
  var _pendFriends=isStaff()?data.friend_posts.filter(function(p){return p.status==="pending";}).length:0;
@@ -357,7 +360,7 @@ function render(){
 }
 function renderAccounts(){
  var box=el("accountList");if(!box)return;
- if(!isStaff()){setHtml(box,empty(profile?"Freigaben sehen nur Mitarbeiter/Leitung.":"Noch keine Einträge."));return;}
+ if(!isStaff()){setHtml(box,empty(profile?"Freigaben sehen nur ehrenamtliche Mitarbeiter/Leitung.":"Noch keine Einträge."));return;}
  var pending=data.profiles.filter(function(p){return p.status==="pending";});
  var order={pending:0,approved:1,rejected:2};
  var sorted=data.profiles.slice().sort(function(a,b){return (order[a.status]==null?3:order[a.status])-(order[b.status]==null?3:order[b.status])||String(a.display_name||"").localeCompare(String(b.display_name||""));});
@@ -423,7 +426,7 @@ function fillProfileSelect(id,roleFilter){
  if(cur)sel.value=cur;
 }
 function renderMembers(){
- el("memberHint").textContent=isStaff()?"Mitarbeiter/Leitung sehen alle eingetragenen Kinder. Allergien/Medikamente nur Mitarbeiter/Leitung.":
+ el("memberHint").textContent=isStaff()?"ehrenamtliche Mitarbeiter/Leitung sehen alle eingetragenen Kinder. Allergien/Medikamente nur ehrenamtliche Mitarbeiter/Leitung.":
   role()==="eltern"?"Sie sehen nur Ihr eigenes Kind (Zuordnung durch die Leitung).":
   role()==="betreuer"?"Sie sehen nur zugeordnete Kinder. Zuordnung erfolgt durch die Leitung.":
   "Du siehst nur dein eigenes Profil. Jüngere Kinder nur über Eltern.";
@@ -448,13 +451,13 @@ function renderMembers(){
    (c.emergency_contact?"<br>Notfallkontakt: "+esc(c.emergency_contact):"")+
    (isStaff()&&c.allergies_medication?"<br>⚠️ Allergien/Medikamente: "+esc(c.allergies_medication):"")+
    (isStaff()?'<br>'+actionBtn("checkin-child",c.id,present?"Heute schon eingecheckt":(isStampDay(today())?"Anwesend + 1 Stempel":"Anwesend eintragen (heute kein Stempel)"),"green"):"")+"</div>";
- },"Noch keine Kinder eingetragen. Die Leitung/Mitarbeiter tragen Kinder nach der Anmeldung im Club ein.");
+ },"Noch keine Kinder eingetragen. Die Leitung/ehrenamtliche Mitarbeiter tragen Kinder nach der Anmeldung im Club ein.");
  ["careChild","cardChild","tutorChild","helpChild"].forEach(function(id){fillChildSelect(id);});
  fillProfileSelect("newChildParent","eltern");fillProfileSelect("newChildProfile","kind");fillProfileSelect("careCaregiverProfile","betreuer");
 }
 function renderCare(){
  var allowed=isStaff()||role()==="betreuer";
- setHtml(el("careLocked"),allowed?"":empty("Dieser Bereich ist nur für berechtigte Mitarbeiter/Leitung und zuständige Betreuer."));
+ setHtml(el("careLocked"),allowed?"":empty("Dieser Bereich ist nur für berechtigte ehrenamtliche Mitarbeiter/Leitung und zuständige Betreuer."));
  el("careForm").style.display=allowed?"":"none";
  if(!allowed)return;
  el("careSummary").innerHTML=listHtml(data.child_care_info,function(x){
@@ -474,13 +477,13 @@ function renderQr(){
  renderTodayStamp();
  el("qrCodes").innerHTML=isStaff()?listHtml(data.children.filter(function(c){return c.clubcard_code;}),function(c){
   return '<button class="secondary" data-qr="'+esc(c.clubcard_code)+'">'+esc(c.clubcard_code)+" · "+esc(c.first_name)+"</button>";
- },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (Felixkidsclub0001, Felixkidsclub0002 …)."):empty("Clubkarten-Codes sehen nur Mitarbeiter/Leitung.");
+ },"Noch keine Clubkarten-Codes vorhanden. Die App vergibt sie automatisch fortlaufend (Felixkidsclub0001, Felixkidsclub0002 …)."):empty("Clubkarten-Codes sehen nur ehrenamtliche Mitarbeiter/Leitung.");
 }
 function channelAllowed(ch){
  if(ch==="Alle")return true;
  if(ch==="Eltern")return["eltern","betreuer"].indexOf(role())>=0||isStaff();
  if(ch==="Kinder ab 11")return role()==="kind"||isStaff();
- if(ch==="Mitarbeiter")return isStaff()||["ehrenamt","praktikant"].indexOf(role())>=0;
+ if(ch==="Mitarbeiter")return isStaff()||role()==="praktikant"; /* Kanal-Wert alt, Anzeige: Ehrenamtliche Mitarbeiter */
  if(ch==="Offene Tür"||ch==="Ausflüge & Ferien")return true;
  if(ch==="Mädchen-Tag"||ch==="Nachhilfe")return["kind","eltern","betreuer"].indexOf(role())>=0||isStaff();
  return false;
@@ -503,7 +506,7 @@ function renderChat(){
  el("moderation").innerHTML=isStaff()?listHtml(pending,function(m){
   return '<div class="msg pending"><b>'+esc(profileName(m.author_id)||roleName(m.author_role))+"</b> · "+esc(m.channel||"Alle")+"<br>"+esc(m.body)+"<br>"+
    actionBtn("approve-msg",m.id,"Freigeben","green")+actionBtn("reject-msg",m.id,"Ablehnen","grey")+"</div>";
- },"Keine Nachrichten warten auf Freigabe."):empty("Moderation nur für Mitarbeiter/Leitung.");
+ },"Keine Nachrichten warten auf Freigabe."):empty("Moderation nur für ehrenamtliche Mitarbeiter/Leitung.");
 }
 function selectedChild(id){var v=el(id)&&el(id).value;return data.children.filter(function(c){return c.id===v;})[0]||data.children[0]||null;}
 function renderCard(){
@@ -546,7 +549,7 @@ function renderMedia(){
  el("mediaModeration").innerHTML=isStaff()?listHtml(data.media.filter(function(m){return m.status==="pending";}),function(m){
   return '<div class="event"><b>'+esc(m.title)+"</b> · "+esc(m.kind)+" · Fotoerlaubnis bestätigt: "+(m.photo_permission_confirmed?"ja":"nein")+"<br>"+
    actionBtn("approve-media",m.id,"Freigeben","green")+actionBtn("reject-media",m.id,"Ablehnen","grey")+"</div>";
- },"Keine Medien warten auf Freigabe."):empty("Moderation nur für Mitarbeiter/Leitung.");
+ },"Keine Medien warten auf Freigabe."):empty("Moderation nur für ehrenamtliche Mitarbeiter/Leitung.");
 }
 
 function simpleList(id,rows,fn,emptyText){setHtml(el(id),listHtml(rows,fn,emptyText));}
@@ -633,7 +636,7 @@ function renderClub(){
  simpleList("emergencyList",isStaff()?data.emergency_alerts:[],function(e){
   return '<div class="event">🚨 '+esc(fmtDate(e.created_at))+" · "+esc(e.note||"Notfall gemeldet")+" · "+(e.done?"erledigt":"offen")+
    (!e.done?actionBtn("emergency-done",e.id,"Erledigt","green"):"")+"</div>";
- },isStaff()?"Keine Notfall-Einträge.":"Notfall-Protokoll nur für Mitarbeiter/Leitung.");
+ },isStaff()?"Keine Notfall-Einträge.":"Notfall-Protokoll nur für ehrenamtliche Mitarbeiter/Leitung.");
  var w=data.weather_notes[0];
  el("weatherHint").textContent=w?w.hint:"Noch kein Wetter-Hinweis eingetragen.";
  simpleList("tripChecklist",data.trip_checklist_items,function(t){
@@ -643,7 +646,7 @@ function renderClub(){
   return '<div class="event">💡 '+esc(x.body)+"</div>";},"Noch keine freigegebenen Wünsche.");
  simpleList("wishModeration",isStaff()?data.wish_box.filter(function(x){return x.status==="pending";}):[],function(x){
   return '<div class="event">💡 '+esc(x.body)+"<br>"+actionBtn("approve-wish",x.id,"Freigeben","green")+actionBtn("reject-wish",x.id,"Ablehnen","grey")+"</div>";
- },isStaff()?"Keine Wünsche warten auf Freigabe.":"Moderation nur für Mitarbeiter/Leitung.");
+ },isStaff()?"Keine Wünsche warten auf Freigabe.":"Moderation nur für ehrenamtliche Mitarbeiter/Leitung.");
  renderReport();
 }
 function reportText(){
@@ -662,9 +665,9 @@ function renderReport(){
 var STORIES=[
 "Der kleine Felix und der Regenbogen: Nach dem Regen leuchteten alle Farben über Solingen. Felix lud alle Kinder ein, gemeinsam ein großes Bild zu malen. Jeder brachte eine Farbe mit – und zusammen wurde es das schönste Bild im Club.",
 "Lina findet einen Freund: Am ersten Tag im Club war Lina noch schüchtern. Dann fragte Ben: „Spielst du Kicker mit?“ Seitdem kommen sie jeden Mittwoch zusammen.",
-"Das Lichterfest im Club: Kerzen, Lichter und warme Getränke. Alle Kinder, Eltern und Mitarbeiter feierten zusammen und sangen Lieder."];
+"Das Lichterfest im Club: Kerzen, Lichter und warme Getränke. Alle Kinder, Eltern und die ehrenamtlichen Mitarbeiter feierten zusammen und sangen Lieder."];
 var LANG_Q=[["Welches Tier sagt „Wau“?",["Hund","Katze","Vogel"],0],["Wie heißt die Farbe des Himmels?",["Grün","Blau","Rot"],1],["Was trinkt man?",["Stein","Wasser","Sand"],1]];
-var RIGHTS_Q=[["Darfst du im Club deine Meinung sagen?",["Ja, respektvoll","Nein, nie","Nur Erwachsene"],0],["Was machst du, wenn dich jemand ärgert?",["Zurückschlagen","Mitarbeiter holen","Wegrennen und nichts sagen"],1],["Gehören deine Fotos dir?",["Nein","Ja, Fotoerlaubnis ist wichtig","Egal"],1]];
+var RIGHTS_Q=[["Darfst du im Club deine Meinung sagen?",["Ja, respektvoll","Nein, nie","Nur Erwachsene"],0],["Was machst du, wenn dich jemand ärgert?",["Zurückschlagen","Ehrenamtlichen Mitarbeiter holen","Wegrennen und nichts sagen"],1],["Gehören deine Fotos dir?",["Nein","Ja, Fotoerlaubnis ist wichtig","Egal"],1]];
 var langIdx=0,rightsIdx=0,mathA=0,mathB=0;
 function quizRender(idQ,idO,idInfo,qs,idx,action){
  var q=qs[idx%qs.length];el(idQ).textContent=q[0];
@@ -695,22 +698,22 @@ function renderDiscover(){
  var fbAvg=data.parent_feedback.length?(data.parent_feedback.reduce(function(a,f){return a+((String(f.rating||"").match(/⭐/g)||[]).length);},0)/data.parent_feedback.length):0;
  simpleList("feedbackList",isStaff()?data.parent_feedback:[],function(f){
   return '<div class="event">'+esc(f.rating||"")+"<br>"+esc(f.body)+"</div>";
- },isStaff()?"Noch kein Eltern-Feedback.":"Feedback sehen nur Mitarbeiter/Leitung.");
+ },isStaff()?"Noch kein Eltern-Feedback.":"Feedback sehen nur ehrenamtliche Mitarbeiter/Leitung.");
  if(isStaff()&&data.parent_feedback.length&&el("feedbackList"))el("feedbackList").innerHTML='<p class="event">⭐ Durchschnitt: '+fbAvg.toFixed(1)+" von 5 Sternen ("+data.parent_feedback.length+" Bewertungen)</p>"+el("feedbackList").innerHTML;
  el("volunteerTasks").innerHTML=["📚 Nachhilfe","🍳 Küche","⚽ Sport","🎨 Kreativ","🚌 Ausflüge"].map(function(t){return '<span class="badge">'+esc(t)+"</span>";}).join("");
  simpleList("volunteerList",isStaff()?data.volunteer_requests:[],function(v){
   return '<div class="event"><b>'+esc(v.display_name)+"</b> · "+esc(v.task)+" · "+esc(v.available_times)+" · "+esc(v.status)+
    (isStaff()?actionBtn("volunteer-next",v.id,"Status weiter","green"):"")+"</div>";
- },isStaff()?"Noch keine Ehrenamt-Anfragen.":"Anfragen prüfen nur Mitarbeiter/Leitung.");
+ },isStaff()?"Noch keine Anfragen von ehrenamtlichen Mitarbeitern.":"Anfragen prüfen nur ehrenamtliche Mitarbeiter/Leitung.");
  simpleList("internList",isStaff()?data.intern_requests:[],function(v){
   return '<div class="event"><b>'+esc(v.display_name)+"</b> · "+esc(v.school||"")+" · "+esc(v.period_label||"")+" · "+esc(v.status)+"</div>";
- },isStaff()?"Noch keine Praktikum-Anfragen.":"Anfragen sehen nur Mitarbeiter/Leitung.");
+ },isStaff()?"Noch keine Praktikum-Anfragen.":"Anfragen sehen nur ehrenamtliche Mitarbeiter/Leitung.");
  simpleList("schoolList",data.school_cooperations,function(v){
   return '<div class="event">🏫 <b>'+esc(v.school_name)+"</b> · "+esc(v.topic||"")+" · "+esc(v.status)+"</div>";
  },"Noch keine Schulkooperationen eingetragen.");
  simpleList("sponsorList",isStaff()?data.sponsor_requests:[],function(v){
   return '<div class="event">🤝 <b>'+esc(v.display_name)+"</b> · "+esc(v.goal)+"</div>";
- },isStaff()?"Noch keine Sponsor-Anfragen.":"Sponsor-Anfragen sehen nur Mitarbeiter/Leitung.");
+ },isStaff()?"Noch keine Sponsor-Anfragen.":"Sponsor-Anfragen sehen nur ehrenamtliche Mitarbeiter/Leitung.");
  simpleList("helpBadgeList",data.help_badges,function(b){
   return '<div class="event">'+esc(b.badge)+" · <b>"+esc(childName(b.child_id))+"</b> · "+esc(fmtDate(b.created_at))+"</div>";
  },"Noch keine Helfer-Abzeichen vergeben.");
@@ -723,7 +726,7 @@ function renderDiscover(){
  var fa=data.first_aid_checks;
  el("firstAidList").innerHTML=fa.length?fa.map(function(t){
   return '<div class="event">'+(t.done?"✅ ":"⬜ ")+esc(t.label)+(isStaff()&&!t.done?actionBtn("firstaid-done",t.id,"Geprüft","green"):"")+"</div>";}).join(""):
-  ["Verbandkasten vorhanden und vollständig","Kühlpack im Gefrierfach","Notfallnummern sichtbar (112)","Allergie-Infos der Kinder griffbereit (nur Mitarbeiter)"].map(function(x){
+  ["Verbandkasten vorhanden und vollständig","Kühlpack im Gefrierfach","Notfallnummern sichtbar (112)","Allergie-Infos der Kinder griffbereit (nur ehrenamtliche Mitarbeiter)"].map(function(x){
    return '<div class="event">⬜ '+esc(x)+"</div>";}).join("")+empty("Checkliste noch nicht in der Datenbank angelegt – Punkte oben bitte im Club prüfen.");
  simpleList("festivalList",data.festivals,function(f){
   return '<div class="event">🎉 <b>'+esc(f.title)+"</b> · "+esc(f.scheduled_label)+"</div>";
@@ -762,7 +765,7 @@ function doUpdate(table,id,patch,infoId,okText,key){
 function validEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||"");}
 function authInfo(t){el("authInfo").textContent=t;}
 function register(){
- var name=el("regName").value.trim(),email=el("regId").value.trim(),r=el("regRole").value,
+ var name=el("regName").value.trim(),email=el("regId").value.trim(),r=el("regRole").value==="ehrenamt"?"mitarbeiter":el("regRole").value, /* alle Mitarbeiter ehrenamtlich, keine getrennte Rolle */
      age=Number(el("regAge").value||0),pw=el("regPassword").value,pw2=el("regPassword2").value;
  if(!name)return authInfo("Bitte Namen eintragen.");
  if(!validEmail(email))return authInfo("Bitte eine gültige E-Mail-Adresse eintragen (Anmeldung nur mit E-Mail + Passwort).");
@@ -817,7 +820,7 @@ function handleAuthRedirect(){
 /* ---------- Aktionen ---------- */
 function checkin(childId,infoId){
  if(!needApproved(infoId))return Promise.resolve(false);
- if(!isStaff()){if(infoId)el(infoId).textContent="Check-in/Stempel nur durch Mitarbeiter/Leitung.";return Promise.resolve(false);}
+ if(!isStaff()){if(infoId)el(infoId).textContent="Check-in/Stempel nur durch ehrenamtliche Mitarbeiter/Leitung.";return Promise.resolve(false);}
  var child=data.children.filter(function(c){return c.id===childId;})[0];
  var name=child?child.first_name:"Kind";
  if(data.attendance.some(function(a){return a.child_id===childId&&a.visit_date===today();})){
@@ -935,10 +938,10 @@ document.addEventListener("click",function(ev){
   "approve-wish":function(){doUpdate("wish_box",id,{status:"approved",moderated_by:uid()},"wishInfo","Wunsch freigegeben.");},
   "reject-wish":function(){doUpdate("wish_box",id,{status:"rejected",moderated_by:uid()},"wishInfo","Wunsch abgelehnt.");},
   "approve-friend":function(){var fp=data.friend_posts.filter(function(x){return x.id===id;})[0];
-    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Mitarbeiter prüfen lassen.";
+    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Ehrenamtliche Mitarbeiter prüfen lassen.";
     doUpdate("friend_posts",id,{status:"approved",moderated_by:uid()},"friendInfo","Freigegeben.");},
   "reject-friend":function(){var fp=data.friend_posts.filter(function(x){return x.id===id;})[0];
-    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Mitarbeiter prüfen lassen.";
+    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Ehrenamtliche Mitarbeiter prüfen lassen.";
     doUpdate("friend_posts",id,{status:"rejected",moderated_by:uid()},"friendInfo","Abgelehnt.");},
   "join-tournament":function(){var c=selectedChild("helpChild");if(!c)return alert("Noch kein Kind eingetragen.");
     doInsert("tournament_registrations",{tournament_id:id,child_id:c.id,profile_id:uid()},"tournamentInfo","Anmeldung gespeichert.");},
@@ -952,7 +955,7 @@ document.addEventListener("click",function(ev){
   "firstaid-done":function(){doUpdate("first_aid_checks",id,{done:true,checked_by:uid(),checked_at:new Date().toISOString()},null,"Geprüft.");},
   "reminder-done":function(){doUpdate("reminders",id,{done:true},"reminderInfo","Erinnerung erledigt.");},
   "lang-answer":function(){el("languageInfo").textContent=Number(b.dataset.opt)===LANG_Q[langIdx%LANG_Q.length][2]?"✅ Richtig!":"Nicht ganz – versuch es noch einmal.";},
-  "rights-answer":function(){el("rightsInfo").textContent=Number(b.dataset.opt)===RIGHTS_Q[rightsIdx%RIGHTS_Q.length][2]?"✅ Richtig!":"Nicht ganz – sprich mit einem Mitarbeiter.";}
+  "rights-answer":function(){el("rightsInfo").textContent=Number(b.dataset.opt)===RIGHTS_Q[rightsIdx%RIGHTS_Q.length][2]?"✅ Richtig!":"Nicht ganz – sprich mit einem ehrenamtlichen Mitarbeiter.";}
  };
  if(map[a])map[a]();
 });
@@ -987,8 +990,7 @@ function bind(){
  var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Konto wird von der Leitung freigegeben.",
   eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Zuordnung durch die Leitung.",
   betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
-  mitarbeiter:"Mitarbeiter: Anwesenheit, Aufgaben, Angebote. Freigabe durch die Leitung.",
-  ehrenamt:"Ehrenamtlich: Aufgaben/Dienstplan erst nach Kennenlernen und Freigabe.",
+  mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach Kennenlernen und Freigabe durch die Leitung.",
   praktikant:"Praktikant: Aufgaben/Dienstplan erst nach Freigabe durch die Leitung."};
  function updRoleInfo(){el("regRoleInfo").textContent=roleInfo[el("regRole").value]||"";}
  on("regRole","change",updRoleInfo);updRoleInfo();
@@ -1020,7 +1022,7 @@ function bind(){
   if(ev)doReg(ev.id);
   else if(isStaff())insert("events",{title:offer,event_type:"ferienprogramm",starts_at:new Date().toISOString(),description:val("holidayNote"),created_by:uid()})
    .then(function(n){doReg(n.id);}).catch(function(e){el("holidayInfo").textContent=e.message;});
-  else el("holidayInfo").textContent="Dieses Ferienangebot ist noch nicht als Termin angelegt. Bitte Mitarbeiter/Micha fragen.";
+  else el("holidayInfo").textContent="Dieses Ferienangebot ist noch nicht als Termin angelegt. Bitte ehrenamtliche Mitarbeiter/Micha fragen.";
  });
  on("saveCare","click",function(){
   var c=selectedChild("careChild");if(!c)return el("careInfo").textContent="Noch kein Kind eingetragen.";
@@ -1052,7 +1054,7 @@ function bind(){
   });
  }
  on("qrScan","click",function(){
-  if(!isStaff())return el("qrInfo").textContent="QR-Scan nur für Mitarbeiter/Leitung.";
+  if(!isStaff())return el("qrInfo").textContent="QR-Scan nur für ehrenamtliche Mitarbeiter/Leitung.";
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return el("qrInfo").textContent="Kamera wird von diesem Browser nicht unterstützt. Bitte Code manuell eingeben.";
   el("qrInfo").textContent="Kamera startet …";
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}}).then(function(stream){
@@ -1088,12 +1090,12 @@ function bind(){
   if(!channelAllowed(el("channel").value))return el("msgInfo").textContent="Dieser Kanal ist für deine Rolle nicht freigegeben.";
   doInsert("messages",{author_id:uid(),author_role:role(),channel:el("channel").value,body:text,
    status:role()==="kind"?"pending":"approved"},"msgInfo",
-   role()==="kind"?"Gesendet. Ein Mitarbeiter gibt deine Nachricht frei.":"Nachricht gesendet.")
+   role()==="kind"?"Gesendet. Ein ehrenamtlicher Mitarbeiter gibt deine Nachricht frei.":"Nachricht gesendet.")
   .then(function(ok){if(ok)el("msgText").value="";});
  });
  on("stampBtn","click",function(){var c=selectedChild("cardChild");
   if(!c)return el("giftInfo").textContent="Noch kein Kind eingetragen.";
-  if(!isStaff())return el("giftInfo").textContent="Stempel geben nur Mitarbeiter/Leitung beim Besuch im Club.";
+  if(!isStaff())return el("giftInfo").textContent="Stempel geben nur ehrenamtliche Mitarbeiter/Leitung beim Besuch im Club.";
   checkin(c.id,"giftInfo");});
  on("giftChooseBtn","click",function(){if(!isStaff())return el("giftInfo").textContent="Geschenk aussuchen nur Felix/Leitung.";
   var c=selectedChild("cardChild");if(!c)return;
@@ -1106,7 +1108,7 @@ function bind(){
   if(req)doUpdate("gift_requests",req.id,patch,"giftInfo","Geschenk ausgesucht (Felix). Eltern/Kind sehen nur: Geschenk wird vorbereitet.");
   else doInsert("gift_requests",Object.assign({child_id:c.id},patch),"giftInfo","Geschenk ausgesucht (Felix).");
  });
- on("giftBtn","click",function(){if(!isStaff())return el("giftInfo").textContent="Geschenk übergeben nur Mitarbeiter/Leitung.";
+ on("giftBtn","click",function(){if(!isStaff())return el("giftInfo").textContent="Geschenk übergeben nur ehrenamtliche Mitarbeiter/Leitung.";
   var c=selectedChild("cardChild");if(!c)return;
   if(stampsOf(c.id)<30)return el("giftInfo").textContent="Übergabe erst bei 30 Stempeln (aktuell "+stampsOf(c.id)+"). Karte bleibt bestehen.";
   var req=data.gift_requests.filter(function(g){return g.child_id===c.id&&g.status!=="uebergeben";})[0];
@@ -1133,7 +1135,7 @@ function bind(){
   var kind=f&&f.type.indexOf("video")===0?"Video":"Foto";
   var insertMedia=function(path){return insert("media",{title:title,kind:kind,storage_path:path||null,
     photo_permission_confirmed:true,status:"pending",uploaded_by:uid()});};
-  var done=function(){el("mediaInfo").textContent="Hochgeladen. Sichtbar erst nach Mitarbeiter-Freigabe.";return loadAll();};
+  var done=function(){el("mediaInfo").textContent="Hochgeladen. Sichtbar erst nach Freigabe durch ehrenamtliche Mitarbeiter.";return loadAll();};
   if(!f){insertMedia(null).then(done).catch(function(e){el("mediaInfo").textContent=e.message;});return;}
   var path=uid()+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]+/g,"_");
   fetch(SUPA_URL+"/storage/v1/object/"+(CFG.storageBucket||"media")+"/"+path,{method:"POST",
@@ -1141,13 +1143,13 @@ function bind(){
   .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(errText(r.status,{message:t}));});return insertMedia(path);})
   .then(done).catch(function(e){el("mediaInfo").textContent=e.message;});
  });
- on("addPoll","click",function(){if(!isStaff())return alert("Umfragen erstellen nur Mitarbeiter/Leitung.");if(!val("pollText"))return;
+ on("addPoll","click",function(){if(!isStaff())return alert("Umfragen erstellen nur ehrenamtliche Mitarbeiter/Leitung.");if(!val("pollText"))return;
   doInsert("polls",{question:val("pollText"),options:["Ja","Nein"],created_by:uid()},null,"Umfrage erstellt.");el("pollText").value="";});
  on("taskCategory","change",function(){
   el("taskAssignee").value={Nachhilfe:"Monika","Mädchen-Tag":"Yvonne",Geschenk:"Felix",Leitung:"Felix"}[this.value]||"Micha";});
- on("addTask","click",function(){if(!isStaff())return el("taskInfo").textContent="Aufgaben nur Mitarbeiter/Leitung (Organisation: Micha).";if(!val("taskText"))return;
+ on("addTask","click",function(){if(!isStaff())return el("taskInfo").textContent="Aufgaben nur ehrenamtliche Mitarbeiter/Leitung (Organisation: Micha).";if(!val("taskText"))return;
   doInsert("staff_tasks",{task:val("taskText"),category:el("taskCategory").value,assigned_name:el("taskAssignee").value},"taskInfo","Aufgabe gespeichert.");el("taskText").value="";});
- on("addDuty","click",function(){if(!isStaff())return el("dutyInfo").textContent="Dienstplan nur Mitarbeiter/Leitung (Organisation: Micha).";
+ on("addDuty","click",function(){if(!isStaff())return el("dutyInfo").textContent="Dienstplan nur ehrenamtliche Mitarbeiter/Leitung (Organisation: Micha).";
   var when=val("dutyWhen");var d=new Date(when);
   doInsert("duty_roster",{starts_at:isNaN(d)?new Date().toISOString():d.toISOString(),task:(val("dutyWho")||"")+(when&&isNaN(d)?" · "+when:"")},"dutyInfo","Dienst gespeichert (Organisation: Micha).");});
  on("addShopping","click",function(){if(!val("shoppingText"))return;
@@ -1159,16 +1161,16 @@ function bind(){
   if(!val("tutorWhen"))return el("tutorInfo").textContent="Bitte Wunschtermin eintragen.";
   doInsert("tutoring_bookings",{child_id:c.id,requested_by:uid(),subject:el("tutorSubject").value,desired_at:val("tutorWhen"),
    note:val("tutorNote")||null,status:"angefragt",assigned_name:"Monika"},"tutorInfo","Anfrage an Monika gesendet.");});
- on("addCreative","click",function(){if(!isStaff())return el("creativeInfo").textContent="Angebote anlegen nur Mitarbeiter/Leitung.";if(!val("creativeTitle"))return el("creativeInfo").textContent="Bitte Titel eintragen.";
+ on("addCreative","click",function(){if(!isStaff())return el("creativeInfo").textContent="Angebote anlegen nur ehrenamtliche Mitarbeiter/Leitung.";if(!val("creativeTitle"))return el("creativeInfo").textContent="Bitte Titel eintragen.";
   doInsert("creative_offers",{title:val("creativeTitle"),starts_at:val("creativeWhen")||"Termin folgt",
    capacity:Number(el("creativeCapacity").value||12),created_by:uid()},"creativeInfo","Kreativangebot angelegt.");});
- on("addCooking","click",function(){if(!isStaff())return el("cookingInfo").textContent="Kochplan nur Mitarbeiter/Leitung.";if(!val("cookTitle"))return el("cookingInfo").textContent="Bitte Gericht eintragen.";
+ on("addCooking","click",function(){if(!isStaff())return el("cookingInfo").textContent="Kochplan nur ehrenamtliche Mitarbeiter/Leitung.";if(!val("cookTitle"))return el("cookingInfo").textContent="Bitte Gericht eintragen.";
   var ing=val("cookIngredients");
   doInsert("cooking_plans",{title:val("cookTitle"),planned_at:val("cookWhen")||"Termin folgt",ingredients:ing,
    allergy_warning:/gluten|milch|ei|nuss|erdnuss|soja/i.test(ing)?"Allergene prüfen: "+ing:null,created_by:uid()},"cookingInfo","Kochplan gespeichert.");});
- on("addLendItem","click",function(){if(!isStaff())return el("lendingInfo").textContent="Gegenstände nur Mitarbeiter/Leitung hinzufügen.";if(!val("newLendItem"))return;
+ on("addLendItem","click",function(){if(!isStaff())return el("lendingInfo").textContent="Gegenstände nur ehrenamtliche Mitarbeiter/Leitung hinzufügen.";if(!val("newLendItem"))return;
   doInsert("lending_items",{name:val("newLendItem"),status:"verfügbar"},"lendingInfo","Gegenstand hinzugefügt.");el("newLendItem").value="";});
- on("addSprechtag","click",function(){if(!isStaff())return el("sprechtagInfo").textContent="Sprechtag anlegen nur Mitarbeiter/Leitung.";
+ on("addSprechtag","click",function(){if(!isStaff())return el("sprechtagInfo").textContent="Sprechtag anlegen nur ehrenamtliche Mitarbeiter/Leitung.";
   if(!val("sprechtagTitle"))return el("sprechtagInfo").textContent="Bitte Titel eintragen.";
   if(!needApproved("sprechtagInfo"))return;
   insert("consultation_days",{title:val("sprechtagTitle"),scheduled_at:val("sprechtagWhen")||"Termin folgt",
@@ -1189,15 +1191,15 @@ function bind(){
    "Danke! Freiwillige Spende eingetragen. Keine Zahlungsabwicklung in der App.");
  });
  on("emergencyBtn","click",function(){
-  if(!isStaff())return el("emergencyInfo").textContent="Nur Mitarbeiter/Leitung. Bei Gefahr immer 112 anrufen.";
+  if(!isStaff())return el("emergencyInfo").textContent="Nur ehrenamtliche Mitarbeiter/Leitung. Bei Gefahr immer 112 anrufen.";
   doInsert("emergency_alerts",{reported_by:uid(),note:"Notfall über App gemeldet von "+profile.display_name},"emergencyInfo",
    "Notfall-Eintrag erstellt. Bei Gefahr immer zuerst 112 anrufen!");
  });
- on("weatherBtn","click",function(){if(!isStaff())return el("weatherInfo").textContent="Wetter-Hinweis nur Mitarbeiter/Leitung.";if(!val("weatherText"))return;
+ on("weatherBtn","click",function(){if(!isStaff())return el("weatherInfo").textContent="Wetter-Hinweis nur ehrenamtliche Mitarbeiter/Leitung.";if(!val("weatherText"))return;
   doInsert("weather_notes",{hint:val("weatherText"),created_by:uid()},"weatherInfo","Wetter-Hinweis gespeichert.");});
  on("wishBtn","click",function(){if(!val("wishText"))return el("wishInfo").textContent="Bitte Wunsch schreiben.";
   doInsert("wish_box",{author_id:uid(),author_role:role(),body:val("wishText"),status:"pending"},"wishInfo",
-   "Wunsch eingereicht. Sichtbar nach Mitarbeiter-Freigabe.");el("wishText").value="";});
+   "Wunsch eingereicht. Sichtbar nach Freigabe durch ehrenamtliche Mitarbeiter.");el("wishText").value="";});
  on("reportMonth","change",renderReport);
  on("reportDownload","click",function(){download("felix-monatsbericht.txt",reportText());});
  on("friendBtn","click",function(){var t=val("friendText");
@@ -1205,9 +1207,9 @@ function bind(){
   var bad=friendTextProblem(t);if(bad)return el("friendInfo").textContent=bad;
   doInsert("friend_posts",{author_id:uid(),author_role:role(),body:t.slice(0,280),
    status:isStaff()?"approved":"pending"},"friendInfo",
-   isStaff()?"Beitrag veröffentlicht.":"Eingereicht. Sichtbar nach Mitarbeiter-Freigabe.")
+   isStaff()?"Beitrag veröffentlicht.":"Eingereicht. Sichtbar nach Freigabe durch ehrenamtliche Mitarbeiter.")
   .then(function(ok){if(ok)el("friendText").value="";});});
- on("addTournament","click",function(){if(!isStaff())return el("tournamentInfo").textContent="Turniere anlegen nur Mitarbeiter/Leitung.";
+ on("addTournament","click",function(){if(!isStaff())return el("tournamentInfo").textContent="Turniere anlegen nur ehrenamtliche Mitarbeiter/Leitung.";
   doInsert("tournaments",{kind:el("tournamentType").value,scheduled_label:val("tournamentWhen")||"Termin folgt",created_by:uid()},"tournamentInfo","Turnier angelegt.");});
  on("storyRead","click",function(){
   if(!window.speechSynthesis)return el("storyInfo").textContent="Vorlesen wird von diesem Browser nicht unterstützt.";
@@ -1245,14 +1247,14 @@ function bind(){
   .then(function(){el("sponsorInfo").textContent="Danke! Sponsor-Interesse gemeldet.";return loadAll();})
   .catch(function(e){el("sponsorInfo").textContent=e.message;});
  });
- on("helpBadgeBtn","click",function(){if(!isStaff())return el("helpInfo").textContent="Abzeichen nur Mitarbeiter/Leitung vergeben.";var c=selectedChild("helpChild");
+ on("helpBadgeBtn","click",function(){if(!isStaff())return el("helpInfo").textContent="Abzeichen nur ehrenamtliche Mitarbeiter/Leitung vergeben.";var c=selectedChild("helpChild");
   if(!c)return el("helpInfo").textContent="Noch kein Kind eingetragen.";
   doInsert("help_badges",{child_id:c.id,badge:el("helpBadge").value,awarded_by:uid()},"helpInfo","Abzeichen vergeben.");});
  on("addCleaning","click",function(){if(!val("cleaningText"))return;
   doInsert("cleaning_tasks",{task:val("cleaningText")},null,"Aufgabe hinzugefügt.");el("cleaningText").value="";});
  on("addRepair","click",function(){if(!val("repairText"))return;
   doInsert("repair_requests",{description:val("repairText"),status:"offen",reported_by:uid()},"repairInfo","Reparatur gemeldet.");el("repairText").value="";});
- on("addFestival","click",function(){if(!isStaff())return el("festivalInfo").textContent="Feste nur Mitarbeiter/Leitung hinzufügen.";if(!val("festivalTitle"))return el("festivalInfo").textContent="Bitte Fest eintragen.";
+ on("addFestival","click",function(){if(!isStaff())return el("festivalInfo").textContent="Feste nur ehrenamtliche Mitarbeiter/Leitung hinzufügen.";if(!val("festivalTitle"))return el("festivalInfo").textContent="Bitte Fest eintragen.";
   doInsert("festivals",{title:val("festivalTitle"),scheduled_label:val("festivalWhen")||"Termin folgt",created_by:uid()},"festivalInfo","Fest hinzugefügt.");});
  on("language","change",function(){prefs.language=this.value;savePrefs();render();});
  on("darkToggle","change",function(){prefs.dark=this.checked;savePrefs();render();});
@@ -1262,7 +1264,7 @@ function bind(){
   download("felix-export.json",JSON.stringify(data,null,2),"application/json");
   el("backupInfo").textContent="Export erstellt (nur Daten, die deine Rolle sehen darf).";});
  on("exportCsv","click",function(){
-  if(!isStaff())return el("backupInfo").textContent="Export nur für Mitarbeiter/Leitung.";
+  if(!isStaff())return el("backupInfo").textContent="Export nur für ehrenamtliche Mitarbeiter/Leitung.";
   var csv="Name;Clubkarten-Code;Stempel;Fotoerlaubnis\n"+data.children.map(function(c){
    return[c.first_name,c.clubcard_code||"",stampsOf(c.id),c.photo_permission?"ja":"nein"].map(csvCell).join(";");}).join("\n");
   download("felix-mitglieder.csv","﻿"+csv,"text/csv;charset=utf-8");
@@ -1352,11 +1354,11 @@ function bind(){
  window.addEventListener("offline",function(){el("onlineBadge").textContent="🔴 Offline – Daten werden nicht lokal gespeichert";});
 }
 function addStaffForms(){
- /* Kind + Termin anlegen: echte Formulare, nur Mitarbeiter/Leitung (RLS prüft zusätzlich) */
+ /* Kind + Termin anlegen: echte Formulare, nur ehrenamtliche Mitarbeiter/Leitung (RLS prüft zusätzlich) */
  var membersCard=document.querySelector("#membersView .card");
  if(membersCard&&!el("newChildName")){
   var d=document.createElement("div");
-  d.innerHTML='<h3>Kind eintragen (Mitarbeiter/Leitung)</h3>'+
+  d.innerHTML='<h3>Kind eintragen (ehrenamtliche Mitarbeiter/Leitung)</h3>'+
    '<p class="small">Nur nach Anmeldung im Club und mit Einwilligung. Keine Kinderdaten ohne Datenschutz-Klärung eintragen.</p>'+
    '<label>Vorname des Kindes</label><input id="newChildName" placeholder="Vorname">'+
    '<label>Geburtsjahr</label><input id="newChildYear" type="number" min="2000" max="2035" placeholder="z. B. 2016">'+
@@ -1367,7 +1369,7 @@ function addStaffForms(){
    '<button type="button" id="addChildBtn" class="green">Kind eintragen</button><p id="childInfo" class="small"></p>';
   membersCard.appendChild(d);
   d.querySelector("#addChildBtn").addEventListener("click",function(){
-   if(!isStaff())return el("childInfo").textContent="Nur Mitarbeiter/Leitung dürfen Kinder eintragen.";
+   if(!isStaff())return el("childInfo").textContent="Nur ehrenamtliche Mitarbeiter/Leitung dürfen Kinder eintragen.";
    if(!val("newChildName"))return el("childInfo").textContent="Bitte Vornamen eintragen.";
    doInsert("children",{first_name:val("newChildName"),birth_year:Number(el("newChildYear").value)||null,
     photo_permission:el("newChildPhoto").checked,
@@ -1378,7 +1380,7 @@ function addStaffForms(){
  var eventsCard=document.querySelector("#eventsView .card");
  if(eventsCard&&!el("newEventTitle")){
   var e=document.createElement("div");
-  e.innerHTML='<h3>Termin anlegen (Mitarbeiter/Leitung, Organisation: Micha)</h3>'+
+  e.innerHTML='<h3>Termin anlegen (ehrenamtliche Mitarbeiter/Leitung, Organisation: Micha)</h3>'+
    '<label>Titel</label><input id="newEventTitle" placeholder="z. B. Offene Tür">'+
    '<label>Beginn</label><input id="newEventStart" type="datetime-local">'+
    '<label>Plätze (optional)</label><input id="newEventCapacity" type="number" min="1" placeholder="z. B. 20">'+
@@ -1386,7 +1388,7 @@ function addStaffForms(){
    '<button type="button" id="addEventBtn" class="green">Termin anlegen</button><p id="eventInfo" class="small"></p>';
   eventsCard.appendChild(e);
   e.querySelector("#addEventBtn").addEventListener("click",function(){
-   if(!isStaff())return el("eventInfo").textContent="Nur Mitarbeiter/Leitung dürfen Termine anlegen.";
+   if(!isStaff())return el("eventInfo").textContent="Nur ehrenamtliche Mitarbeiter/Leitung dürfen Termine anlegen.";
    if(!val("newEventTitle")||!el("newEventStart").value)return el("eventInfo").textContent="Bitte Titel und Beginn eintragen.";
    doInsert("events",{title:val("newEventTitle"),starts_at:new Date(el("newEventStart").value).toISOString(),
     capacity:Number(el("newEventCapacity").value)||null,description:val("newEventDesc")||null,created_by:uid()},
@@ -1755,7 +1757,7 @@ function helpHtml(){
   ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei."],
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
-  ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
+  ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
   ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. QR-Ausweis steht unter Mitglieder."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
@@ -1764,12 +1766,12 @@ function helpHtml(){
   kind:["Für dich","Große Buttons: Clubkarte, Termine, Spiele und Geschichten. Geschichten kannst du vorlesen lassen."],
   eltern:["Für Eltern","Du siehst nur dein eigenes Kind: Stempelstand, Termine, Anmeldung und Sprechtag."],
   betreuer:["Für Betreuer","Du siehst nur zugeordnete Kinder, Abholung und Termine."],
-  mitarbeiter:["Für Mitarbeiter","QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
+  mitarbeiter:["Für ehrenamtliche Mitarbeiter","Alle Mitarbeiter sind ehrenamtlich. QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
   monika:["Für Monika","Nachhilfe-Anfragen stehen vorne, du bestätigst oder lehnst ab."],
   micha:["Für Micha","Organisation, Termine, Aufgaben und Diensttausch-Bestätigung."],
   yvonne:["Für Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr: Termine, QR-Check-in, Mitglieder und Aufgaben stehen vorne."],
   admin:["Für Leitung","Mein Konto & Freigaben in Einstellungen, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
-  ehrenamt:["Für Ehrenamtliche","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."],
+  ehrenamt:["Für ehrenamtliche Mitarbeiter","Alle Mitarbeiter sind ehrenamtlich. QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
   praktikant:["Für Praktikanten","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."]};
  var rows=common.slice();
  var hk=(typeof isYvonne==="function"&&isYvonne())?"yvonne":r;
@@ -1819,17 +1821,17 @@ function renderPinned(){var box=el("pinnedList");if(!box)return;var rows=data.me
  if(el("pinnedForm"))el("pinnedForm").hidden=!isStaff();
  var pc=el("pinnedCard");if(pc)pc.hidden=!rows.length&&!isStaff();}
 function renderAbsence(){fillChildSelect("absenceChild");var box=el("absenceList");if(!box)return;
- if(!isStaff()){setHtml(box,empty("Meldungen sehen nur Mitarbeiter."));return;}
+ if(!isStaff()){setHtml(box,empty("Meldungen sehen nur ehrenamtliche Mitarbeiter."));return;}
  var rows=data.parent_feedback.filter(function(x){return x.rating==="Abwesenheit";}).slice(0,20);
  setHtml(box,listHtml(rows,function(x){return '<div class="event">🤒 '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Keine Abwesenheits-Meldungen."));}
 function renderConsent(){var box=el("consentSummary");if(!box)return;var n=data.children.length,foto=data.children.filter(function(c){return c.photo_permission;}).length;
  setHtml(box,'<div class="grid"><div class="stat"><b>'+foto+" / "+n+'</b>Fotoerlaubnis ja</div><div class="stat"><b>'+(n-foto)+'</b>Fotoerlaubnis offen/nein</div></div><p class="small">Ohne Fotoerlaubnis: Kind nicht fotografieren/veröffentlichen. Details im Mitglieder-Filter „Ohne Fotoerlaubnis“.</p>');
  fillChildSelect("consentChild");
- var list=el("consentList");if(list){if(!isStaff())setHtml(list,empty("Entscheidungen sehen nur Mitarbeiter. Deine gespeicherte Entscheidung gilt ab dem Absenden."));
+ var list=el("consentList");if(list){if(!isStaff())setHtml(list,empty("Entscheidungen sehen nur ehrenamtliche Mitarbeiter. Deine gespeicherte Entscheidung gilt ab dem Absenden."));
   else{var rows=data.parent_feedback.filter(function(x){return x.rating==="Einwilligung";}).slice(0,30);
    setHtml(list,listHtml(rows,function(x){return '<div class="event">✅ '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Einwilligungs-Entscheidungen über die App."));}}}
 function renderIncidents(){var box=el("incidentList");if(!box)return;
- if(!isStaff()){setHtml(box,empty("Nur Mitarbeiter."));return;}
+ if(!isStaff()){setHtml(box,empty("Nur ehrenamtliche Mitarbeiter."));return;}
  var rows=data.emergency_alerts.filter(function(x){return String(x.note||"").indexOf("VORFALL:")===0;}).slice(0,20);
  setHtml(box,listHtml(rows,function(x){return '<div class="event">🩹 '+esc(String(x.note).replace("VORFALL:","").trim())+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Protokolle."));}
 
@@ -1941,7 +1943,7 @@ document.addEventListener("click",function(ev){
   var m2=data.messages.filter(function(x){return x.id===id;})[0];if(!m2)return;
   var target=el("chatTranslateLang")?el("chatTranslateLang").value:prefs.language;
   var tr=translateBasis(m2.body,target);
-  _translations[id]=tr?("🌍 "+tr):"🌍 Basis-Übersetzung: Diese Nachricht enthält Wörter, die nicht im Wörterbuch stehen. Bitte Mitarbeiter/Eltern fragen.";
+  _translations[id]=tr?("🌍 "+tr):"🌍 Basis-Übersetzung: Diese Nachricht enthält Wörter, die nicht im Wörterbuch stehen. Bitte ehrenamtliche Mitarbeiter/Eltern fragen.";
   renderChat();
  }else if(a==="chat-show-new"){
   if(_chatPending){data.messages=_chatPending;_chatPending=null;}
@@ -1957,7 +1959,7 @@ document.addEventListener("click",function(ev){
    .then(function(){el("dutyInfo").textContent="Tausch angefragt. Micha/Leitung bestätigt.";return loadAll();})
    .catch(function(e){el("dutyInfo").textContent=e.message;}));
  }else if(a==="duty-swap-accept"){
-  if(!isStaff())return el("dutyInfo").textContent="Tausch bestätigen nur Mitarbeiter/Leitung (Micha).";
+  if(!isStaff())return el("dutyInfo").textContent="Tausch bestätigen nur ehrenamtliche Mitarbeiter/Leitung (Micha).";
   var duty2=data.duty_roster.filter(function(x){return x.id===id;})[0];if(!duty2)return;
   var name=val("dutySwapName");
   if(!name)return el("dutyInfo").textContent="Bitte oben Ersatzperson eintragen, dann bestätigen.";
@@ -1993,7 +1995,7 @@ function bindFeatures(){
  });
  on("shoppingPhotoBtn","click",function(){
   if(!needApproved("shoppingInfo"))return;
-  if(!isStaff())return el("shoppingInfo").textContent="Einkauf-Foto nur Mitarbeiter/Leitung.";
+  if(!isStaff())return el("shoppingInfo").textContent="Einkauf-Foto nur ehrenamtliche Mitarbeiter/Leitung.";
   var itemId=el("shoppingPhotoItem").value,f=el("shoppingPhotoFile").files[0];
   if(!itemId)return el("shoppingInfo").textContent="Bitte Einkaufs-Eintrag wählen.";
   if(!f)return el("shoppingInfo").textContent="Bitte Foto auswählen.";
@@ -2179,7 +2181,7 @@ function nextClubDays(){var out=[],d=new Date(today()+"T12:00:00");
 function renderRsvp(){fillChildSelect("rsvpChild");var sel=el("rsvpDay");
  if(sel&&!sel.options.length)sel.innerHTML=nextClubDays().map(function(x){return '<option value="'+x.iso+'">'+esc(x.label)+"</option>";}).join("");
  var box=el("rsvpList");if(!box)return;
- if(!isStaff()){setHtml(box,empty("Anmeldungen sehen nur Mitarbeiter."));return;}
+ if(!isStaff()){setHtml(box,empty("Anmeldungen sehen nur ehrenamtliche Mitarbeiter."));return;}
  var rows=data.parent_feedback.filter(function(x){return x.rating==="Kommt";});
  var days=nextClubDays().slice(0,3);
  var head=days.map(function(d){var yes=rows.filter(function(x){return String(x.body).indexOf(d.iso)>=0&&String(x.body).indexOf("✅ Kommt")>=0;}).length;
@@ -2284,11 +2286,11 @@ document.addEventListener("click",function(ev){
    28.12.2026. Wie Instagram/Facebook, aber sicher fuer den Club:
    - Kinder ab 11 sehen nur Kinder ab 11 + Team. Erwachsene sehen
      keine Kinderprofile und koennen Kindern nicht folgen/schreiben.
-   - Mitarbeiter koennen Kindern nicht sozial folgen (Moderation),
-     aber eine Team-Nachricht schreiben, die ein anderer Mitarbeiter
+   - Ehrenamtliche Mitarbeiter koennen Kindern nicht sozial folgen (Moderation),
+     aber eine Team-Nachricht schreiben, die ein anderer ehrenamtlicher Mitarbeiter
      vorher freigibt.
    - Keine privaten/unmoderierten Nachrichten: Profilkarte, Folgen,
-     Nachricht, Beitrag, Herz und Meldung gehen erst an Mitarbeiter
+     Nachricht, Beitrag, Herz und Meldung gehen erst an ehrenamtliche Mitarbeiter
      (Status pending in friend_posts, kein neues DB-Table noetig).
    - Daten stehen als Praefix+JSON in friend_posts.body:
      PROFIL:/FOLGEN:/ENTFOLGEN:/NACHRICHT:/REAKTION:/MELDUNG:
@@ -2310,12 +2312,12 @@ function friendTextProblem(t){
  if(/[\w.+-]+@[\w-]+\.[\w.]+/.test(s))return"Bitte keine E-Mail-Adresse schreiben. Persönliche Daten bleiben privat.";
  if(/https?:\/\/|www\./i.test(s))return"Bitte keinen Link schreiben. Nur Text im Club, keine fremden Seiten.";
  if((s.replace(/\D/g,"").length>=7))return"Bitte keine Telefonnummer oder lange Zahl schreiben. Persönliche Daten bleiben privat.";
- if(/whatsapp|instagram|snapchat|tiktok|telegram|discord/i.test(s))return"Bitte keine anderen Apps oder Kontakte nennen. Schreiben geht nur hier im Club, mit Mitarbeiter-Freigabe.";
- if(/passwort|geheimtreffen|allein treffen|adresse ist|ich wohne in/i.test(s))return"Das gehört nicht hierher. Keine Passwörter, Adressen oder heimlichen Treffen – sprich im Club mit einem Mitarbeiter.";
+ if(/whatsapp|instagram|snapchat|tiktok|telegram|discord/i.test(s))return"Bitte keine anderen Apps oder Kontakte nennen. Schreiben geht nur hier im Club, mit Freigabe durch ehrenamtliche Mitarbeiter.";
+ if(/passwort|geheimtreffen|allein treffen|adresse ist|ich wohne in/i.test(s))return"Das gehört nicht hierher. Keine Passwörter, Adressen oder heimlichen Treffen – sprich im Club mit einem ehrenamtlichen Mitarbeiter.";
  return null;
 }
-function isStaffRole(r){return["mitarbeiter","monika","micha","admin"].indexOf(r)>=0;}
-function isAdultRole(r){return["eltern","betreuer","ehrenamt","praktikant"].indexOf(r)>=0;}
+function isStaffRole(r){return["mitarbeiter","ehrenamt","monika","micha","admin"].indexOf(r)>=0;}
+function isAdultRole(r){return["eltern","betreuer","praktikant"].indexOf(r)>=0;} /* ehrenamt = Mitarbeiter = Team, kein Erwachsenen-Sozialkonto */
 function friendCanSee(viewer,target){
  if(isStaffRole(viewer))return true;
  if(viewer==="kind")return target==="kind"||isStaffRole(target);
@@ -2329,15 +2331,15 @@ function friendCanFollow(viewer,target){
  return false;
 }
 function friendCanMessage(viewer,target){
- if(isStaffRole(viewer)&&target==="kind")return true; /* Team-Nachricht, anderer Mitarbeiter gibt frei */
+ if(isStaffRole(viewer)&&target==="kind")return true; /* Team-Nachricht, anderer ehrenamtlicher Mitarbeiter gibt frei */
  return friendCanFollow(viewer,target);
 }
 /* Chat wie ein Messenger (Chatliste + Sprechblasen), aber moderiert:
    Kinder schreiben nur, wenn sie sich GEGENSEITIG folgen (beide
    Folgen-Freigaben da) - oder ans Team, dem sie folgen. Team darf
-   Kindern schreiben (anderer Mitarbeiter gibt frei). Erwachsene
+   Kindern schreiben (anderer ehrenamtlicher Mitarbeiter gibt frei). Erwachsene
    sehen/schreiben weiterhin keine Kinder. Jede Nachricht bleibt
-   pending, bis ein Mitarbeiter sie freigibt. */
+   pending, bis ein ehrenamtlicher Mitarbeiter sie freigibt. */
 var _waChatId=null,_waRenderedChat=null,_waRenderedCount=-1;
 function friendMutual(follows,me,other){return !!(follows[me+">"+other]&&follows[other+">"+me]);}
 function friendChatEligible(r,me,card,follows){
@@ -2349,7 +2351,7 @@ function friendChatEligible(r,me,card,follows){
 }
 function friendChatWaitReason(r,me,card,follows){
  if(r==="kind"&&card&&card.role==="kind"&&follows[me+">"+card.id]&&!follows[card.id+">"+me])
-  return "⏳ Du folgst schon. Chat geht, wenn "+card.nick+" dir auch folgt (Mitarbeiter geben frei).";
+  return "⏳ Du folgst schon. Chat geht, wenn "+card.nick+" dir auch folgt (Ehrenamtliche Mitarbeiter geben frei).";
  return "";
 }
 function waTime(v){var d=new Date(v);return isNaN(d)?"":d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});}
@@ -2415,8 +2417,8 @@ function renderWaChats(cards,follows,r,me){
   setHtml(listEl,empty("Nach Login und Freigabe erscheinen hier deine Chats."));
  }else if(!rows.length){
   setHtml(listEl,'<div class="wa-empty">💬<br><b>Noch keine Chats.</b><br>'+
-   (r==="kind"?"Folge oben einem Kind oder dem Team. Kinder-Chat geht, wenn ihr euch <b>gegenseitig</b> folgt – Mitarbeiter geben alles vorher frei. 🛡️":
-    "Folge oben einer Person (Freigabe abwarten), dann kannst du hier schreiben. Mitarbeiter prüfen jede Nachricht vorher. 🛡️")+"</div>");
+   (r==="kind"?"Folge oben einem Kind oder dem Team. Kinder-Chat geht, wenn ihr euch <b>gegenseitig</b> folgt – Ehrenamtliche Mitarbeiter geben alles vorher frei. 🛡️":
+    "Folge oben einer Person (Freigabe abwarten), dann kannst du hier schreiben. Ehrenamtliche Mitarbeiter prüfen jede Nachricht vorher. 🛡️")+"</div>");
  }else{
   setHtml(listEl,rows.map(function(x){
    var c=x.c,last=x.last,preview,time="";
@@ -2435,7 +2437,7 @@ function renderWaChats(cards,follows,r,me){
     '<span class="wa-chat-preview">'+esc(preview)+"</span>"+
     '<span class="wa-chat-sub">'+esc(roleName(c.role))+(c.interests?" · "+esc(c.interests):"")+"</span></span>"+
     (x.unread?'<span class="wa-unread" aria-label="'+x.unread+' neue Nachrichten">'+x.unread+"</span>":"")+
-    (x.pendingMine&&!x.unread?'<span class="wa-pending-dot" title="Wartet auf Mitarbeiter-Freigabe">🕐</span>':"")+
+    (x.pendingMine&&!x.unread?'<span class="wa-pending-dot" title="Wartet auf Freigabe durch ehrenamtliche Mitarbeiter">🕐</span>':"")+
     "</button>";
   }).join(""));
  }
@@ -2448,17 +2450,17 @@ function renderWaChats(cards,follows,r,me){
  if(el("waThreadAvatar"))el("waThreadAvatar").textContent=card.avatar;
  if(el("waThreadName"))el("waThreadName").textContent=card.nick;
  if(el("waThreadSub"))el("waThreadSub").textContent=roleName(card.role)+
-  (card.role==="kind"?" · Chat mit Mitarbeiter-Prüfung 🛡️":" · Mitarbeiter prüfen Nachrichten 🛡️");
+  (card.role==="kind"?" · Chat mit Prüfung durch ehrenamtliche Mitarbeiter 🛡️":" · Ehrenamtliche Mitarbeiter prüfen Nachrichten 🛡️");
  var thread=msgs.filter(function(p){var f=friendParse(p);
   return (p.author_id===me&&f.data.to===_waChatId)||(p.author_id===_waChatId&&f.data.to===me);});
  var html="",lastDay="";
- if(!thread.length)html='<div class="wa-empty-thread">👋<br><b>Schreib die erste Nachricht an '+esc(card.nick)+'.</b><br>Ein Mitarbeiter prüft sie vorher – erst dann sieht '+esc(card.nick)+' sie. 🛡️</div>';
+ if(!thread.length)html='<div class="wa-empty-thread">👋<br><b>Schreib die erste Nachricht an '+esc(card.nick)+'.</b><br>Ein ehrenamtlicher Mitarbeiter prüft sie vorher – erst dann sieht '+esc(card.nick)+' sie. 🛡️</div>';
  thread.forEach(function(p){
   var f=friendParse(p),mine=p.author_id===me,day=waDayKey(p.created_at);
   if(day!==lastDay){lastDay=day;html+='<div class="wa-day"><span>'+esc(waDayLabel(p.created_at))+"</span></div>";}
   var status=mine?(p.status==="pending"?'<span class="wa-status pending">🕐 wird geprüft</span>':
    p.status==="rejected"?'<span class="wa-status rejected">✖ nicht freigegeben</span>':
-   '<span class="wa-status ok" title="Von Mitarbeitern freigegeben">✓✓</span>'):"";
+   '<span class="wa-status ok" title="Von ehrenamtlichen Mitarbeitern freigegeben">✓✓</span>'):"";
   html+='<div class="wa-row '+(mine?"mine":"theirs")+'"><div class="wa-bubble'+
    (p.status==="pending"?" pending":"")+(p.status==="rejected"?" rejected":"")+'">'+
    '<span class="wa-text">'+esc(f.data.text||"")+'</span>'+
@@ -2480,7 +2482,7 @@ function renderWaChats(cards,follows,r,me){
   input.placeholder=eligible?"Nachricht schreiben …":"Chat gerade nicht möglich";}
  if(!eligible&&el("kidMsgInfo")&&!el("kidMsgInfo").textContent)
   el("kidMsgInfo").textContent=friendChatWaitReason(r,me,card,follows)||
-   "Schreiben geht erst nach gegenseitigem Folgen und Mitarbeiter-Freigabe.";
+   "Schreiben geht erst nach gegenseitigem Folgen und Freigabe durch ehrenamtliche Mitarbeiter.";
 }
 function friendCards(){
  var cards={};
@@ -2535,14 +2537,14 @@ function renderFriends(){
  var r=role(),cards=friendCards(),follows=friendFollows(),me=uid();
  var rules=el("friendsRules");
  if(rules)setHtml(rules,!r?empty("Bitte einloggen. Nach Freigabe durch die Leitung kannst du hier Leute entdecken, folgen und Nachrichten einreichen."):
-  r==="kind"?'<p class="event">🌈 <b>Für dich (ab 11):</b> Du siehst nur Kinder ab 11 und das Team. Chat geht, wenn ihr euch gegenseitig folgt. Folgen und Nachrichten prüfen Mitarbeiter vorher – nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben. Sei freundlich. 💛</p>':
-  isStaff()?'<p class="event">🛡️ <b>Team:</b> Profilkarten, Folgen, Nachrichten, Beiträge, Herzen und Meldungen unten freigeben oder ablehnen. Eigene Einträge gibt ein anderer Mitarbeiter frei. Erwachsene sehen keine Kinderprofile; Mitarbeiter folgen Kindern nicht sozial, Team-Nachrichten an Kinder sind moderiert.</p>':
-  '<p class="event">👨‍👩‍👧 <b>Für Erwachsene:</b> Du siehst Erwachsene und das Team – <b>keine Kinderprofile</b>, kein Folgen/Schreiben an Kinder. Folgen und Nachrichten werden von Mitarbeitern freigegeben, es gibt keine privaten Nachrichten.</p>');
+  r==="kind"?'<p class="event">🌈 <b>Für dich (ab 11):</b> Du siehst nur Kinder ab 11 und das Team. Chat geht, wenn ihr euch gegenseitig folgt. Folgen und Nachrichten prüfen ehrenamtliche Mitarbeiter vorher – nichts ist privat oder geheim. Keine Adresse, Schule, Nummer oder Passwörter schreiben. Sei freundlich. 💛</p>':
+  isStaff()?'<p class="event">🛡️ <b>Team:</b> Profilkarten, Folgen, Nachrichten, Beiträge, Herzen und Meldungen unten freigeben oder ablehnen. Eigene Einträge gibt ein anderer ehrenamtlicher Mitarbeiter frei. Erwachsene sehen keine Kinderprofile; Ehrenamtliche Mitarbeiter folgen Kindern nicht sozial, Team-Nachrichten an Kinder sind moderiert.</p>':
+  '<p class="event">👨‍👩‍👧 <b>Für Erwachsene:</b> Du siehst Erwachsene und das Team – <b>keine Kinderprofile</b>, kein Folgen/Schreiben an Kinder. Folgen und Nachrichten werden von ehrenamtlichen Mitarbeitern freigegeben, es gibt keine privaten Nachrichten.</p>');
  if(el("parentPauseBox"))el("parentPauseBox").hidden=!(r==="eltern"||r==="betreuer");
  /* Meine Profilkarte */
  var myCard=me?cards[me]:null;
  var myPending=data.friend_posts.filter(function(p){return p.author_id===me&&p.status==="pending"&&friendParse(p).kind==="profil";})[0];
- setHtml(el("myProfileStatus"),!r?"":myPending?'<p class="event">⏳ Deine Profilkarte wartet auf Mitarbeiter-Freigabe.</p>':
+ setHtml(el("myProfileStatus"),!r?"":myPending?'<p class="event">⏳ Deine Profilkarte wartet auf Freigabe durch ehrenamtliche Mitarbeiter.</p>':
   myCard?'<p class="event">'+esc(myCard.avatar)+" <b>"+esc(myCard.nick)+"</b>"+(myCard.interests?" · "+esc(myCard.interests):"")+'<br><span class="small">✅ Sichtbar für erlaubte Leute im Club. Ändern geht jederzeit, neue Karte wird wieder geprüft.</span></p>':
   '<p class="event">Noch keine Profilkarte. Ohne Karte können andere dich nicht entdecken oder dir folgen.</p>');
  if(r&&me){var _fol=Object.keys(follows).filter(function(k){return k.split(">")[0]===me;}).length;
@@ -2558,7 +2560,7 @@ function renderFriends(){
   el("profileNickname").value=String(profile.display_name||"").split(" ")[0].slice(0,20);
  /* Verzeichnis */
  var groups=[["🧒 Kinder ab 11",function(c){return c.role==="kind";}],
-             ["🧑‍🏫 Team & Mitarbeiter",function(c){return isStaffRole(c.role);}],
+             ["🧑‍🏫 Team & ehrenamtliche Mitarbeiter",function(c){return isStaffRole(c.role);}],
              ["👨‍👩‍👧 Erwachsene",function(c){return isAdultRole(c.role);}]];
  var dirHtml=!r?empty("Nach Login und Freigabe erscheinen hier Profilkarten."):groups.map(function(g){
   var _q=el("friendsSearch")?el("friendsSearch").value.trim().toLowerCase():"";
@@ -2587,7 +2589,7 @@ function renderFriends(){
     '<button type="button" class="grey" data-faction="friend-block" data-id="'+esc(c.id)+'">🚫 Blockieren</button></div></div>';
   }).join("")+"</div>";
  }).join("");
- setHtml(el("friendsDirectory"),dirHtml||empty("Noch keine Profilkarten sichtbar. Erst eigene Profilkarte einreichen – Mitarbeiter geben Karten frei, dann erscheinen Leute hier."));
+ setHtml(el("friendsDirectory"),dirHtml||empty("Noch keine Profilkarten sichtbar. Erst eigene Profilkarte einreichen – Ehrenamtliche Mitarbeiter geben Karten frei, dann erscheinen Leute hier."));
  setHtml(el("blockedList"),blockedFriends().length?
   '<h4 class="area-group">🚫 Blockiert (auf diesem Gerät)</h4>'+blockedFriends().map(function(id){
    return '<div class="event">'+esc(friendAvatar(id,cards))+" <b>"+esc(friendName(id,cards))+"</b> "+
@@ -2620,7 +2622,7 @@ function renderFriends(){
     (p.author_id!==me&&!reacted?'<button type="button" class="pink" data-faction="friend-heart" data-id="'+esc(p.id)+'">❤️ Herz geben</button>':"")+
     (p.author_id!==me?'<button type="button" class="grey" data-faction="friend-report-post" data-id="'+esc(p.id)+'">🆘 Melden</button>':"")+
     "</div></div>";
-  },"Noch keine freigegebenen Beiträge. Schreib den ersten Beitrag – Mitarbeiter geben ihn frei."));
+  },"Noch keine freigegebenen Beiträge. Schreib den ersten Beitrag – Ehrenamtliche Mitarbeiter geben ihn frei."));
  /* Moderation / eigene Meldungen */
  if(isStaff()){
   var _prio={meldung:0,nachricht:1,profil:2,folgen:3,entfolgen:3,beitrag:4,reaktion:5};
@@ -2633,16 +2635,16 @@ function renderFriends(){
    " Folgen · ✏️ "+_cnt("beitrag")+" Beiträge · ❤️ "+_cnt("reaktion")+" Herzen. Meldungen stehen oben.</p>":"")+
    listHtml(pending,function(p){
    return '<div class="msg pending">'+friendDescribe(p,cards)+'<br><span class="small">'+esc(fmtDate(p.created_at))+"</span><br>"+
-    (p.author_id===me?'<span class="small">Dein eigener Eintrag – bitte anderen Mitarbeiter prüfen lassen.</span>':
+    (p.author_id===me?'<span class="small">Dein eigener Eintrag – bitte anderen Ehrenamtliche Mitarbeiter prüfen lassen.</span>':
      actionBtn("approve-friend",p.id,"✅ Freigeben","green")+actionBtn("reject-friend",p.id,"Ablehnen","grey"))+"</div>";
   },"Keine Einträge warten auf Freigabe. 🎉"));
  }else{
   var myReports=data.friend_posts.filter(function(p){
    return p.author_id===me&&friendParse(p).kind==="meldung";});
-  setHtml(el("friendModeration"),empty("Moderation nur für Mitarbeiter/Leitung.")+
+  setHtml(el("friendModeration"),empty("Moderation nur für ehrenamtliche Mitarbeiter/Leitung.")+
    (myReports.length?listHtml(myReports,function(p){
     return '<div class="msg'+(p.status==="pending"?" pending":"")+'">🆘 Deine Meldung · '+
-     (p.status==="pending"?"⏳ Mitarbeiter schauen sie an":p.status==="approved"?"✅ Mitarbeiter haben sie gesehen":"geschlossen")+
+     (p.status==="pending"?"⏳ Ehrenamtliche Mitarbeiter schauen sie an":p.status==="approved"?"✅ Ehrenamtliche Mitarbeiter haben sie gesehen":"geschlossen")+
      "<br>"+esc(friendParse(p).data.text||"")+"</div>";},""):""));
  }
 }
@@ -2663,7 +2665,7 @@ document.addEventListener("click",function(ev){
   var bad=friendTextProblem(nick+" "+interests);if(bad)return el("profileCardInfo").textContent=bad;
   b.disabled=true;
   friendInsert("PROFIL",{avatar:el("profileAvatar").value,nick:nick.slice(0,20),interests:interests.slice(0,60)},
-   "profileCardInfo",isStaff()?"Profilkarte sichtbar.":"Profilkarte eingereicht. Mitarbeiter geben sie frei.")
+   "profileCardInfo",isStaff()?"Profilkarte sichtbar.":"Profilkarte eingereicht. Ehrenamtliche Mitarbeiter geben sie frei.")
   .then(function(){b.disabled=false;});
   return;
  }
@@ -2678,10 +2680,10 @@ document.addEventListener("click",function(ev){
   if(!tc||!friendCanMessage(role(),tc.role))return el("kidMsgInfo").textContent="An diese Person darfst du hier nicht schreiben. Kinder schreiben nur an Kinder ab 11 und ans Team; Erwachsene nicht an Kinder.";
   if(!friendChatEligible(role(),uid(),tc,friendFollows()))
    return el("kidMsgInfo").textContent=friendChatWaitReason(role(),uid(),tc,friendFollows())||
-    "Chat geht erst nach gegenseitigem Folgen und Mitarbeiter-Freigabe.";
+    "Chat geht erst nach gegenseitigem Folgen und Freigabe durch ehrenamtliche Mitarbeiter.";
   b.disabled=true;
   friendInsert("NACHRICHT",{to:target,text:text.slice(0,200)},"kidMsgInfo",
-   "Nachricht eingereicht. Ein Mitarbeiter prüft sie vorher – keine private Nachricht.",true)
+   "Nachricht eingereicht. Ein ehrenamtlicher Mitarbeiter prüft sie vorher – keine private Nachricht.",true)
   .then(function(ok){b.disabled=false;if(ok){el("kidMsgText").value="";waCharCount();}});
   return;
  }
@@ -2691,7 +2693,7 @@ document.addEventListener("click",function(ev){
   if(!rt)return el("reportInfo").textContent="Bitte kurz beschreiben, was passiert ist.";
   b.disabled=true;
   friendInsert("MELDUNG",{text:rt.slice(0,300)},"reportInfo",
-   "Danke, Meldung ist bei den Mitarbeitern. Sprich im Club auch direkt mit einem Mitarbeiter.",true)
+   "Danke, Meldung ist bei den ehrenamtlichen Mitarbeitern. Sprich im Club auch direkt mit einem ehrenamtlichen Mitarbeiter.",true)
   .then(function(ok){b.disabled=false;if(ok)el("reportText").value="";});
   return;
  }
@@ -2699,7 +2701,7 @@ document.addEventListener("click",function(ev){
   if(!needApproved("reportInfo"))return;
   b.disabled=true;
   friendInsert("MELDUNG",{text:"Eltern/Betreuer "+profile.display_name+" bittet um Prüfung/Pause der Freunde-Aktivität des eigenen Kindes."},
-   "reportInfo","Anfrage ist bei den Mitarbeitern. Sie melden sich im Club.",true)
+   "reportInfo","Anfrage ist bei den ehrenamtlichen Mitarbeitern. Sie melden sich im Club.",true)
   .then(function(){b.disabled=false;});
   return;
  }
@@ -2724,7 +2726,7 @@ document.addEventListener("click",function(ev){
   scrollToAnchor("reportText");el("reportText").focus();return;}
  if(a==="friend-block"){
   if(!isBlocked(id)){blockedFriends().push(id);savePrefs();}
-  el("profileCardInfo").textContent="🚫 Blockiert: Du siehst diese Person hier nicht mehr. Sag im Club einem Mitarbeiter Bescheid, wenn etwas war.";
+  el("profileCardInfo").textContent="🚫 Blockiert: Du siehst diese Person hier nicht mehr. Sag im Club einem ehrenamtlichen Mitarbeiter Bescheid, wenn etwas war.";
   renderFriends();return;
  }
  if(a==="friend-unblock"){
@@ -2740,13 +2742,13 @@ document.addEventListener("click",function(ev){
   b.disabled=true;
   friendInsert(a==="friend-follow"?"FOLGEN":"ENTFOLGEN",{to:id},"profileCardInfo",
    isStaff()?(a==="friend-follow"?"Du folgst jetzt.":"Nicht mehr gefolgt."):
-   (a==="friend-follow"?"Folgen-Anfrage eingereicht. Mitarbeiter geben sie frei.":"Entfolgen eingereicht. Mitarbeiter geben es frei."))
+   (a==="friend-follow"?"Folgen-Anfrage eingereicht. Ehrenamtliche Mitarbeiter geben sie frei.":"Entfolgen eingereicht. Ehrenamtliche Mitarbeiter geben es frei."))
   .then(function(){b.disabled=false;});
  }else if(a==="friend-heart"){
   if(!needApproved("friendInfo"))return;
   b.disabled=true;
   friendInsert("REAKTION",{post:id},"friendInfo",
-   isStaff()?"Herz gegeben. ❤️":"Herz eingereicht. Mitarbeiter geben es frei. ❤️")
+   isStaff()?"Herz gegeben. ❤️":"Herz eingereicht. Ehrenamtliche Mitarbeiter geben es frei. ❤️")
   .then(function(){b.disabled=false;});
  }else if(a==="friend-message-to"){
   _waChatId=id;el("kidMsgInfo").textContent="";renderFriends();
