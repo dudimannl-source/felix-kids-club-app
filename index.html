@@ -13,7 +13,7 @@
 <main>
 <section id="home" class="active">
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
-<p class="small">Deine Ansicht richtet sich nach deiner Rolle in Supabase (Kind, Eltern, Betreuer, Mitarbeiter, Leitung).</p></div>
+<details class="more-tiles"><summary>➕ Alle Bereiche</summary><div id="allAreas" class="area-grid"></div></details></div>
 <div class="card" id="authCard"><h2 id="authTitle">🔐 Registrierung & Login</h2>
 <p class="small" id="authIntro"><b>Anmeldung mit E-Mail + Passwort (Supabase Auth).</b> Nach der Registrierung kommt eine <b>Bestätigungs-E-Mail</b> – bitte Link anklicken (auch Spam prüfen). Danach gibt die Leitung (Felix/Sybila/Dustin) dein Konto frei; bis dahin siehst du keine Daten. Kinderkonto erst ab 11, jüngere Kinder nur über Eltern.</p><p id="supaStatus" class="small" aria-live="polite"></p>
 <p id="sessionInfo" aria-live="polite"></p>
@@ -117,12 +117,16 @@
 <div class="card"><h2>🎂 <span data-i18n="birthdays">Geburtstagskalender</span></h2><label>Monat</label><select id="birthdayMonth"><option value="alle">Alle Monate</option></select><div id="birthdays"></div></div>
 </section>
 
-<section id="qrView"><div class="card"><h2>📷 QR-Check-in</h2>
-<p class="small">Code von der Clubkarte eingeben oder mit Kamera scannen (BarcodeDetector, falls Browser unterstützt; sonst manuell eingeben). Check-in setzt Anwesenheit und gibt 1 Stempel pro Tag. Nur Mitarbeiter/Admin.</p>
+<section id="qrView"><div class="card qr-card"><h2>📷 QR-Code scannen</h2>
+<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b> und bekommt automatisch <b>1 Emoji-Stempel</b> (max. 1 pro Tag). Nur Mitarbeiter/Leitung.</p>
+<button type="button" id="qrScan" class="green qr-scan-btn">📷 Clubkarte scannen</button>
+<video id="qrVideo" playsinline muted hidden></video>
+<p id="qrInfo" class="qr-info" aria-live="polite"></p>
+<div class="row"><button type="button" id="qrStop" class="grey">Scan stoppen</button></div>
+<details class="more-tiles"><summary>⌨️ Code von Hand eingeben</summary>
 <label>Clubkarten-Code</label><input id="qrCode" placeholder="z. B. FELIX-001" autocomplete="off">
-<div class="row"><button type="button" id="qrCheckin" class="green">Check-in</button><button type="button" id="qrScan" class="secondary">Kamera-Scan starten</button><button type="button" id="qrStop" class="grey">Scan stoppen</button></div>
-<video id="qrVideo" playsinline muted hidden></video><p id="qrInfo" class="small" aria-live="polite"></p>
-<h3>Clubkarten-Codes</h3><div id="qrCodes"></div></div></section>
+<button type="button" id="qrCheckin" class="green">Anwesend + Stempel</button>
+<h3>Clubkarten-Codes</h3><div id="qrCodes"></div></details></div></section>
 
 <section id="chatView">
 <div class="card"><h2>💬 <span data-i18n="chat">Gruppen-Chat</span></h2>

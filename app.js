@@ -79,6 +79,9 @@ function refreshSession(){if(!session||!session.refresh_token)return Promise.res
 function childName(id){var c=data.children.filter(function(x){return x.id===id;})[0];return c?c.first_name:"Kind";}
 function profileName(id){var p=data.profiles.filter(function(x){return x.id===id;})[0];return p?p.display_name:"";}
 function stampsOf(id){var s=data.clubcard_stamps.filter(function(x){return x.child_id===id;})[0];return s?s.stamps||0:0;}
+var STAMP_EMOJIS=["⭐","🌈","🎈","⚽","🎨","🎵","🚀","🦁","🐼","🦊","🐸","🌻","🍎","🍓","🍦","⚡","🔥","💎","🎁","🏆","🎲","🧩","🎸","🚲","✈️","🌙","☀️","❤️","👑","🎉"];
+function stampEmoji(n){return STAMP_EMOJIS[Math.max(1,Math.min(30,n))-1];}
+function stampRow(n){var h='<div class="stamp-row" aria-label="'+n+' von 30 Stempeln">';for(var i=1;i<=30;i++)h+='<span class="stamp-mini'+(i<=n?" on":"")+'" title="Stempel '+i+'">'+(i<=n?stampEmoji(i):"·")+"</span>";return h+"</div>";}
 
 var NAV_BY_ROLE={
  kind:["home","teamView","eventsView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
@@ -94,11 +97,11 @@ var TILES={
  kind:[["⭐","Meine Clubkarte","cardView","stamps"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
  eltern:[["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"]],
  betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"]],
- monika:[["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
- micha:[["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["📷","QR-Check-in","qrView","qrCodes"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["🛡️","Freigaben","home","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
-TILES.mitarbeiter=[["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
-TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR-Check-in","qrView","qrCodes"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
+ monika:[["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"]["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
+ micha:[["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"]["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
+ admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","home","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
+TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
+TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
 var AREA_SEARCH=[
@@ -211,6 +214,12 @@ function render(){
   (myTiles.length>4?'<details class="more-tiles"><summary>➕ Weitere Bereiche ('+(myTiles.length-4)+')</summary><div class="tiles tiles-more">'+myTiles.slice(4).map(function(t){return tileBtn(t," tile-small");}).join("")+"</div></details>":""))
   :empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
  var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
+ var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
+ allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
+ var allBox=el("allAreas");
+ if(allBox){var labels={teamView:"🧑‍🤝‍🧑 Team",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",eventsView:"📅 Termine",chatView:"💬 Chat",settingsView:"⚙️ Einstellungen"};
+  var views=(r?NAV_BY_ROLE[r]:["teamView","settingsView"]).filter(function(v){return v!=="home";});
+  setHtml(allBox,views.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Supabase verbunden. Bitte einloggen oder registrieren.");
@@ -219,6 +228,8 @@ function render(){
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
  el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
  el("authIntro").hidden=loggedIn;
+ el("supaStatus").hidden=approved;
+ el("authCard").classList.toggle("account-compact",approved);
  el("authForms").hidden=loggedIn;
  el("logoutRow").hidden=!loggedIn;
  el("accountsSection").hidden=!approved||!isStaff();
@@ -384,7 +395,7 @@ function renderCard(){
  if(!c){el("stampText").textContent="Noch kein Kind eingetragen.";el("stamps").innerHTML="";el("giftBox").innerHTML="";el("giftTasks").innerHTML="";el("giftStatus").innerHTML="";el("giftLog").innerHTML=empty("Noch keine Einträge.");return;}
  var n=stampsOf(c.id);
  setHtml(el("stampText"),"<b>"+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+(c.clubcard_code?" · "+esc(c.clubcard_code):""));
- var html="";for(var i=1;i<=30;i++)html+='<div class="stamp'+(i<=n?" on":"")+'">'+(i<=n?"⭐":i)+"</div>";
+ var html="";for(var i=1;i<=30;i++)html+='<div class="stamp'+(i<=n?" on":"")+'" title="Stempel '+i+'">'+(i<=n?stampEmoji(i):i)+"</div>";
  setHtml(el("stamps"),html);
  setHtml(el("giftBox"),n>=30?'<p class="gift">🎁 30 Stempel erreicht! Geschenk wird vorbereitet.</p>':"");
  var reqs=data.gift_requests.filter(function(g){return g.child_id===c.id;});
@@ -685,21 +696,42 @@ function handleAuthRedirect(){
 }
 /* ---------- Aktionen ---------- */
 function checkin(childId,infoId){
- if(!needApproved(infoId))return;
- if(!isStaff()){if(infoId)el(infoId).textContent="Check-in/Stempel nur durch Mitarbeiter/Leitung.";return;}
+ if(!needApproved(infoId))return Promise.resolve(false);
+ if(!isStaff()){if(infoId)el(infoId).textContent="Check-in/Stempel nur durch Mitarbeiter/Leitung.";return Promise.resolve(false);}
+ var child=data.children.filter(function(c){return c.id===childId;})[0];
+ var name=child?child.first_name:"Kind";
  if(data.attendance.some(function(a){return a.child_id===childId&&a.visit_date===today();})){
-  if(infoId)el(infoId).textContent="Heute schon eingecheckt – kein zweiter Stempel am selben Tag.";return;}
- insert("attendance",{child_id:childId,visit_date:today(),checked_by:uid(),source:"app"})
+  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 "+stampEmoji(Math.max(1,stampsOf(childId)))+")";
+  return Promise.resolve(false);}
+ var next=Math.min(30,stampsOf(childId)+1);
+ return insert("attendance",{child_id:childId,visit_date:today(),checked_by:uid(),source:"qr-scan"})
  .then(function(){
-  var cur=stampsOf(childId),next=Math.min(30,cur+1);
   return upsert("clubcard_stamps",{child_id:childId,stamps:next,last_stamp_date:today(),updated_by:uid(),updated_at:new Date().toISOString()},"child_id")
   .then(function(){
    if(next>=30&&!data.gift_requests.some(function(g){return g.child_id===childId&&g.status!=="uebergeben";}))
     return insert("gift_requests",{child_id:childId,status:"offen",assigned_to:"Felix"}).catch(function(){});
   });
  })
- .then(function(){if(infoId)el(infoId).textContent="Check-in gespeichert: Anwesenheit + 1 Stempel.";return loadAll();})
- .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);});
+ .then(function(){
+  if(navigator.vibrate)navigator.vibrate(120);
+  if(infoId)el(infoId).innerHTML="✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmoji(next)+"</span> Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"");
+  return loadAll().then(function(){return true;});
+ })
+ .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);return false;});
+}
+function parseClubCode(raw){
+ var s=String(raw||"").trim();
+ var m=s.match(/FELIX-[A-Za-z0-9-]+/i);if(m)return m[0].toUpperCase();
+ try{var u=new URL(s);var q=u.searchParams.get("code")||u.searchParams.get("clubcard")||u.searchParams.get("kind");if(q)return q.trim().toUpperCase();
+  var parts=u.pathname.split("/").filter(Boolean);if(parts.length)return decodeURIComponent(parts[parts.length-1]).toUpperCase();}catch(e){}
+ return s.replace(/\s+/g,"").toUpperCase();
+}
+function checkinByCode(raw,infoId){
+ var code=parseClubCode(raw);
+ var c=data.children.filter(function(x){return(x.clubcard_code||"").toUpperCase()===code;})[0];
+ if(!c){if(infoId)el(infoId).innerHTML="❌ Code <b>"+esc(code||"?")+"</b> nicht gefunden. Clubkarte prüfen oder Kind erst eintragen lassen.";return Promise.resolve(false);}
+ el("qrCode").value=code;
+ return checkin(c.id,infoId);
 }
 var _busyActions={};
 document.addEventListener("click",function(ev){
@@ -859,26 +891,53 @@ function bind(){
   .then(function(){el("careInfo").textContent="Gespeichert.";return loadAll();})
   .catch(function(e){el("careInfo").textContent=e.message;});
  });
- on("qrCheckin","click",function(){
-  var code=val("qrCode").toUpperCase();
-  var c=data.children.filter(function(x){return(x.clubcard_code||"").toUpperCase()===code;})[0];
-  if(!c)return el("qrInfo").textContent="Code nicht gefunden. Clubkarten-Code prüfen oder Kind erst eintragen lassen.";
-  checkin(c.id,"qrInfo");
- });
-
+ on("qrCheckin","click",function(){checkinByCode(val("qrCode"),"qrInfo");});
+ var qrBusy=false;
+ function qrFound(raw){
+  if(qrBusy)return;qrBusy=true;stopQr();
+  checkinByCode(raw,"qrInfo").then(function(){qrBusy=false;
+   var b=el("qrScan");if(b)b.textContent="📷 Nächstes Kind scannen";});
+ }
+ function loadJsQr(){
+  if(window.jsQR)return Promise.resolve(true);
+  return new Promise(function(resolve){
+   var s=document.createElement("script");
+   s.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+   s.onload=function(){resolve(!!window.jsQR);};
+   s.onerror=function(){resolve(false);};
+   document.head.appendChild(s);
+  });
+ }
  on("qrScan","click",function(){
+  if(!isStaff())return el("qrInfo").textContent="QR-Scan nur für Mitarbeiter/Leitung.";
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return el("qrInfo").textContent="Kamera wird von diesem Browser nicht unterstützt. Bitte Code manuell eingeben.";
-  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(stream){
-   qrStream=stream;var v=el("qrVideo");v.srcObject=stream;v.hidden=false;v.play();
-   el("qrInfo").textContent="Kamera läuft. QR-Code vor die Kamera halten …";
-   if("BarcodeDetector" in window){
-    var det=new BarcodeDetector({formats:["qr_code"]});
-    qrTimer=setInterval(function(){det.detect(v).then(function(codes){
-     if(codes&&codes[0]){var m=String(codes[0].rawValue).match(/FELIX-[A-Za-z0-9-]+/i);
-      el("qrCode").value=m?m[0].toUpperCase():codes[0].rawValue;stopQr();el("qrCheckin").click();}
-    }).catch(function(){});},600);
-   }else el("qrInfo").textContent="Kamera läuft, aber QR-Erkennung wird nicht unterstützt. Bitte Code manuell eingeben.";
-  }).catch(function(){el("qrInfo").textContent="Kamera-Zugriff abgelehnt. Bitte Code manuell eingeben.";});
+  el("qrInfo").textContent="Kamera startet …";
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}}).then(function(stream){
+   qrStream=stream;var v=el("qrVideo");v.srcObject=stream;v.hidden=false;
+   return v.play().then(function(){
+    el("qrInfo").textContent="📷 QR-Code auf der Clubkarte vor die Kamera halten … Anwesenheit + Stempel gehen automatisch.";
+    if("BarcodeDetector" in window){
+     var det=new BarcodeDetector({formats:["qr_code"]});
+     qrTimer=setInterval(function(){det.detect(v).then(function(codes){
+      if(codes&&codes[0])qrFound(codes[0].rawValue);
+     }).catch(function(){});},350);
+    }else{
+     loadJsQr().then(function(ok){
+      if(!ok){el("qrInfo").textContent="QR-Erkennung konnte nicht geladen werden (Internet prüfen). Bitte Code manuell eingeben.";return;}
+      var canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+      qrTimer=setInterval(function(){
+       if(!v.videoWidth)return;
+       canvas.width=v.videoWidth;canvas.height=v.videoHeight;
+       ctx.drawImage(v,0,0);
+       try{var img=ctx.getImageData(0,0,canvas.width,canvas.height);
+        var res=window.jsQR(img.data,img.width,img.height,{inversionAttempts:"dontInvert"});
+        if(res&&res.data)qrFound(res.data);
+       }catch(e){}
+      },350);
+     });
+    }
+   });
+  }).catch(function(){el("qrInfo").textContent="Kamera-Zugriff abgelehnt. Bitte Kamera erlauben oder Code manuell eingeben.";});
  });
  on("qrStop","click",stopQr);
  on("sendMsg","click",function(){
@@ -1272,7 +1331,7 @@ function renderMyStamps(){
   var n=stampsOf(c.id),pct=Math.round(n/30*100);
   return '<div class="event"><b>'+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+
    (n>=30?" · 🎁 Geschenk wird vorbereitet":" · noch "+(30-n)+" bis zum Geschenk")+
-   '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div></div>';
+   '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div>'+stampRow(n)+'</div>';
  },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila/Dustin) fragen.":"Noch keine Kinder eingetragen."));
 }
 /* --- Kalender ICS + Termin-Erinnerung --- */
