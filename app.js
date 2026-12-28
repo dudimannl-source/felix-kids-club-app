@@ -878,9 +878,13 @@ function doUpdate(table,id,patch,infoId,okText,key){
 function validEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||"");}
 function authInfo(t){el("authInfo").textContent=t;}
 
-/* --- Clubkarten-Foto (freiwillig, nur lokal auf diesem Geraet) ---
-   Kein Upload, nicht oeffentlich, nicht im Freunde-Profil.
-   Komprimiert max. 480px als JPEG in localStorage fuer Kartendruck. */
+/* --- Clubkarten-Foto (freiwillig, v49) ---
+   Erwachsene (Eltern, ehrenamtliche Mitarbeiter, Leitung, Betreuer,
+   Praktikanten): Foto wird mit Einwilligung im eigenen Profil
+   (profiles.photo_url, komprimiert max. 480px) gespeichert, damit
+   es auf jedem Geraet bei "Meine Clubkarte" steht. Nicht
+   oeffentlich, nicht im Freunde-Profil.
+   Kinder: Foto bleibt vorsichtig nur lokal auf diesem Geraet. */
 var regPhotoData="",cardPhotoData="";
 function compressPhoto(file,cb){
  if(!file)return cb("");
@@ -907,6 +911,29 @@ function legacyCardKey(key){
 }
 function loadLocalCardPhoto(key){
  try{return localStorage.getItem("felix-card-photo:"+key)||localStorage.getItem("felix-card-photo:"+legacyCardKey(key))||"";}catch(e){return "";}
+}
+function validCardPhoto(v){return /^(data:image\/(jpeg|png|webp);base64,|https:\/\/)/.test(String(v||""))?String(v):"";}
+function profileForCardCode(code){
+ if(!code)return null;
+ if(profile&&displayClubCode(profile)===code)return profile;
+ return (data.profiles||[]).filter(function(x){return displayClubCode(x)===code;})[0]||null;
+}
+function isOwnProfileCard(type,ownCode){
+ /* Nur die eigene Erwachsenen-Karte darf das eigene Profil-Foto
+    aendern. Kinder-Karten bleiben lokal. */
+ return !!(profile&&type!=="kind"&&ownCode&&displayClubCode(profile)===ownCode);
+}
+function saveOwnProfilePhoto(dataUrl){
+ if(!profile||!uid())return Promise.resolve(false);
+ var patch={photo_url:dataUrl||null,
+  card_photo_consent_at:dataUrl?new Date().toISOString():null};
+ return update("profiles",uid(),patch).then(function(r){
+  profile.photo_url=patch.photo_url;
+  profile.card_photo_consent_at=patch.card_photo_consent_at;
+  var mine=(data.profiles||[]).filter(function(x){return x.id===uid();})[0];
+  if(mine){mine.photo_url=patch.photo_url;mine.card_photo_consent_at=patch.card_photo_consent_at;}
+  return true;
+ });
 }
 /* Kontaktkarten-Angaben (Handy, Club-Telefon, WhatsApp, E-Mail,
    Website, Sprachen, Erreichbarkeit, Adresse, Notiz) nur lokal
@@ -2243,9 +2270,12 @@ function prefillClubcard(child,force){
  if(el("cardContactAddress"))el("cardContactAddress").value=savedContact?savedContact.address||"":"";
  if(el("cardContactNote"))el("cardContactNote").value=savedContact?savedContact.note||"":"";
  if(savedContact&&savedContact.area&&el("cardArea"))el("cardArea").value=savedContact.area;
- /* Foto: lokal gespeichertes Foto dieser Karte laden */
- cardPhotoData=loadLocalCardPhoto(cardPhotoKey(type,child,own));
- if(el("cardPhotoPreview"))el("cardPhotoPreview").innerHTML=cardPhotoData?'<img class="photo-preview-img" alt="Vorschau Clubkarten-Foto" src="'+cardPhotoData+'"><p class="small">Gespeichertes Foto nur auf diesem Gerät.</p>':"";
+ /* Foto: bei Erwachsenen zuerst fest gespeichertes Profil-Foto
+    (profiles.photo_url), sonst lokales Foto. Kinder nur lokal. */
+ var cardProfile=type==="kind"?null:profileForCardCode(own);
+ cardPhotoData=(cardProfile?validCardPhoto(cardProfile.photo_url):"")
+  ||loadLocalCardPhoto(cardPhotoKey(type,child,own));
+ if(el("cardPhotoPreview"))el("cardPhotoPreview").innerHTML=cardPhotoData?'<img class="photo-preview-img" alt="Vorschau Clubkarten-Foto" src="'+cardPhotoData+'"><p class="small">'+(cardProfile&&validCardPhoto(cardProfile.photo_url)?"Foto fest bei deiner Clubkarte gespeichert.":"Gespeichertes Foto nur auf diesem Gerät.")+"</p>":"";
  if(el("cardPhotoRemove"))el("cardPhotoRemove").hidden=!cardPhotoData;
  if(el("cardPhotoConsent"))el("cardPhotoConsent").checked=!!cardPhotoData;
  updateCardFieldVisibility();
@@ -2524,6 +2554,8 @@ function setupOwnClubcard(){
    if(el("cardArea")&&!el("cardArea").value)el("cardArea").value=dn==="sybila"?"2. Leitung":"Leitung & Geschenke";
   }
  }
+ if(!cardPhotoData&&type!=="kind")cardPhotoData=validCardPhoto(profile.photo_url);
+ if(cardPhotoData&&el("cardPhotoConsent"))el("cardPhotoConsent").checked=true;
  if(!cardPhotoData&&session&&session.user&&session.user.email){
   cardPhotoData=loadLocalCardPhoto("profile:"+String(session.user.email).toLowerCase())||"";
   if(cardPhotoData&&el("cardPhotoConsent"))el("cardPhotoConsent").checked=true;
@@ -2557,7 +2589,7 @@ function helpHtml(){
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
-  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange, QR = Kontaktkarte (vCard) mit Name, Felix Kids Club, Rolle/Bereich, Website, Clubadresse und Zeiten; Handy, Club-Telefon, WhatsApp, E-Mail, Sprachen und Erreichbarkeit nur freiwillig unter „Angaben / Foto ändern“ eintragen – wer scannt, sieht alle eingetragenen Angaben. Nur ausgefüllte Felder kommen in den QR, bei zu vielen Angaben warnt die App vor einem zu dichten QR-Code. Angaben bleiben nur auf dem Gerät. Codes: K01, E01, M01 usw. Foto freiwillig, nur auf dem Gerät."],
+  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange, QR = Kontaktkarte (vCard) mit Name, Felix Kids Club, Rolle/Bereich, Website, Clubadresse und Zeiten; Handy, Club-Telefon, WhatsApp, E-Mail, Sprachen und Erreichbarkeit nur freiwillig unter „Angaben / Foto ändern“ eintragen – wer scannt, sieht alle eingetragenen Angaben. Nur ausgefüllte Felder kommen in den QR, bei zu vielen Angaben warnt die App vor einem zu dichten QR-Code. Kontaktangaben bleiben nur auf dem Gerät. Codes: K01, E01, M01 usw. Foto freiwillig: bei Erwachsenen fest im eigenen Konto gespeichert, bei Kindern nur auf dem Gerät."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
   ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];
@@ -2788,15 +2820,21 @@ function bindFeatures(){
   compressPhoto(this.files&&this.files[0],function(data){
    if(data===null){el("cardPrintInfo").textContent="⚠️ Foto konnte nicht gelesen werden. Bitte anderes Bild wählen oder ohne Foto drucken.";return;}
    cardPhotoData=data||"";
-   el("cardPhotoPreview").innerHTML=cardPhotoData?'<img class="photo-preview-img" alt="Vorschau Clubkarten-Foto" src="'+cardPhotoData+'"><p class="small">Foto nur für diese Clubkarte, nur auf diesem Gerät. Bitte Einwilligungs-Häkchen setzen.</p>':"";
+   el("cardPhotoPreview").innerHTML=cardPhotoData?'<img class="photo-preview-img" alt="Vorschau Clubkarten-Foto" src="'+cardPhotoData+'"><p class="small">Foto nur für diese Clubkarte, nicht öffentlich. Bei deiner eigenen Karte wird es fest im Konto gespeichert (Kinder: nur auf diesem Gerät). Bitte Einwilligungs-Häkchen setzen.</p>':"";
    el("cardPhotoRemove").hidden=!cardPhotoData;
    drawQrAusweis(selectedChild("ausweisChild"));
   });
  });
  on("cardPhotoRemove","click",function(){
+  var type=cardType(),own=val("cardOwnCode");
   cardPhotoData="";el("cardPhoto").value="";el("cardPhotoPreview").innerHTML="";
   el("cardPhotoConsent").checked=false;this.hidden=true;
-  saveLocalCardPhoto(cardPhotoKey(cardType(),selectedChild("ausweisChild"),val("cardOwnCode")),"");
+  saveLocalCardPhoto(cardPhotoKey(type,selectedChild("ausweisChild"),own),"");
+  if(isOwnProfileCard(type,own)){
+   saveOwnProfilePhoto("").then(function(){
+    el("cardPrintInfo").textContent="Foto entfernt – auch aus deinem Konto gelöscht.";
+   }).catch(function(e){el("cardPrintInfo").textContent="Foto hier entfernt. Im Konto löschen ging nicht: "+e.message;});
+  }
   drawQrAusweis(selectedChild("ausweisChild"));
  });
  on("ausweisBtn","click",function(){drawQrAusweis(selectedChild("ausweisChild"));});
@@ -2819,6 +2857,17 @@ function bindFeatures(){
   saveLocalCardPhoto(cardPhotoKey(type,c,val("cardOwnCode")),cardPhotoData);
   saveCurrentCardContact(type,c,val("cardOwnCode"));
   if(type!=="kind"){
+   if(isOwnProfileCard(type,val("cardOwnCode"))){
+    el("cardPrintInfo").textContent="Foto wird fest bei deiner Clubkarte gespeichert …";
+    saveOwnProfilePhoto(cardPhotoData).then(function(){
+     el("cardPrintInfo").textContent=cardPhotoData?"Gespeichert: Dein Foto steht jetzt fest bei deiner Clubkarte und ist auf jedem Gerät da. Kontaktangaben bleiben nur auf diesem Gerät.":"Gespeichert auf diesem Gerät (ohne Foto). Kontaktangaben werden nicht hochgeladen.";
+     drawQrAusweis(c);
+    }).catch(function(e){
+     el("cardPrintInfo").textContent="Foto nur auf diesem Gerät gespeichert. Fest im Konto ging noch nicht ("+e.message+") – bitte Leitung/Co-Leitung Bescheid geben.";
+     drawQrAusweis(c);
+    });
+    return;
+   }
    el("cardPrintInfo").textContent="Gespeichert auf diesem Gerät"+(cardPhotoData?" (inkl. Foto nur für diese Karte)":"")+". Kontaktangaben werden nicht hochgeladen. Wer den QR scannt, sieht alle eingetragenen Angaben. Code wird automatisch bei der Registrierung vergeben.";
    drawQrAusweis(c);return;
   }
