@@ -430,12 +430,12 @@ body.role-kind .wa-chat-top b{font-size:19px}
 .cc-wrap{width:min(560px,96vw)}
 .cc-wrap>.side-label{font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#e65100;margin:0 0 6px 4px;text-align:left}
 .clubcard-side{width:100%;aspect-ratio:100/60;padding:0;background:#fff!important;color:#263238!important;border:3px solid var(--cc-border,#ff8a00)!important;border-radius:22px;text-align:left;justify-content:flex-start}
-.cc-head{background:var(--cc,#ff8a00);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 18px;flex:0 0 25%;min-height:0;overflow:hidden;box-sizing:border-box}
+.cc-head{background:var(--cc,#ff8a00);color:var(--cc-fg,#fff);display:flex;align-items:center;gap:14px;padding:8px 18px;flex:0 0 25%;min-height:0;overflow:hidden;box-sizing:border-box}
 .clubcard-side .cc-logo{width:96px;height:auto;max-height:82%;object-fit:contain;background:#fff;border-radius:10px;padding:4px 7px;margin:0;flex:0 0 auto;box-sizing:border-box}
 .cc-head-text{min-width:0;flex:1}
 .cc-club{font-size:clamp(17px,4.2vw,28px);overflow:hidden;text-overflow:ellipsis;font-weight:900;line-height:1.18;white-space:nowrap}
 .cc-subtitle{font-size:clamp(12px,2.8vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;margin-top:3px}
-.cc-code-chip{font-weight:900;border:2px solid #fff;border-radius:999px;padding:4px 11px;white-space:nowrap;font-size:14px}
+.cc-code-chip{font-weight:900;border:2px solid currentColor;border-radius:999px;padding:4px 11px;white-space:nowrap;font-size:14px}
 .cc-body{flex:1;display:flex;align-items:center;gap:18px;padding:14px 24px;box-sizing:border-box;min-height:0}
 .cc-main{flex:1;min-width:0}
 .clubcard-front-name{font-size:clamp(23px,5.4vw,34px);font-weight:900;line-height:1.08;word-break:break-word;margin-bottom:8px}
@@ -492,3 +492,6 @@ body.role-kind .wa-chat-top b{font-size:19px}
  .cc-back-staff.cc-back-xdense .cc-back-lines{font-size:9.1px}
  .cc-back-staff .clubcard-back-code{font-size:15px}
 }
+
+/* v47 Kontrast Kopfbalken Clubkarte */
+.cc-junge-u12{--cc-fg:#0d2f4d}.cc-mitarbeiter{--cc-fg:#2b1600}.cc-praktikant{--cc-fg:#4e2600}

@@ -30,6 +30,13 @@ function isDustin(){return isDustinProfile(profile);}
 /* Dustin ist KEINE Leitung: Co-Leitung / ehrenamtlicher Mitarbeiter.
    Nur Felix (Leitung) und Sybila (2. Leitung) sind Leitung.
    Dustins Admin-Rechte zum Freigeben bleiben bestehen. */
+function displayRoleFor(name,r){
+ var dn=String(name||"").trim().toLowerCase();
+ if(dn==="dustin")return "Co-Leitung / ehrenamtlicher Mitarbeiter (Admin-Rechte)";
+ if(r==="admin"&&dn==="sybila")return "2. Leitung / Admin";
+ if(r==="admin"&&dn==="felix")return "Leitung / Admin";
+ return roleName(r);
+}
 function displayRoleName(p){
  if(!p)return "Nicht eingeloggt";
  if(isDustinProfile(p))return "Co-Leitung / ehrenamtlicher Mitarbeiter (Admin-Rechte)";
@@ -287,7 +294,7 @@ var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubka
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
  monika:["Hallo Monika","Nachhilfe-Anfragen stehen vorne. Zuständig: Monika."],
  micha:["Hallo Micha","Organisation, Termine und Aufgaben stehen vorne. Zuständig: Micha."],
- admin:["Leitung / Admin","Freigaben, Geschenke, Berichte und Team für Felix und Sybila (Leitung) und Dustin (Co-Leitung)."]};
+ admin:["Leitung / Co-Leitung","Freigaben, Geschenke, Berichte und Team. Leitung: Felix und Sybila. Co-Leitung: Dustin."]};
 GREET.mitarbeiter=["Ehrenamtliche/r Mitarbeiter/in","Alle Mitarbeiter im Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Moderation."];
 GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne. Zuständig: Yvonne."];
 GREET.ehrenamt=GREET.mitarbeiter;GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
@@ -408,7 +415,7 @@ function render(){
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Die App ist gerade nicht verfügbar.":
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+displayRoleName(profile):"nicht gefunden – Leitung fragen")):"☁️ Felix Kids Club App bereit. Bitte einloggen oder registrieren.");
- setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+(!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
+ setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+") · Status: <b>"+esc({approved:"freigegeben",pending:"wartet auf Freigabe",rejected:"abgelehnt/gesperrt"}[profile.status]||profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+(!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
  el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
@@ -456,7 +463,7 @@ function renderAccounts(){
    var consentLine="";
    if(p.role==="kind"){
     var approxAge=p.birth_year?new Date().getFullYear()-p.birth_year:null;
-    if(p.parent_consent_at)consentLine="<br>✅ Elternzustimmung angegeben"+(p.parent_name?" von "+esc(p.parent_name):"")+(p.parent_email?" ("+esc(p.parent_email)+")":"")+" – vor Freigabe prüfen.";
+    if(p.parent_consent_at)consentLine="<br>✅ Elternzustimmung angegeben"+(isAdmin()&&p.parent_name?" von "+esc(p.parent_name):"")+(isAdmin()&&p.parent_email?" ("+esc(p.parent_email)+")":"")+" – vor Freigabe prüfen."+(isAdmin()?"":" (Details sieht nur Leitung/Co-Leitung)");
     else if(approxAge===null||approxAge<16)consentLine="<br>⚠️ <b>Elternzustimmung fehlt / nicht angegeben</b>"+(approxAge!==null?" (ca. "+approxAge+" Jahre)":" (Alter unbekannt)")+" – unter 16 nur mit geprüfter Elternzustimmung freigeben.";
     else consentLine="<br>ℹ️ Ca. "+approxAge+" Jahre – ab 16 keine Elternzustimmung nötig.";
    }
@@ -527,7 +534,7 @@ function fillProfileSelect(id,roleFilter){
  var sel=el(id);if(!sel)return;var cur=sel.value;
  var rows=data.profiles.filter(function(p){return p.status==="approved"&&(!roleFilter||p.role===roleFilter);});
  sel.innerHTML='<option value="">Nicht verknüpft</option>'+rows.map(function(p){
-  return '<option value="'+esc(p.id)+'">'+esc(p.display_name)+" ("+esc(roleName(p.role))+")</option>";}).join("");
+  return '<option value="'+esc(p.id)+'">'+esc(p.display_name)+" ("+esc(displayRoleName(p))+")</option>";}).join("");
  if(cur)sel.value=cur;
 }
 function renderMembers(){
@@ -537,7 +544,7 @@ function renderMembers(){
   "Du siehst nur dein eigenes Profil. Jüngere Kinder nur über Eltern.";
  var q=(el("memberSearch").value||"").toLowerCase(),f=el("memberFilter").value;
  var rows=data.children.filter(function(c){
-  if(q&&c.first_name.toLowerCase().indexOf(q)<0)return false;
+  if(q&&String(c.first_name||"").toLowerCase().indexOf(q)<0)return false;
   var age=ageOf(c);
   if(f==="u11"&&!(age!==null&&age<11))return false;
   if(f==="ab11"&&!(age!==null&&age>=11))return false;
@@ -613,7 +620,7 @@ function renderChat(){
    actionBtn("approve-msg",m.id,"Freigeben","green")+actionBtn("reject-msg",m.id,"Ablehnen","grey")+"</div>";
  },"Keine Nachrichten warten auf Freigabe."):empty("Moderation nur für ehrenamtliche Mitarbeiter/Leitung.");
 }
-function selectedChild(id){var v=el(id)&&el(id).value;return data.children.filter(function(c){return c.id===v;})[0]||data.children[0]||null;}
+function selectedChild(id){var v=el(id)&&el(id).value;return data.children.filter(function(c){return c.id===v;})[0]||null;}
 function renderCard(){
  renderTodayStamp();
  var c=selectedChild("cardChild");
@@ -800,11 +807,12 @@ function renderDiscover(){
  quizRender("languageQuestion","languageOptions","languageInfo",LANG_Q,langIdx,"lang-answer");
  quizRender("rightsQuestion","rightsOptions","rightsInfo",RIGHTS_Q,rightsIdx,"rights-answer");
  if(!mathA)newMath();
- var fbAvg=data.parent_feedback.length?(data.parent_feedback.reduce(function(a,f){return a+((String(f.rating||"").match(/⭐/g)||[]).length);},0)/data.parent_feedback.length):0;
+ var fbRows=data.parent_feedback.filter(function(f){return /⭐/.test(String(f.rating||""));});
+ var fbAvg=fbRows.length?(fbRows.reduce(function(a,f){return a+((String(f.rating||"").match(/⭐/g)||[]).length);},0)/fbRows.length):0;
  simpleList("feedbackList",isStaff()?data.parent_feedback:[],function(f){
   return '<div class="event">'+esc(f.rating||"")+"<br>"+esc(f.body)+"</div>";
  },isStaff()?"Noch kein Eltern-Feedback.":"Feedback sehen nur ehrenamtliche Mitarbeiter/Leitung.");
- if(isStaff()&&data.parent_feedback.length&&el("feedbackList"))el("feedbackList").innerHTML='<p class="event">⭐ Durchschnitt: '+fbAvg.toFixed(1)+" von 5 Sternen ("+data.parent_feedback.length+" Bewertungen)</p>"+el("feedbackList").innerHTML;
+ if(isStaff()&&fbRows.length&&el("feedbackList"))el("feedbackList").innerHTML='<p class="event">⭐ Durchschnitt: '+fbAvg.toFixed(1)+" von 5 Sternen ("+fbRows.length+" Bewertungen)</p>"+el("feedbackList").innerHTML;
  el("volunteerTasks").innerHTML=["📚 Nachhilfe","🍳 Küche","⚽ Sport","🎨 Kreativ","🚌 Ausflüge"].map(function(t){return '<span class="badge">'+esc(t)+"</span>";}).join("");
  simpleList("volunteerList",isStaff()?data.volunteer_requests:[],function(v){
   return '<div class="event"><b>'+esc(v.display_name)+"</b> · "+esc(v.task)+" · "+esc(v.available_times)+" · "+esc(v.status)+
@@ -987,7 +995,7 @@ function login(){
   if(!profile)authInfo("Eingeloggt, aber kein Profil gefunden. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren.");
   else if(profile.status==="pending")authInfo("Eingeloggt. Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin. Du siehst noch keine Daten.");
   else if(profile.status==="rejected")authInfo("Dein Konto ist gesperrt/abgelehnt. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.");
-  else authInfo("Willkommen, "+profile.display_name+"! Rolle: "+roleName(profile.role)+".");
+  else authInfo("Willkommen, "+profile.display_name+"! Rolle: "+displayRoleName(profile)+".");
  })
  .catch(function(e){authInfo(/invalid login|invalid credentials/i.test(e.message)?"E-Mail oder Passwort falsch – oder E-Mail noch nicht bestätigt. Bitte Bestätigungs-Link in der E-Mail anklicken.":e.message);});
 }
@@ -1175,10 +1183,10 @@ document.addEventListener("click",function(ev){
   "approve-wish":function(){doUpdate("wish_box",id,{status:"approved",moderated_by:uid()},"wishInfo","Wunsch freigegeben.");},
   "reject-wish":function(){doUpdate("wish_box",id,{status:"rejected",moderated_by:uid()},"wishInfo","Wunsch abgelehnt.");},
   "approve-friend":function(){var fp=data.friend_posts.filter(function(x){return x.id===id;})[0];
-    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Ehrenamtliche Mitarbeiter prüfen lassen.";
+    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen ehrenamtlichen Mitarbeiter prüfen lassen.";
     doUpdate("friend_posts",id,{status:"approved",moderated_by:uid()},"friendInfo","Freigegeben.");},
   "reject-friend":function(){var fp=data.friend_posts.filter(function(x){return x.id===id;})[0];
-    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen Ehrenamtliche Mitarbeiter prüfen lassen.";
+    if(fp&&fp.author_id===uid())return el("friendInfo").textContent="Eigenen Eintrag bitte von einem anderen ehrenamtlichen Mitarbeiter prüfen lassen.";
     doUpdate("friend_posts",id,{status:"rejected",moderated_by:uid()},"friendInfo","Abgelehnt.");},
   "join-tournament":function(){var c=selectedChild("helpChild");if(!c)return alert("Noch kein Kind eingetragen.");
     doInsert("tournament_registrations",{tournament_id:id,child_id:c.id,profile_id:uid()},"tournamentInfo","Anmeldung gespeichert.");},
@@ -1264,10 +1272,10 @@ function bind(){
    if((a[0]+" "+a[3]).toLowerCase().indexOf(q)>=0)hits.push([a[0],a[1],a[2]]);
   });
   if(!role()){box.innerHTML=hits.length?hits.slice(0,10).map(function(h){return '<button type="button" class="result" data-goto="'+h[1]+'"'+(h[2]?' data-anchor="'+h[2]+'"':"")+">"+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer.");return;}
-  data.children.forEach(function(c){if(c.first_name.toLowerCase().indexOf(q)>=0)hits.push(["👥 "+c.first_name,"membersView"]);});
-  data.events.forEach(function(e){if(e.title.toLowerCase().indexOf(q)>=0)hits.push(["📅 "+e.title,"eventsView"]);});
-  if(isStaff()){data.staff_tasks.forEach(function(t){if(t.task.toLowerCase().indexOf(q)>=0)hits.push(["✅ "+t.task,"moreView"]);});
-  data.documents.forEach(function(d){if(d.title.toLowerCase().indexOf(q)>=0)hits.push(["📄 "+d.title,"moreView"]);});}
+  data.children.forEach(function(c){if(String(c.first_name||"").toLowerCase().indexOf(q)>=0)hits.push(["👥 "+c.first_name,"membersView"]);});
+  data.events.forEach(function(e){if(String(e.title||"").toLowerCase().indexOf(q)>=0)hits.push(["📅 "+e.title,"eventsView"]);});
+  if(isStaff()){data.staff_tasks.forEach(function(t){if(String(t.task||"").toLowerCase().indexOf(q)>=0)hits.push(["✅ "+t.task,"moreView"]);});
+  data.documents.forEach(function(d){if(String(d.title||"").toLowerCase().indexOf(q)>=0)hits.push(["📄 "+d.title,"moreView"]);});}
   box.innerHTML=hits.length?hits.slice(0,10).map(function(h){return '<button type="button" class="result" data-goto="'+h[1]+'"'+(h[2]?' data-anchor="'+h[2]+'"':"")+">"+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer.");
  });
  on("memberSearch","input",renderMembers);on("memberFilter","change",renderMembers);
@@ -1519,7 +1527,7 @@ function bind(){
  on("darkToggle","change",function(){prefs.dark=this.checked;savePrefs();render();});
  on("largeToggle","change",function(){prefs.large=this.checked;savePrefs();render();});
  on("exportJson","click",function(){
-  if(!isAdmin())return el("backupInfo").textContent="Export nur für Leitung.";
+  if(!isAdmin())return el("backupInfo").textContent="Export nur für Leitung (Felix/Sybila) und Co-Leitung Dustin.";
   download("felix-export.json",JSON.stringify(data,null,2),"application/json");
   el("backupInfo").textContent="Export erstellt (nur Daten, die deine Rolle sehen darf).";});
  on("exportCsv","click",function(){
@@ -1601,8 +1609,8 @@ function bind(){
   Promise.all(["index.html","styles.css","config.js","app.js"].map(function(f){
    return fetch(f).then(function(r){if(!r.ok)throw new Error(f);return r.text();});}))
   .then(function(p){
-   var html=p[0].replace('<link rel="stylesheet" href="styles.css">',"<style>\n"+p[1]+"\n</style>")
-    .replace('<script src="config.js"><\/script><script src="app.js"><\/script>',
+   var html=p[0].replace(/<link rel="stylesheet" href="styles\.css[^"]*">/,"<style>\n"+p[1]+"\n</style>")
+    .replace(/<script src="config\.js[^"]*"><\/script><script src="app\.js[^"]*"><\/script>/,
      "<script>\n"+p[2]+"\n<\/script><script>\n"+p[3]+"\n<\/script>");
    download("felix-kids-club-app.html",html,"text/html;charset=utf-8");
    el("installInfo").textContent="App-Datei heruntergeladen. Für echte Installation bitte den HTTPS-Link in Chrome/Safari öffnen.";
@@ -2138,16 +2146,16 @@ function parentPhoneOf(child){
    M01, B01, P01, L01.
    Alte Kind01-/Felixkidsclub01-Codes werden als K01 erkannt. */
 var CARD_COLORS={
- "junge-u12":{bg:"#bfe6fb",border:"#42a5f5",fg:"#0d2f4d",head:"#42a5f5",headFg:"#ffffff",label:"Hellblau · Junge unter 12"},
+ "junge-u12":{bg:"#bfe6fb",border:"#42a5f5",fg:"#0d2f4d",head:"#42a5f5",headFg:"#0d2f4d",label:"Hellblau · Junge unter 12"},
  "junge-ab12":{bg:"#123a7a",border:"#0b2450",fg:"#ffffff",head:"#123a7a",headFg:"#ffffff",label:"Dunkelblau · Junge ab 12"},
  "maedchen-u12":{bg:"#ffd1e8",border:"#ec407a",fg:"#5c1031",head:"#ec407a",headFg:"#ffffff",label:"Pink · Mädchen unter 12"},
  "maedchen-ab12":{bg:"#c62828",border:"#7f1414",fg:"#ffffff",head:"#c62828",headFg:"#ffffff",label:"Rot · Mädchen ab 12"},
  "neutral":{bg:"#b2dfdb",border:"#00897b",fg:"#063f39",head:"#00897b",headFg:"#ffffff",label:"Türkis · neutral"},
  "eltern":{bg:"#14532d",border:"#0a2e18",fg:"#ffffff",head:"#14532d",headFg:"#ffffff",label:"Dunkelgrün · Eltern"},
- "mitarbeiter":{bg:"#ff8a00",border:"#e65100",fg:"#2b1600",head:"#ff8a00",headFg:"#ffffff",label:"Orange · ehrenamtliche Mitarbeiter"},
+ "mitarbeiter":{bg:"#ff8a00",border:"#e65100",fg:"#2b1600",head:"#ff8a00",headFg:"#2b1600",label:"Orange · ehrenamtliche Mitarbeiter"},
  "leitung":{bg:"#263238",border:"#ff8a00",fg:"#ffffff",head:"#263238",headFg:"#ffffff",label:"Dunkel + Orange · Leitung"},
  "betreuer":{bg:"#00695c",border:"#003d33",fg:"#ffffff",head:"#00695c",headFg:"#ffffff",label:"Dunkel-Türkis · Betreuer"},
- "praktikant":{bg:"#ffe0b2",border:"#fb8c00",fg:"#4e2600",head:"#fb8c00",headFg:"#ffffff",label:"Hellorange · Praktikant"}};
+ "praktikant":{bg:"#ffe0b2",border:"#fb8c00",fg:"#4e2600",head:"#fb8c00",headFg:"#4e2600",label:"Hellorange · Praktikant"}};
 function ageFromBirthDate(v){
  var b=parseBirthDate(v);if(!b)return null;
  var now=new Date(),age=now.getFullYear()-b.year;
@@ -2483,16 +2491,15 @@ function ownChildForCard(type){
  var kids=data.children||[];
  if(type==="kind"){
   return kids.filter(function(c){return c.child_profile_id===profile.id;})[0]
-   ||kids[0]
    ||{id:"profile:"+profile.id,first_name:splitName(profile.display_name).first,last_name:profile.last_name||splitName(profile.display_name).last,birth_year:profile.birth_year||null,clubcard_code:profile.clubcard_code||"",card_design:profile.card_design||"neutral",parent_phone:""};
  }
- if(type==="eltern")return kids.filter(function(c){return c.parent_id===profile.id;})[0]||kids[0]||null;
+ if(type==="eltern")return kids.filter(function(c){return c.parent_id===profile.id;})[0]||null;
  if(type==="betreuer"){
   var care=(data.child_care_info||[]).filter(function(x){return x.caregiver_profile_id===profile.id;})[0];
-  if(care)return kids.filter(function(c){return c.id===care.child_id;})[0]||kids[0]||null;
-  return kids[0]||null;
+  if(care)return kids.filter(function(c){return c.id===care.child_id;})[0]||null;
+  return null;
  }
- return kids[0]||null;
+ return null;
 }
 function setupOwnClubcard(){
  if(!profile||profile.status!=="approved")return null;
@@ -2532,7 +2539,11 @@ function renderMyCard(){
   return;
  }
  var child=setupOwnClubcard();
- if(el("myCardInfo"))el("myCardInfo").innerHTML="Das ist deine eigene Clubkarte, <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+")"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+". Länglich, großes Logo vorne und hinten, Foto rechts.";
+ if(el("myCardInfo"))el("myCardInfo").innerHTML="Das ist deine eigene Clubkarte, <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+")"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+". Länglich, großes Logo vorne und hinten, Foto rechts.";
+ if((ownCardType()==="eltern"||ownCardType()==="betreuer")&&!child){
+  box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen – danach steht hier deine Clubkarte mit Kindname und Kind-Code.");
+  return;
+ }
  var d=drawQrAusweis(child,"myCardBox","myAusweisCanvas");
  if(!d&&box.innerHTML.indexOf("Bitte zuerst ein Kind")>=0)
   box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen – danach steht hier deine Eltern-Clubkarte mit Kindname und Kind-Code.");
@@ -2952,7 +2963,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=46").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=47").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -2973,7 +2984,7 @@ function exportSheets(){
  var dayTitle=function(id){var d=data.consultation_days.filter(function(x){return x.id===id;})[0];return d?d.title+" · "+d.scheduled_at:"";};
  return [
   {name:"Profile",rows:[["Name","Rolle","Status","Clubkarten-Code","Registriert","Freigegeben am"]].concat(
-   data.profiles.map(function(p){return[p.display_name,roleName(p.role),p.status,displayClubCode(p),fmtDate(p.created_at),fmtDate(p.approved_at)];}))},
+   data.profiles.map(function(p){return[p.display_name,displayRoleName(p),p.status,displayClubCode(p),fmtDate(p.created_at),fmtDate(p.approved_at)];}))},
   {name:"Kinder",rows:[["Vorname","Geburtsjahr","Clubkarten-Code","Fotoerlaubnis","Stempel","Eltern-Profil","Abholberechtigte","Notfallkontakt"]].concat(
    data.children.map(function(c){return[c.first_name,c.birth_year||"",childClubCode(c),c.photo_permission?"ja":"nein",stampsOf(c.id),profileName(c.parent_id),c.pickup_persons||"",c.emergency_contact||""];}))},
   {name:"Termin-Anmeldungen",rows:[["Termin","Art","Kind","Angemeldet von","Status","Datum"]].concat(
@@ -3148,7 +3159,7 @@ document.addEventListener("click",function(ev){
   .then(function(){el("rsvpInfo").textContent="Danke, gespeichert: "+body;return loadAll();})
   .catch(function(e){el("rsvpInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
  if(b.id==="consentBtn"){if(!needApproved("consentInfo"))return;
-  var cbody=childLabel("consentChild")+" · "+el("consentKind").value+": "+el("consentDecision").value+" · von "+profile.display_name+" ("+roleName(role())+")";
+  var cbody=childLabel("consentChild")+" · "+el("consentKind").value+": "+el("consentDecision").value+" · von "+profile.display_name+" ("+displayRoleName(profile)+")";
   b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Einwilligung",body:cbody})
   .then(function(){el("consentInfo").textContent="Gespeichert: "+cbody;return loadAll();})
   .catch(function(e){el("consentInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
@@ -3182,11 +3193,11 @@ function renderPrivacy(){var box=el("privacyList");if(!box)return;
 document.addEventListener("click",function(ev){
  var db=ev.target&&ev.target.closest?ev.target.closest("[data-doc-agree]"):null;
  if(db){if(!needApproved("documents"))return;db.disabled=true;
-  insert("parent_feedback",{author_id:uid(),rating:"Dokument",body:"Dokument "+db.dataset.docAgree+" ("+db.dataset.docTitle+") gelesen & einverstanden von "+profile.display_name+" ("+roleName(role())+")"})
+  insert("parent_feedback",{author_id:uid(),rating:"Dokument",body:"Dokument "+db.dataset.docAgree+" ("+db.dataset.docTitle+") gelesen & einverstanden von "+profile.display_name+" ("+displayRoleName(profile)+")"})
   .then(function(){return loadAll();}).catch(function(e){db.disabled=false;alert(e.message);});return;}
  var b=ev.target&&ev.target.closest?ev.target.closest("button"):null;if(!b)return;
  if(b.id==="privacyBtn"){if(!needApproved("privacyInfo"))return;
-  var body=el("privacyKind").value+" · "+profile.display_name+" ("+roleName(role())+")"+(el("privacyNote").value.trim()?" · "+el("privacyNote").value.trim():"");
+  var body=el("privacyKind").value+" · "+profile.display_name+" ("+displayRoleName(profile)+")"+(el("privacyNote").value.trim()?" · "+el("privacyNote").value.trim():"");
   b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Datenschutz",body:body})
   .then(function(){el("privacyNote").value="";el("privacyInfo").textContent="Anfrage gesendet. Die Leitung meldet sich. Nichts wird ohne Prüfung gelöscht.";return loadAll();})
   .catch(function(e){el("privacyInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
@@ -3327,7 +3338,7 @@ function renderWaChats(cards,follows,r,me){
   setHtml(listEl,empty("Nach Login und Freigabe erscheinen hier deine Chats."));
  }else if(!rows.length){
   setHtml(listEl,'<div class="wa-empty">💬<br><b>Noch keine Chats.</b><br>'+
-   (r==="kind"?"Folge oben einem Kind oder dem Team. Kinder-Chat geht, wenn ihr euch <b>gegenseitig</b> folgt – Ehrenamtliche Mitarbeiter geben alles vorher frei. 🛡️":
+   (r==="kind"?"Folge oben einem Kind oder dem Team. Kinder-Chat geht, wenn ihr euch <b>gegenseitig</b> folgt – ehrenamtliche Mitarbeiter geben alles vorher frei. 🛡️":
     "Folge oben einer Person (Freigabe abwarten), dann kannst du hier schreiben. Ehrenamtliche Mitarbeiter prüfen jede Nachricht vorher. 🛡️")+"</div>");
  }else{
   setHtml(listEl,rows.map(function(x){
@@ -3345,7 +3356,7 @@ function renderWaChats(cards,follows,r,me){
     '<span class="wa-chat-main"><span class="wa-chat-top"><b>'+esc(c.nick)+'</b>'+
     '<span class="wa-chat-time'+(x.unread?" unread":"")+'">'+esc(time)+"</span></span>"+
     '<span class="wa-chat-preview">'+esc(preview)+"</span>"+
-    '<span class="wa-chat-sub">'+esc(roleName(c.role))+(c.interests?" · "+esc(c.interests):"")+"</span></span>"+
+    '<span class="wa-chat-sub">'+esc(displayRoleFor(c.nick,c.role))+(c.interests?" · "+esc(c.interests):"")+"</span></span>"+
     (x.unread?'<span class="wa-unread" aria-label="'+x.unread+' neue Nachrichten">'+x.unread+"</span>":"")+
     (x.pendingMine&&!x.unread?'<span class="wa-pending-dot" title="Wartet auf Freigabe durch ehrenamtliche Mitarbeiter">🕐</span>':"")+
     "</button>";
@@ -3359,7 +3370,7 @@ function renderWaChats(cards,follows,r,me){
  if(pane)pane.hidden=false;
  if(el("waThreadAvatar"))el("waThreadAvatar").textContent=card.avatar;
  if(el("waThreadName"))el("waThreadName").textContent=card.nick;
- if(el("waThreadSub"))el("waThreadSub").textContent=roleName(card.role)+
+ if(el("waThreadSub"))el("waThreadSub").textContent=displayRoleFor(card.nick,card.role)+
   (card.role==="kind"?" · Chat mit Prüfung durch ehrenamtliche Mitarbeiter 🛡️":" · Ehrenamtliche Mitarbeiter prüfen Nachrichten 🛡️");
  var thread=msgs.filter(function(p){var f=friendParse(p);
   return (p.author_id===me&&f.data.to===_waChatId)||(p.author_id===_waChatId&&f.data.to===me);});
@@ -3494,12 +3505,12 @@ function renderFriends(){
     '<button type="button" class="green" data-faction="friend-message-to" data-id="'+esc(c.id)+'">💬 Chat öffnen</button>':
     (friendChatWaitReason(r,me,c,follows)?'<span class="badge grey">💬 Chat: '+esc(c.nick)+' muss dir auch folgen</span>':"");
    return '<div class="friend-card"><div class="friend-avatar" aria-hidden="true">'+esc(c.avatar)+'</div>'+
-    '<b>'+esc(c.nick)+'</b><br><span class="small">'+esc(roleName(c.role))+(c.interests?" · "+esc(c.interests):"")+
+    '<b>'+esc(c.nick)+'</b><br><span class="small">'+esc(displayRoleFor(c.nick,c.role))+(c.interests?" · "+esc(c.interests):"")+
     "<br>"+followers+" Follower</span><div class=\"friend-actions\">"+btn+msgBtn+
     '<button type="button" class="grey" data-faction="friend-block" data-id="'+esc(c.id)+'">🚫 Blockieren</button></div></div>';
   }).join("")+"</div>";
  }).join("");
- setHtml(el("friendsDirectory"),dirHtml||empty("Noch keine Profilkarten sichtbar. Erst eigene Profilkarte einreichen – Ehrenamtliche Mitarbeiter geben Karten frei, dann erscheinen Leute hier."));
+ setHtml(el("friendsDirectory"),dirHtml||empty("Noch keine Profilkarten sichtbar. Erst eigene Profilkarte einreichen – ehrenamtliche Mitarbeiter geben Karten frei, dann erscheinen Leute hier."));
  setHtml(el("blockedList"),blockedFriends().length?
   '<h4 class="area-group">🚫 Blockiert (auf diesem Gerät)</h4>'+blockedFriends().map(function(id){
    return '<div class="event">'+esc(friendAvatar(id,cards))+" <b>"+esc(friendName(id,cards))+"</b> "+
@@ -3527,12 +3538,12 @@ function renderFriends(){
    var reacted=data.friend_posts.some(function(x){
     var f=friendParse(x);return f.kind==="reaktion"&&f.data.post===p.id&&x.author_id===me&&x.status!=="rejected";});
    return '<div class="msg"><span class="friend-avatar-inline" aria-hidden="true">'+esc(friendAvatar(p.author_id,cards))+"</span> <b>"+
-    esc(friendName(p.author_id,cards))+"</b> <span class=\"small\">"+esc(roleName(p.author_role))+" · "+esc(fmtDate(p.created_at))+"</span><br>"+
+    esc(friendName(p.author_id,cards))+"</b> <span class=\"small\">"+esc(displayRoleFor(friendName(p.author_id,cards),p.author_role))+" · "+esc(fmtDate(p.created_at))+"</span><br>"+
     esc(friendParse(p).data.text||"")+'<div class="friend-actions"><span class="badge pink">❤️ '+hearts+"</span>"+
     (p.author_id!==me&&!reacted?'<button type="button" class="pink" data-faction="friend-heart" data-id="'+esc(p.id)+'">❤️ Herz geben</button>':"")+
     (p.author_id!==me?'<button type="button" class="grey" data-faction="friend-report-post" data-id="'+esc(p.id)+'">🆘 Melden</button>':"")+
     "</div></div>";
-  },"Noch keine freigegebenen Beiträge. Schreib den ersten Beitrag – Ehrenamtliche Mitarbeiter geben ihn frei."));
+  },"Noch keine freigegebenen Beiträge. Schreib den ersten Beitrag – ehrenamtliche Mitarbeiter geben ihn frei."));
  /* Moderation / eigene Meldungen */
  if(isStaff()){
   var _prio={meldung:0,nachricht:1,profil:2,folgen:3,entfolgen:3,beitrag:4,reaktion:5};
@@ -3545,7 +3556,7 @@ function renderFriends(){
    " Folgen · ✏️ "+_cnt("beitrag")+" Beiträge · ❤️ "+_cnt("reaktion")+" Herzen. Meldungen stehen oben.</p>":"")+
    listHtml(pending,function(p){
    return '<div class="msg pending">'+friendDescribe(p,cards)+'<br><span class="small">'+esc(fmtDate(p.created_at))+"</span><br>"+
-    (p.author_id===me?'<span class="small">Dein eigener Eintrag – bitte anderen Ehrenamtliche Mitarbeiter prüfen lassen.</span>':
+    (p.author_id===me?'<span class="small">Dein eigener Eintrag – bitte einen anderen ehrenamtlichen Mitarbeiter prüfen lassen.</span>':
      actionBtn("approve-friend",p.id,"✅ Freigeben","green")+actionBtn("reject-friend",p.id,"Ablehnen","grey"))+"</div>";
   },"Keine Einträge warten auf Freigabe. 🎉"));
  }else{
