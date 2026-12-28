@@ -48,6 +48,7 @@
 <p class="small">Nach der Registrierung muss ein Admin/Mitarbeiter das Konto freigeben. Kinderkonto nur ab 11 Jahren, jüngere Kinder nur über Eltern.</p>
 </div>
 <div id="accountsSection" hidden><h3>Konten & Freigaben</h3><p class="small">Wartende Konten stehen oben. Auf <b>Freigeben</b> tippen – danach steht hier die Bestätigung.</p><p id="accountInfo" class="account-info" aria-live="polite"></p><div id="accountList"></div></div></div>
+<div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><div id="pinnedForm"><label>Neue Mitteilung (nur Mitarbeiter)</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></div></div>
 <div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
 <h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
 <h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
@@ -95,6 +96,8 @@
 <label>Kind</label><select id="ausweisChild"></select>
 <div class="row"><button type="button" id="ausweisBtn" class="purple">QR-Ausweis anzeigen</button><button type="button" id="ausweisPrintBtn" class="secondary">Ausweis drucken</button></div>
 <div id="ausweisBox" aria-live="polite"></div><p class="small">Der QR-Code enthält nur den Clubkarten-Code (z. B. FELIX-0001), keine persönlichen Daten.</p></div>
+<div class="card" id="absenceCard"><h2>🤒 Abwesenheit / Verspätung melden</h2><p class="small">Eltern/Betreuer: kurz Bescheid geben. Nur Mitarbeiter sehen die Meldungen.</p><label>Kind</label><select id="absenceChild"></select><label>Art</label><select id="absenceKind"><option>Kommt heute nicht</option><option>Kommt später</option><option>Wird früher abgeholt</option><option>Krank</option></select><label>Nachricht</label><input id="absenceNote" placeholder="z. B. kommt ca. 16:30"><button type="button" id="absenceBtn" class="green">Meldung senden</button><p id="absenceInfo" class="small" aria-live="polite"></p><h3>Meldungen (nur Mitarbeiter)</h3><div id="absenceList"></div></div>
+<div class="card" id="consentCard"><h2>✅ Einwilligungen auf einen Blick</h2><div id="consentSummary"></div></div>
 <div class="card"><h2>🏠 Betreuung & Abholung</h2>
 <p class="small">Sensibler Bereich: nur für berechtigte Mitarbeiter/Admin und zuständige Betreuer. Nicht öffentlich. Andere Kinder und Eltern sehen hiervon nichts. Neutrale Bezeichnung, keine Stigmatisierung.</p>
 <div id="careLocked"></div>
@@ -194,6 +197,7 @@
 <label>Fundstück</label><input id="lostText" placeholder="z. B. blaue Mütze">
 <label>Wo gefunden</label><input id="lostWhere" placeholder="z. B. Garderobe">
 <button type="button" id="addLost" class="pink">Fundstück eintragen</button></div>
+<div class="card" id="incidentCard"><h2>🩹 Vorfall- & Unfallprotokoll</h2><p class="small">Nur Mitarbeiter. Sachlich eintragen: was, wann, wer informiert, was getan. Bei Gefahr 112.</p><label>Art</label><select id="incidentKind"><option>Unfall / Verletzung</option><option>Streit / Konflikt</option><option>Kinderschutz-Hinweis</option><option>Sachschaden</option><option>Sonstiges</option></select><label>Beschreibung</label><textarea id="incidentText" rows="3" placeholder="Was ist passiert? Wer wurde informiert?"></textarea><button type="button" id="incidentBtn" class="pink">Protokoll speichern</button><p id="incidentInfo" class="small" aria-live="polite"></p><div id="incidentList"></div></div>
 <div class="card"><h2>📄 Dokumente & Vorlagen</h2><p class="small">Dokumente aus Supabase plus Vorlagen als Textdatei. Vorlagen vom Club prüfen lassen.</p><div id="documents"></div></div>
 </section>
 

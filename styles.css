@@ -184,3 +184,9 @@ body.dark .area-btn{background:#2a2a2a;color:#fff;border-color:#555}
 .stamp-mini.on{opacity:1}
 nav{justify-content:center}
 nav button{flex:1 1 0;max-width:170px}
+
+/* Sortierte Bereiche + neue Karten 28.12.2026 */
+.area-group{margin:20px 0 8px;font-size:18px}
+.pinned-card{border:3px solid #ffb300;background:#fff8e1}
+body.dark .pinned-card{background:#2a2410}
+.event.pinned{font-size:18px;border-left-color:#ffb300}

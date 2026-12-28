@@ -97,8 +97,8 @@ var TILES={
  kind:[["⭐","Meine Clubkarte","cardView","stamps"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
  eltern:[["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"]],
  betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"]],
- monika:[["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"]["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
- micha:[["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"]["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
+ monika:[["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
+ micha:[["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
  admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
 TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
 TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
@@ -126,6 +126,10 @@ var AREA_SEARCH=[
  ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybila dustin monika micha yvonne",0],
  ["📊 Excel-Export","settingsView","exportXlsx","excel export anmeldungen xlsx csv",1],
  ["❓ Hilfe","settingsView","helpGuide","hilfe anleitung erklaerung",0],
+ ["📌 Mitteilung","home","pinnedCard","mitteilung wichtig ankuendigung geschlossen",0],
+ ["🤒 Abwesenheit melden","membersView","absenceCard","abwesenheit krank verspaetung kommt nicht spaeter",0],
+ ["🩹 Vorfallprotokoll","moreView","incidentCard","vorfall unfall protokoll verletzung konflikt",1],
+ ["✅ Einwilligungen","membersView","consentCard","einwilligung fotoerlaubnis erlaubnis",0],
  ["⚙️ Einstellungen","settingsView","","einstellungen sprache dark mode push offline",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
@@ -217,10 +221,11 @@ function render(){
  var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
  var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
  allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
- var allBox=el("allAreas");
+ var allBox=el("allAreas");if(allBox)allBox.className="";
  if(allBox){var labels={teamView:"🧑‍🤝‍🧑 Team",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",eventsView:"📅 Termine",chatView:"💬 Chat",settingsView:"⚙️ Einstellungen"};
   var views=(r?NAV_BY_ROLE[r]:["teamView","settingsView"]).filter(function(v){return v!=="home";});
-  setHtml(allBox,views.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")); }
+  var groups=[["⭐ Wichtig",["eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView"]],["🎨 Angebote",["clubView","discoverView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
+  setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Supabase verbunden. Bitte einloggen oder registrieren.");
@@ -1641,10 +1646,24 @@ function renderShoppingPhotoOptions(){
   .catch(function(){if(slot.isConnected)slot.innerHTML='<span class="small">Foto konnte nicht geladen werden.</span>';});
  });
 }
+
+function renderPinned(){var box=el("pinnedList");if(!box)return;var rows=data.messages.filter(function(m){return m.status==="approved"&&String(m.body||"").indexOf("📌 MITTEILUNG:")===0;}).slice(-3).reverse();
+ setHtml(box,listHtml(rows,function(m){return '<div class="event pinned"><b>'+esc(String(m.body).replace("📌 MITTEILUNG:","").trim())+'</b><br><span class="small">'+esc(fmtDate(m.created_at))+" · "+esc(profileName(m.author_id)||"Team")+"</span></div>";},"Keine wichtige Mitteilung."));
+ if(el("pinnedForm"))el("pinnedForm").hidden=!isStaff();}
+function renderAbsence(){fillChildSelect("absenceChild");var box=el("absenceList");if(!box)return;
+ if(!isStaff()){setHtml(box,empty("Meldungen sehen nur Mitarbeiter."));return;}
+ var rows=data.parent_feedback.filter(function(x){return x.rating==="Abwesenheit";}).slice(0,20);
+ setHtml(box,listHtml(rows,function(x){return '<div class="event">🤒 '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Keine Abwesenheits-Meldungen."));}
+function renderConsent(){var box=el("consentSummary");if(!box)return;var n=data.children.length,foto=data.children.filter(function(c){return c.photo_permission;}).length;
+ setHtml(box,'<div class="grid"><div class="stat"><b>'+foto+" / "+n+'</b>Fotoerlaubnis ja</div><div class="stat"><b>'+(n-foto)+'</b>Fotoerlaubnis offen/nein</div></div><p class="small">Ohne Fotoerlaubnis: Kind nicht fotografieren/veröffentlichen. Details im Mitglieder-Filter „Ohne Fotoerlaubnis“.</p>');}
+function renderIncidents(){var box=el("incidentList");if(!box)return;
+ if(!isStaff()){setHtml(box,empty("Nur Mitarbeiter."));return;}
+ var rows=data.emergency_alerts.filter(function(x){return String(x.note||"").indexOf("VORFALL:")===0;}).slice(0,20);
+ setHtml(box,listHtml(rows,function(x){return '<div class="event">🩹 '+esc(String(x.note).replace("VORFALL:","").trim())+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Protokolle."));}
 function renderFeatures(section){
- if(section==="home"){renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
- if(section==="membersView"){renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
- if(section==="moreView"){renderShoppingPhotoOptions();}
+ if(section==="home"){renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
+ if(section==="membersView"){renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
+ if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();}
  if(section==="discoverView"){renderFeedbackStars();}
  if(section==="settingsView"){renderHelp();renderOffline();}
 }
@@ -1939,4 +1958,22 @@ function exportXlsx(){
 document.addEventListener("click",function(ev){
  var xb=ev.target.closest("#exportXlsx");if(xb)exportXlsx();
  var cb=ev.target.closest("#exportCsvAll");if(cb)exportCsvAll();
+});
+
+/* Mitteilung / Abwesenheit / Vorfall 28.12.2026 */
+document.addEventListener("click",function(ev){
+ var b=ev.target&&ev.target.closest?ev.target.closest("button"):null;if(!b)return;
+ if(b.id==="pinnedBtn"){if(!isStaff())return;var t=el("pinnedText").value.trim();if(!t)return el("pinnedInfo").textContent="Bitte Text eingeben.";
+  b.disabled=true;insert("messages",{author_id:uid(),author_role:role(),channel:"Alle",body:"📌 MITTEILUNG: "+t,status:"approved"})
+  .then(function(){el("pinnedText").value="";el("pinnedInfo").textContent="Mitteilung angeheftet.";return loadAll();})
+  .catch(function(e){el("pinnedInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="absenceBtn"){if(!needApproved("absenceInfo"))return;var c=el("absenceChild");var name=c&&c.selectedIndex>=0?c.options[c.selectedIndex].text:"Kind";
+  var body=name+" · "+el("absenceKind").value+(el("absenceNote").value.trim()?" · "+el("absenceNote").value.trim():"")+" · gemeldet von "+profile.display_name;
+  b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Abwesenheit",body:body})
+  .then(function(){el("absenceNote").value="";el("absenceInfo").textContent="Danke, Meldung gesendet.";return loadAll();})
+  .catch(function(e){el("absenceInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="incidentBtn"){if(!isStaff())return;var tx=el("incidentText").value.trim();if(!tx)return el("incidentInfo").textContent="Bitte Beschreibung eingeben.";
+  b.disabled=true;insert("emergency_alerts",{reported_by:uid(),note:"VORFALL: "+el("incidentKind").value+" · "+tx+" · eingetragen von "+profile.display_name,done:true})
+  .then(function(){el("incidentText").value="";el("incidentInfo").textContent="Protokoll gespeichert.";return loadAll();})
+  .catch(function(e){el("incidentInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
 });
