@@ -252,3 +252,9 @@ nav button.nav-settings{flex:1.45 1 0}
 @media print{#topNav{display:none!important}}
 
 main section .card{scroll-margin-top:80px}
+
+/* Gleiches Stempel-Zeichen für alle Kinder am selben Mi/Do */
+.today-stamp{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px 16px;
+ background:#fff8e1;border:3px solid #ffb300;border-radius:18px;color:#263238}
+.today-stamp-emoji{font-size:54px;line-height:1;flex:0 0 auto}
+body.dark .today-stamp{background:#3a2f12;color:#fff}

@@ -81,7 +81,51 @@ function profileName(id){var p=data.profiles.filter(function(x){return x.id===id
 function stampsOf(id){var s=data.clubcard_stamps.filter(function(x){return x.child_id===id;})[0];return s?s.stamps||0:0;}
 var STAMP_EMOJIS=["⭐","🌈","🎈","⚽","🎨","🎵","🚀","🦁","🐼","🦊","🐸","🌻","🍎","🍓","🍦","⚡","🔥","💎","🎁","🏆","🎲","🧩","🎸","🚲","✈️","🌙","☀️","❤️","👑","🎉"];
 function stampEmoji(n){return STAMP_EMOJIS[Math.max(1,Math.min(30,n))-1];}
-function stampRow(n){var h='<div class="stamp-row" aria-label="'+n+' von 30 Stempeln">';for(var i=1;i<=30;i++)h+='<span class="stamp-mini'+(i<=n?" on":"")+'" title="Stempel '+i+'">'+(i<=n?stampEmoji(i):"·")+"</span>";return h+"</div>";}
+/* Tageszeichen: Das Emoji hängt nur vom Besuchstag ab, nicht vom Kind
+   oder von seiner Stempelnummer. Dadurch bekommen mittwochs und
+   donnerstags alle Kinder am selben Tag dasselbe Zeichen; Mittwoch
+   und Donnerstag haben jeweils ein anderes Zeichen. */
+function stampEmojiForDate(dateStr){
+ var m=String(dateStr||today()).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!m)return STAMP_EMOJIS[0];
+ var dayNumber=Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000);
+ return STAMP_EMOJIS[((dayNumber%STAMP_EMOJIS.length)+STAMP_EMOJIS.length)%STAMP_EMOJIS.length];
+}
+function stampDayName(dateStr){
+ var m=String(dateStr||today()).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!m)return"heute";
+ return["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay()];
+}
+function stampDatesOf(childId,n){
+ if(!childId||n<=0)return[];
+ var dates=data.attendance.filter(function(a){return a.child_id===childId&&a.visit_date;})
+  .map(function(a){return String(a.visit_date).slice(0,10);})
+  .filter(function(d,i,all){return all.indexOf(d)===i;})
+  .sort();
+ /* Die letzten n Besuchstage gehören zur aktuellen Karte. So stimmen
+    die Zeichen auch nach einem Neustart der Karte nach 30 Stempeln.
+    Fehlen alte Anwesenheiten, bleiben die ältesten Plätze ohne Datum. */
+ dates=dates.slice(-n);
+ while(dates.length<n)dates.unshift(null);
+ return dates;
+}
+function stampEmojisOf(childId,n){
+ return stampDatesOf(childId,n).map(function(d,i){return d?stampEmojiForDate(d):stampEmoji(i+1);});
+}
+function todayStampHtml(){
+ var d=today(),day=stampDayName(d);
+ var clubDay=day==="Mittwoch"||day==="Donnerstag";
+ return '<div class="today-stamp"><span class="today-stamp-emoji" aria-hidden="true">'+stampEmojiForDate(d)+'</span><span><b>Tageszeichen '+esc(day)+': '+stampEmojiForDate(d)+'</b><br><span class="small">'+(clubDay?"Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.":"Mittwochs und donnerstags bekommen alle Kinder am selben Tag dasselbe Zeichen.")+'</span></span></div>';
+}
+function renderTodayStamp(){
+ ["todayStampQr","todayStampCard"].forEach(function(id){var box=el(id);if(box)setHtml(box,todayStampHtml());});
+}
+function stampRow(n,childId){
+ var dates=stampDatesOf(childId,n),emojis=stampEmojisOf(childId,n);
+ var h='<div class="stamp-row" aria-label="'+n+' von 30 Stempeln">';
+ for(var i=1;i<=30;i++)h+='<span class="stamp-mini'+(i<=n?" on":"")+'" title="Stempel '+i+(i<=n&&dates[i-1]?" · "+stampDayName(dates[i-1])+" "+dates[i-1]:"")+'">'+(i<=n?emojis[i-1]:"·")+"</span>";
+ return h+"</div>";
+}
 
 var NAV_BY_ROLE={
  kind:["home","teamView","eventsView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
@@ -398,6 +442,7 @@ function renderBirthdays(){
  el("birthdays").innerHTML=listHtml(rows,function(c){return '<div class="event">🎂 <b>'+esc(c.first_name)+"</b> · "+esc(c.birthday_day||"?")+"."+esc(c.birthday_month)+".</div>";},"Noch keine Geburtstage eingetragen.");
 }
 function renderQr(){
+ renderTodayStamp();
  el("qrCodes").innerHTML=isStaff()?listHtml(data.children.filter(function(c){return c.clubcard_code;}),function(c){
   return '<button class="secondary" data-qr="'+esc(c.clubcard_code)+'">'+esc(c.clubcard_code)+" · "+esc(c.first_name)+"</button>";
  },"Noch keine Clubkarten-Codes vergeben. Codes vergibt die Leitung beim Eintragen des Kindes."):empty("Clubkarten-Codes sehen nur Mitarbeiter/Leitung.");
@@ -431,11 +476,13 @@ function renderChat(){
 }
 function selectedChild(id){var v=el(id)&&el(id).value;return data.children.filter(function(c){return c.id===v;})[0]||data.children[0]||null;}
 function renderCard(){
+ renderTodayStamp();
  var c=selectedChild("cardChild");
  if(!c){el("stampText").textContent="Noch kein Kind eingetragen.";el("stamps").innerHTML="";el("giftBox").innerHTML="";el("giftTasks").innerHTML="";el("giftStatus").innerHTML="";el("giftLog").innerHTML=empty("Noch keine Einträge.");return;}
  var n=stampsOf(c.id);
  setHtml(el("stampText"),"<b>"+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+(c.clubcard_code?" · "+esc(c.clubcard_code):""));
- var html="";for(var i=1;i<=30;i++)html+='<div class="stamp'+(i<=n?" on":"")+'" title="Stempel '+i+'">'+(i<=n?stampEmoji(i):i)+"</div>";
+ var stampDates=stampDatesOf(c.id,n),stampEmojis=stampEmojisOf(c.id,n);
+ var html="";for(var i=1;i<=30;i++)html+='<div class="stamp'+(i<=n?" on":"")+'" title="Stempel '+i+(i<=n&&stampDates[i-1]?" · "+stampDayName(stampDates[i-1])+" "+stampDates[i-1]:"")+'">'+(i<=n?stampEmojis[i-1]:i)+"</div>";
  setHtml(el("stamps"),html);
  setHtml(el("giftBox"),n>=30?'<p class="gift">🎁 30 Stempel erreicht! Geschenk wird vorbereitet.</p>':"");
  var reqs=data.gift_requests.filter(function(g){return g.child_id===c.id;});
@@ -741,7 +788,7 @@ function checkin(childId,infoId){
  var child=data.children.filter(function(c){return c.id===childId;})[0];
  var name=child?child.first_name:"Kind";
  if(data.attendance.some(function(a){return a.child_id===childId&&a.visit_date===today();})){
-  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 "+stampEmoji(Math.max(1,stampsOf(childId)))+")";
+  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 · Tageszeichen "+stampEmojiForDate(today())+")";
   return Promise.resolve(false);}
  var next=Math.min(30,stampsOf(childId)+1);
  return insert("attendance",{child_id:childId,visit_date:today(),checked_by:uid(),source:"qr-scan"})
@@ -754,7 +801,7 @@ function checkin(childId,infoId){
  })
  .then(function(){
   if(navigator.vibrate)navigator.vibrate(120);
-  if(infoId)el(infoId).innerHTML="✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmoji(next)+"</span> Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"");
+  if(infoId)el(infoId).innerHTML="✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmojiForDate(today())+"</span> Tageszeichen "+esc(stampDayName(today()))+": <b>"+stampEmojiForDate(today())+"</b><br>Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.<br>Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"");
   return loadAll().then(function(){return true;});
  })
  .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);return false;});
@@ -1379,7 +1426,7 @@ function renderMyStamps(){
   var n=stampsOf(c.id),pct=Math.round(n/30*100);
   return '<div class="event"><b>'+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+
    (n>=30?" · 🎁 Geschenk wird vorbereitet":" · noch "+(30-n)+" bis zum Geschenk")+
-   '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div>'+stampRow(n)+'</div>';
+   '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div>'+stampRow(n,c.id)+'</div>';
  },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila/Dustin) fragen.":"Noch keine Kinder eingetragen."));
 }
 /* --- Kalender ICS + Termin-Erinnerung --- */

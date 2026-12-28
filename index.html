@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=17"></head>
+<title>Felix Kids Club App</title><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=10"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=18"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -126,7 +126,8 @@
 </section>
 
 <section id="qrView"><div class="card qr-card"><h2>📷 QR-Code scannen</h2>
-<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b> und bekommt automatisch <b>1 Emoji-Stempel</b> (max. 1 pro Tag). Nur Mitarbeiter/Leitung.</p>
+<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b> und bekommt automatisch <b>1 Emoji-Stempel</b> (max. 1 pro Tag). <b>Mittwochs und donnerstags bekommen alle Kinder am selben Tag dasselbe Zeichen.</b> Nur Mitarbeiter/Leitung.</p>
+<div id="todayStampQr"></div>
 <button type="button" id="qrScan" class="green qr-scan-btn">📷 Clubkarte scannen</button>
 <video id="qrVideo" playsinline muted hidden></video>
 <p id="qrInfo" class="qr-info" aria-live="polite"></p>
@@ -151,6 +152,7 @@
 
 <section id="cardView"><div class="card"><h2>⭐ <span data-i18n="clubcard">Clubkarte</span></h2>
 <label>Kind</label><select id="cardChild"></select>
+<div id="todayStampCard"></div>
 <p id="stampText"></p><div id="stamps" class="stamps"></div><div id="giftBox"></div>
 <button type="button" id="stampBtn" class="green">+1 Stempel (Besuch heute)</button>
 <h3>🎁 Geschenk bei 30 Stempeln</h3>
@@ -164,7 +166,7 @@
 <div class="row"><button type="button" id="giftChooseBtn" class="purple">Als Felix/Admin Geschenk aussuchen</button><button type="button" id="giftBtn" class="pink">Geschenk übergeben & Karte neu starten</button></div>
 <p id="giftInfo" class="small" aria-live="polite"></p>
 <h3>Geschenk-Protokoll</h3><div id="giftLog"></div>
-<p class="small">1 Stempel pro Besuch. Bei 30 bekommt Felix eine Aufgabe, sucht ein Geschenk aus und erst nach der Übergabe startet die Karte neu. Eltern/Kind sehen vorher nur „Geschenk wird vorbereitet“.</p></div></section>
+<p class="small">1 Stempel pro Besuch. Mittwochs und donnerstags bekommen alle Kinder am selben Tag dasselbe Emoji-Zeichen auf die analoge Clubkarte. Bei 30 bekommt Felix eine Aufgabe, sucht ein Geschenk aus und erst nach der Übergabe startet die Karte neu. Eltern/Kind sehen vorher nur „Geschenk wird vorbereitet“.</p></div></section>
 
 <section id="mediaView"><div class="card"><h2>📷 <span data-i18n="media">Fotos & Videos</span></h2>
 <p class="small">Nur mit Fotoerlaubnis und nach Mitarbeiter-Moderation sichtbar. „Hochladen“ sendet mit Supabase-Login + Internet in den Storage-Bucket <b>media</b> (Status pending); ohne Login/Internet ist kein Upload möglich.</p>
@@ -405,5 +407,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Karte</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Medien</button><button type="button" data-view="moreView" hidden>Mehr</button><button type="button" data-view="clubView" hidden>Angebote</button><button type="button" data-view="discoverView" hidden>Entdecken</button>
 </nav>
-<script src="config.js?v=17"></script><script src="app.js?v=17"></script>
+<script src="config.js?v=18"></script><script src="app.js?v=18"></script>
 </body></html>
