@@ -459,3 +459,6 @@ body.role-kind .wa-chat-top b{font-size:19px}
  .clubcard-side canvas{width:min(104px,34vw)}
  .clubcard-back-code{font-size:17px}.cc-back-lines{font-size:10.5px}
 }
+
+.my-card-btn{width:100%;font-size:19px;padding:17px;margin-top:8px}
+#myCardHomeCard{border:3px solid #ff8a00}

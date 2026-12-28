@@ -25,13 +25,32 @@ function roleName(r){return ROLE_NAMES[r]||r||"Nicht eingeloggt";}
 function role(){return profile&&profile.status==="approved"?profile.role:null;}
 function isStaff(){return["mitarbeiter","ehrenamt","monika","micha","admin"].indexOf(role())>=0;}
 function isAdmin(){return role()==="admin";}
+function isDustinProfile(p){return !!(p&&String(p.display_name||"").trim().toLowerCase()==="dustin");}
+function isDustin(){return isDustinProfile(profile);}
+/* Dustin ist KEINE Leitung: Co-Leitung / ehrenamtlicher Mitarbeiter.
+   Nur Felix (Leitung) und Sybila (2. Leitung) sind Leitung.
+   Dustins Admin-Rechte zum Freigeben bleiben bestehen. */
+function displayRoleName(p){
+ if(!p)return "Nicht eingeloggt";
+ if(isDustinProfile(p))return "Co-Leitung / ehrenamtlicher Mitarbeiter (Admin-Rechte)";
+ var dn=String(p.display_name||"").trim().toLowerCase();
+ if(p.role==="admin"&&dn==="sybila")return "2. Leitung / Admin";
+ if(p.role==="admin"&&dn==="felix")return "Leitung / Admin";
+ return roleName(p.role);
+}
+function displayClubCode(p){
+ if(!p||!p.clubcard_code)return "";
+ var code=canonicalClubCode(p.clubcard_code,p.role);
+ if(isDustinProfile(p))code=code.replace(/^Leitung(\d+)$/,"Mitarbeiter$1");
+ return code;
+}
 /* Yvonne: ehrenamtliche Mitarbeiterin, Rolle "mitarbeiter", Bereich Mädchen-Tag (Fr 16–18). Erkennung über Anzeigename, keine eigene DB-Rolle. */
 function isYvonne(){return (role()==="mitarbeiter"||role()==="ehrenamt")&&profile&&String(profile.display_name||"").trim().toLowerCase()==="yvonne";}
 function uid(){return session&&session.user?session.user.id:null;}
 var TEAM_FALLBACK=[
 {display_name:"Felix",team_role:"Leitung",area:"Leitung & Geschenke",responsibilities:"Gesamtleitung; Geschenk bei 30 Stempeln aussuchen",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Sybila",team_role:"2. Leitung",area:"Leitung",responsibilities:"Vertretung der Leitung; Freigaben",permissions:"Admin/Leitung; Monatsbericht"},
-{display_name:"Dustin",team_role:"Co-Leitung",area:"Leitung & App",responsibilities:"Co-Leitung; App einrichten",permissions:"Admin/Leitung; Monatsbericht"},
+{display_name:"Dustin",team_role:"Co-Leitung",area:"Co-Leitung & App",responsibilities:"Co-Leitung (ehrenamtlicher Mitarbeiter); App einrichten",permissions:"Admin-Rechte (Freigaben); Monatsbericht"},
 {display_name:"Monika",team_role:"Ehrenamtliche Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Ehrenamtliche Mitarbeiterin; Nachhilfe-Bereich zuständig"},
 {display_name:"Micha",team_role:"Ehrenamtlicher Mitarbeiter Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Ehrenamtlicher Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
 {display_name:"Yvonne",team_role:"Ehrenamtliche Mitarbeiterin Mädchen-Tag",area:"Mädchen-Tag (Fr 16–18)",responsibilities:"Mädchen-Tag jeden Freitag 16–18 Uhr betreuen und organisieren",permissions:"Ehrenamtliche Mitarbeiterin; Mädchen-Tag zuständig"}];
@@ -39,7 +58,7 @@ var TABLES=["profiles","children","events","registrations","messages","clubcard_
 TABLES.forEach(function(t){data[t]=[];});
 function errText(status,body){var msg=(body&&(body.message||body.msg||body.error_description||body.error))||"";
  if(status===401)return"Nicht eingeloggt oder Sitzung abgelaufen. Bitte erneut einloggen.";
- if(status===403||/row-level security|permission denied/i.test(msg))return"Keine Berechtigung: Für deine Rolle nicht freigegeben. Bitte Leitung (Felix/Sybila/Dustin) fragen.";
+ if(status===403||/row-level security|permission denied/i.test(msg))return"Keine Berechtigung: Für deine Rolle nicht freigegeben. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen.";
  if(status===409||/duplicate|unique/i.test(msg))return"Dieser Eintrag existiert bereits (z. B. schon angemeldet oder heute schon gestempelt).";
  if(status===404)return"Nicht gefunden.";
  return msg?("Fehler: "+msg):("Fehler (HTTP "+status+").");}
@@ -153,27 +172,28 @@ function stampRow(n,childId){
 }
 
 var NAV_BY_ROLE={
- kind:["home","teamView","eventsView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
- eltern:["home","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
- betreuer:["home","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
- mitarbeiter:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- monika:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- micha:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- admin:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- ehrenamt:["home","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- praktikant:["home","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
+ kind:["home","myCardView","teamView","eventsView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
+ eltern:["home","myCardView","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
+ betreuer:["home","myCardView","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
+ mitarbeiter:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ monika:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ micha:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ admin:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ ehrenamt:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ praktikant:["home","myCardView","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
- kind:[["⭐","Meine Clubkarte","cardView","stamps"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
- eltern:[["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
- betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
- monika:[["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
- micha:[["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Moderation","discoverView","friendsCard"]]};
-TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Moderation","discoverView","friendsCard"]];
-TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
-TILES.ehrenamt=TILES.mitarbeiter;TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
+ kind:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
+ eltern:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
+ betreuer:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
+ monika:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
+ micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
+ admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Moderation","discoverView","friendsCard"]]};
+TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Moderation","discoverView","friendsCard"]];
+TILES.yvonne=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
+TILES.ehrenamt=TILES.mitarbeiter;TILES.praktikant=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
 var AREA_SEARCH=[
+ ["🪪 Meine Clubkarte","myCardView","myCardBox","meine clubkarte ausweis karte drucken qr code leitung01 mitarbeiter01 kind01 eltern01",0],
  ["👤 Mein Konto","settingsView","authCard","konto mein konto logout abmelden profil freigaben",0],
  ["🛡️ Freigaben","settingsView","accountsSection","freigabe freigeben konto konten wartend admin leitung",1],
  ["🎁 Geschenke","cardView","giftTasks","geschenk 30 stempel felix",0],
@@ -210,7 +230,7 @@ var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubka
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
  monika:["Hallo Monika","Nachhilfe-Anfragen stehen vorne. Zuständig: Monika."],
  micha:["Hallo Micha","Organisation, Termine und Aufgaben stehen vorne. Zuständig: Micha."],
- admin:["Leitung / Admin","Freigaben, Geschenke, Berichte und Team für Felix, Sybila und Dustin."]};
+ admin:["Leitung / Admin","Freigaben, Geschenke, Berichte und Team für Felix und Sybila (Leitung) und Dustin (Co-Leitung)."]};
 GREET.mitarbeiter=["Ehrenamtliche/r Mitarbeiter/in","Alle Mitarbeiter im Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Moderation."];
 GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne. Zuständig: Yvonne."];
 GREET.ehrenamt=GREET.mitarbeiter;GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
@@ -230,7 +250,7 @@ function scrollToAnchor(anchorId){
 /* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
    oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
    noetig, um wieder auf die Startseite zu kommen. */
-var VIEW_TITLES={home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🧑‍🤝‍🧑 Freunde / Entdecken",settingsView:"⚙️ Einstellungen"};
+var VIEW_TITLES={home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🧑‍🤝‍🧑 Freunde / Entdecken",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
 var currentViewId="home",navStack=[];
 function updateTopNav(){
  var t=el("currentViewTitle");if(t)t.textContent=VIEW_TITLES[currentViewId]||"Felix Kids Club";
@@ -296,7 +316,7 @@ function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
  document.querySelectorAll("[data-i18n]").forEach(function(n){var k=n.dataset.i18n;if(dict[k])n.textContent=dict[k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){var k=n.dataset.i18nPh;if(dict[k])n.placeholder=dict[k];});}
 function renderSection(id){
- var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:function(){renderAccounts();renderSettings();}};
+ var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:function(){renderAccounts();renderSettings();},myCardView:renderMyCard};
  if(map[id])map[id]();
  if(typeof renderFeatures==="function")renderFeatures(id);
 }
@@ -309,9 +329,9 @@ function render(){
  document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(prefs.easy?"easy ":"")+(r?"role-"+r:"");
  applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
- el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Ehrenamtliche Mitarbeiterin · Mädchen-Tag":roleName(profile.role))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
- el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila/Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
- var g=r?(isYvonne()?GREET.yvonne:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila/Dustin) das Konto frei."];
+ el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Ehrenamtliche Mitarbeiterin · Mädchen-Tag":displayRoleName(profile))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
+ el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila, Co-Leitung Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
+ var g=r?(isYvonne()?GREET.yvonne:isDustin()?["Co-Leitung / ehrenamtlicher Mitarbeiter","Du bist Co-Leitung und ehrenamtlicher Mitarbeiter (keine Leitung) mit Admin-Rechten zum Freigeben. Leitung: Felix und Sybila."]:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila) und Co-Leitung Dustin das Konto frei."];
  el("roleGreeting").textContent=g[0];
  var _pendFriends=isStaff()?data.friend_posts.filter(function(p){return p.status==="pending";}).length:0;
  el("roleIntro").textContent=g[1]+(_pendFriends?" 🛡️ "+_pendFriends+" Freunde-Eintrag/Einträge warten auf Moderation (Freunde & Entdecken).":"");
@@ -324,14 +344,14 @@ function render(){
  var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
  allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
  var allBox=el("allAreas");if(allBox)allBox.className="";
- if(allBox){var labels={teamView:"🧑‍🤝‍🧑 Team",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",eventsView:"📅 Termine",chatView:"💬 Chat",settingsView:"⚙️ Einstellungen"};
+ if(allBox){var labels={teamView:"🧑‍🤝‍🧑 Team",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",eventsView:"📅 Termine",chatView:"💬 Chat",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
   var views=(r?NAV_BY_ROLE[r]:["teamView","settingsView"]).filter(function(v){return v!=="home";});
-  var groups=[["⭐ Wichtig",["eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView","discoverView"]],["🎨 Angebote",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
+  var groups=[["⭐ Wichtig",["myCardView","eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView","discoverView"]],["🎨 Angebote",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
   setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Die App ist gerade nicht verfügbar.":
-  (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Felix Kids Club App bereit. Bitte einloggen oder registrieren.");
- setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(canonicalClubCode(profile.clubcard_code,profile.role))+"</b>":"")+(!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
+  (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+displayRoleName(profile):"nicht gefunden – Leitung fragen")):"☁️ Felix Kids Club App bereit. Bitte einloggen oder registrieren.");
+ setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+(!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
  el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
@@ -346,12 +366,15 @@ function render(){
   if(approved){if(authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);}
   else if(authCardEl.parentNode!==homeSec){var rh=el("roleHomeCard");homeSec.insertBefore(authCardEl,rh?rh.nextSibling:null);}
  }
+ if(el("myCardHomeCard"))el("myCardHomeCard").hidden=!approved;
+ if(el("myCardAccountRow"))el("myCardAccountRow").hidden=!approved;
+ if(approved&&el("myCardHomeInfo"))el("myCardHomeInfo").innerHTML="Deine eigene Clubkarte"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+" – länglich, mit großem Logo und Foto rechts. Einfach antippen.";
  el("authForms").hidden=loggedIn;
  el("logoutRow").hidden=!loggedIn;
  el("accountsSection").hidden=!approved||!isStaff();
  var waiting=el("authWaiting");
  waiting.hidden=!loggedIn||approved;
- waiting.innerHTML=!loggedIn||approved?"":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila/Dustin) kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila/Dustin).</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila/Dustin) informieren.");
+ waiting.innerHTML=!loggedIn||approved?"":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren.");
  if(loggedIn){el("loginPassword").value="";el("regPassword").value="";el("regPassword2").value="";}
  var active=document.querySelector("main section.active");
  renderSection(active?active.id:"home");
@@ -380,7 +403,7 @@ function renderAccounts(){
     else if(approxAge===null||approxAge<16)consentLine="<br>⚠️ <b>Elternzustimmung fehlt / nicht angegeben</b>"+(approxAge!==null?" (ca. "+approxAge+" Jahre)":" (Alter unbekannt)")+" – unter 16 nur mit geprüfter Elternzustimmung freigeben.";
     else consentLine="<br>ℹ️ Ca. "+approxAge+" Jahre – ab 16 keine Elternzustimmung nötig.";
    }
-   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(statusLabel[p.status]||p.status)+(p.clubcard_code?"<br>⭐ Clubkarten-Code: <b>"+esc(canonicalClubCode(p.clubcard_code,p.role))+"</b>":"")+consentLine+
+   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(displayRoleName(p))+" · "+esc(statusLabel[p.status]||p.status)+(p.clubcard_code?"<br>⭐ Clubkarten-Code: <b>"+esc(displayClubCode(p))+"</b>":"")+consentLine+
    (actions?'<div class="account-actions">'+actions+"</div>":"")+"</div>";
   },"Noch keine Konten."));
 }
@@ -638,7 +661,7 @@ function renderClub(){
    '<span class="small">Freiwillig – niemand muss spenden.</span></div>';}).join("");
  simpleList("donationList",isAdmin()?data.donations:[],function(d){
   return '<div class="event">💝 <b>'+esc(d.anonymous?"Anonym":d.donor_name)+"</b> · "+esc(d.description)+" · "+esc(d.goal||"")+(Number(d.amount)?" · "+Number(d.amount).toFixed(2)+" €":"")+"</div>";
- },isAdmin()?"Noch keine Spenden eingetragen.":"Spenden-Details sieht nur die Leitung (Felix/Sybila/Dustin).");
+ },isAdmin()?"Noch keine Spenden eingetragen.":"Spenden-Details sieht nur die Leitung (Felix/Sybila) und Co-Leitung Dustin.");
  el("donationAdmin").innerHTML=isAdmin()?'<p class="event">Gesamt eingetragen: <b>'+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €</b> · "+data.donations.length+" Einträge. Keine Zahlungsabwicklung in der App.</p>":empty("Nur Leitung.");
  simpleList("emergencyList",isStaff()?data.emergency_alerts:[],function(e){
   return '<div class="event">🚨 '+esc(fmtDate(e.created_at))+" · "+esc(e.note||"Notfall gemeldet")+" · "+(e.done?"erledigt":"offen")+
@@ -659,13 +682,13 @@ function renderClub(){
 function reportText(){
  var month=el("reportMonth").value||today().slice(0,7);
  var att=data.attendance.filter(function(a){return String(a.visit_date).indexOf(month)===0;});
- return "Monatsbericht Felix Kids Club – "+month+"\nEmpfänger: Felix (Leitung), Sybila (2. Leitung), Dustin (Co-Leitung)\n"+
+ return "Monatsbericht Felix Kids Club – "+month+"\nEmpfänger: Felix (Leitung), Sybila (2. Leitung), Dustin (Co-Leitung, ehrenamtlicher Mitarbeiter)\n"+
  "Kinder eingetragen: "+data.children.length+"\nAnwesenheiten im Monat: "+att.length+"\nTermine: "+data.events.length+
  "\nNachhilfe-Anfragen: "+data.tutoring_bookings.length+" (zuständig: Monika)\nAufgaben offen: "+data.staff_tasks.filter(function(t){return!t.done;}).length+" (Organisation: Micha)"+
  "\nSpenden eingetragen: "+data.donations.length+" ("+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €)\nGeschenke übergeben: "+data.gift_log.length;
 }
 function renderReport(){
- setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung (Felix, Sybila, Dustin)."));
+ setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung (Felix, Sybila) und Co-Leitung Dustin."));
  el("reportDownload").disabled=!isAdmin();
 }
 
@@ -754,7 +777,7 @@ function download(name,content,type){
 }
 function needApproved(infoId){
  if(!session){if(infoId)el(infoId).textContent="Bitte zuerst einloggen.";showView("home");return false;}
- if(!profile||profile.status!=="approved"){if(infoId)el(infoId).textContent="Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila/Dustin).";showView("home");return false;}
+ if(!profile||profile.status!=="approved"){if(infoId)el(infoId).textContent="Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.";showView("home");return false;}
  return true;
 }
 function doInsert(table,row,infoId,okText){
@@ -845,7 +868,7 @@ function register(){
   card_photo_consent_at:regPhotoData&&photoConsent?new Date().toISOString():null}}})
  .then(function(res){
   if(regPhotoData&&photoConsent)saveLocalCardPhoto("profile:"+email.toLowerCase(),regPhotoData);
-  if(res&&res.access_token){setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila/Dustin).");return loadProfile();}
+  if(res&&res.access_token){setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.");return loadProfile();}
   authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. "+"Dein automatisch vergebener Clubkarten-Code steht dann unter „Mein Konto“. "+"Dein Konto wartet dann auf Freigabe durch die Leitung.");
  })
  .catch(function(e){authInfo(/already registered|already exists/i.test(e.message)?"Diese E-Mail ist schon registriert. Bitte einloggen oder Passwort zurücksetzen.":e.message);});
@@ -858,9 +881,9 @@ function login(){
  api("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:pw}})
  .then(function(s){setSession(s);return loadProfile();})
  .then(function(){
-  if(!profile)authInfo("Eingeloggt, aber kein Profil gefunden. Bitte Leitung (Felix/Sybila/Dustin) informieren.");
-  else if(profile.status==="pending")authInfo("Eingeloggt. Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila/Dustin). Du siehst noch keine Daten.");
-  else if(profile.status==="rejected")authInfo("Dein Konto ist gesperrt/abgelehnt. Bitte Leitung (Felix/Sybila/Dustin) kontaktieren.");
+  if(!profile)authInfo("Eingeloggt, aber kein Profil gefunden. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren.");
+  else if(profile.status==="pending")authInfo("Eingeloggt. Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin. Du siehst noch keine Daten.");
+  else if(profile.status==="rejected")authInfo("Dein Konto ist gesperrt/abgelehnt. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.");
   else authInfo("Willkommen, "+profile.display_name+"! Rolle: "+roleName(profile.role)+".");
  })
  .catch(function(e){authInfo(/invalid login|invalid credentials/i.test(e.message)?"E-Mail oder Passwort falsch – oder E-Mail noch nicht bestätigt. Bitte Bestätigungs-Link in der E-Mail anklicken.":e.message);});
@@ -968,7 +991,7 @@ document.addEventListener("click",function(ev){
  if(a==="approve-profile"||a==="reject-profile"){
   var busyKey=a+":"+id;
   if(_busyActions[busyKey]||b.disabled)return;
-  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung (Felix, Sybila, Dustin) kann Konten freigeben.";return;}
+  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung (Felix, Sybila) und Co-Leitung Dustin können Konten freigeben.";return;}
   if(a==="approve-profile"){
    var prof=data.profiles.filter(function(x){return x.id===id;})[0];
    if(prof&&prof.role==="kind"&&!prof.parent_consent_at){
@@ -1640,7 +1663,7 @@ function renderMyStamps(){
   return '<div class="event"><b>'+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+
    (n>=30?" · 🎁 Geschenk wird vorbereitet":" · noch "+(30-n)+" bis zum Geschenk")+
    '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div>'+stampRow(n,c.id)+'</div>';
- },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila/Dustin) fragen.":"Noch keine Kinder eingetragen."));
+ },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen.":"Noch keine Kinder eingetragen."));
 }
 /* --- Kalender ICS + Termin-Erinnerung --- */
 function icsEscape(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
@@ -1930,7 +1953,7 @@ function parentPhoneOf(child){
  if(!child)return "";
  return child.parent_phone||phoneOf(child.emergency_contact)||"";
 }
-/* --- Clubkarten alle Zielgruppen, länglich (v37) ---
+/* --- Clubkarten alle Zielgruppen, länglich (v39) ---
    Farben Kinder: Junge unter 12 hellblau, ab 12 dunkelblau;
    Maedchen unter 12 pink, ab 12 rot; neutral tuerkis.
    Genau 12 = dunklere Farbe. Eltern dunkelgruen,
@@ -1974,8 +1997,8 @@ function ownCodeFor(type,child){
  }
  if(type==="betreuer"&&profile&&profile.role==="betreuer")return canonicalClubCode(profile.clubcard_code||"","betreuer");
  if(type==="praktikant"&&profile&&profile.role==="praktikant")return canonicalClubCode(profile.clubcard_code||"","praktikant");
- if(type==="leitung"&&profile&&profile.role==="admin")return canonicalClubCode(profile.clubcard_code||"","admin");
- if(type==="mitarbeiter"&&profile&&isStaff()&&profile.role!=="admin")return canonicalClubCode(profile.clubcard_code||"","mitarbeiter");
+ if(type==="leitung"&&profile&&profile.role==="admin"&&!isDustin())return canonicalClubCode(profile.clubcard_code||"","admin");
+ if(type==="mitarbeiter"&&profile&&isStaff()&&(profile.role!=="admin"||isDustin()))return displayClubCode(profile);
  return "";
 }
 function cardPhotoKey(type,child,ownCode){
@@ -1985,6 +2008,7 @@ function cardPhotoKey(type,child,ownCode){
 }
 function prefillClubcard(child,force){
  if(!el("cardFirstName"))return;
+ if(cardType()==="leitung"&&isDustin()&&el("cardType"))el("cardType").value="mitarbeiter";
  var type=cardType();
  var key=type+":"+(child?child.id:"");
  if(!force&&el("cardFirstName").dataset.cardKey===key)return;
@@ -2011,9 +2035,11 @@ function prefillClubcard(child,force){
   el("cardLastName").value=(src2&&src2.last_name)||nm2.last;
   if(el("cardArea"))el("cardArea").value=(src2&&src2.card_area)||(isYvonne()?"Mädchen-Tag":profile&&profile.role==="monika"?"Nachhilfe":profile&&profile.role==="micha"?"Organisation":"");
   if(el("cardStaffRole")){
-   el("cardStaffRole").value=type==="leitung"?(profile&&String(profile.display_name).toLowerCase()==="sybila"?"2. Leitung":profile&&String(profile.display_name).toLowerCase()==="dustin"?"Co-Leitung":"Leitung")
+   el("cardStaffRole").value=type==="leitung"?(profile&&String(profile.display_name).toLowerCase()==="sybila"?"2. Leitung":"Leitung")
+    :isDustin()?"Co-Leitung"
     :type==="praktikant"?"Praktikant/in":"Ehrenamtliche/r Mitarbeiter/in";
   }
+  if(isDustin()&&type==="mitarbeiter"&&el("cardArea"))el("cardArea").value=(src2&&src2.card_area)||"Co-Leitung · App";
  }
  /* Foto: lokal gespeichertes Foto dieser Karte laden */
  cardPhotoData=loadLocalCardPhoto(cardPhotoKey(type,child,own));
@@ -2067,7 +2093,7 @@ function clubcardData(child){
    ["Kind-Code",childCode||"wird automatisch vergeben"]];
   if(d.parentPhone)d.frontFields.push(["Telefon",d.parentPhone]);
   d.cardSubtitle="Clubkarte · "+d.roleLabel;d.backTitle="Anwesenheit & Stempel";
-  d.qrPayload=childCode;d.qrLabel="QR = Kind-Code "+(childCode||"")+" für Anwesenheit & Stempel";
+  d.qrPayload=childCode||ownCode;d.qrLabel=childCode?("QR = Kind-Code "+childCode+" für Anwesenheit & Stempel"):("QR = eigener Code "+(ownCode||"")+" (Kind noch nicht verknüpft)");
   d.backLines=[(type==="eltern"?"Eltern-Code: ":"Betreuer-Code: ")+(ownCode||"wird automatisch vergeben"),
    "Stempel gibt es nur über den Kind-Code (Mi/Do)"];
  }else{
@@ -2084,10 +2110,10 @@ function clubcardData(child){
  }
  return d;
 }
-function drawQrAusweis(child){
- var box=el("ausweisBox");if(!box)return null;
+function drawQrAusweis(child,boxId,canvasId){
+ var box=el(boxId||"ausweisBox");if(!box)return null;
  var d=clubcardData(child);
- if((d.type==="kind"||d.type==="eltern"||d.type==="betreuer")&&!child){
+ if(d.type==="kind"&&!child){
   box.innerHTML=empty("Bitte zuerst ein Kind wählen.");return null;
  }
  if(!d.qrPayload){
@@ -2114,11 +2140,11 @@ function drawQrAusweis(child){
   '</div><div class="cc-photo-box">'+photoHtml+'</div></div></div></div>'+
   '<div class="cc-wrap"><div class="side-label">Rückseite · '+esc(d.qrLabel)+'</div>'+
   '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.backTitle||"Anwesenheit & Stempel")+
-  '<div class="cc-body cc-body-back"><canvas id="ausweisCanvas" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
-  '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):d.childCode)+'</div>'+
+  '<div class="cc-body cc-body-back"><canvas id="'+(canvasId||"ausweisCanvas")+'" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
+  '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode))+'</div>'+
   '<div class="cc-back-lines">'+d.backLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join("")+'</div>'+
   '</div></div></div></div>';
- var cv=el("ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=2;
+ var cv=el(canvasId||"ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=2;
  var cell=Math.floor(348/(n+quiet*2)),size=cell*(n+quiet*2);
  cv.width=size;cv.height=size;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111";
@@ -2127,15 +2153,85 @@ function drawQrAusweis(child){
  window._lastClubcard=d;
  return d;
 }
+
+/* --- Meine Clubkarte (v39): direkt eigene Karte, kein Suchen --- */
+function ownCardType(){
+ var r=role();
+ if(isDustin())return "mitarbeiter";
+ if(r==="admin")return "leitung";
+ if(r==="mitarbeiter"||r==="ehrenamt"||r==="monika"||r==="micha")return "mitarbeiter";
+ return r||"kind";
+}
+function ownChildForCard(type){
+ if(!profile)return null;
+ var kids=data.children||[];
+ if(type==="kind"){
+  return kids.filter(function(c){return c.child_profile_id===profile.id;})[0]
+   ||kids[0]
+   ||{id:"profile:"+profile.id,first_name:splitName(profile.display_name).first,last_name:profile.last_name||splitName(profile.display_name).last,birth_year:profile.birth_year||null,clubcard_code:profile.clubcard_code||"",card_design:profile.card_design||"neutral",parent_phone:""};
+ }
+ if(type==="eltern")return kids.filter(function(c){return c.parent_id===profile.id;})[0]||kids[0]||null;
+ if(type==="betreuer"){
+  var care=(data.child_care_info||[]).filter(function(x){return x.caregiver_profile_id===profile.id;})[0];
+  if(care)return kids.filter(function(c){return c.id===care.child_id;})[0]||kids[0]||null;
+  return kids[0]||null;
+ }
+ return kids[0]||null;
+}
+function setupOwnClubcard(){
+ if(!profile||profile.status!=="approved")return null;
+ window._myCardChild=undefined;
+ var type=ownCardType(),child=ownChildForCard(type);
+ if(el("cardType"))el("cardType").value=type;
+ if(child&&el("ausweisChild")&&String(child.id).indexOf("profile:")!==0)el("ausweisChild").value=child.id;
+ prefillClubcard(child,true);
+ /* Eigene Daten immer aus dem eigenen Konto. Dustin: Co-Leitung/Mitarbeiter, keine Leitung. */
+ var nm=splitName(profile.display_name);
+ if(type!=="kind"){
+  if(el("cardFirstName"))el("cardFirstName").value=nm.first;
+  if(el("cardLastName"))el("cardLastName").value=profile.last_name||nm.last;
+ }
+ if(el("cardOwnCode"))el("cardOwnCode").value=displayClubCode(profile)||ownCodeFor(type,child);
+ if(el("cardStaffRole")){
+  var dn=String(profile.display_name||"").trim().toLowerCase();
+  if(type==="mitarbeiter"&&dn==="dustin"){
+   el("cardStaffRole").value="Co-Leitung";
+   if(el("cardArea"))el("cardArea").value=profile.card_area||"Co-Leitung · App";
+  }else if(type==="leitung"){
+   el("cardStaffRole").value=dn==="sybila"?"2. Leitung":"Leitung";
+   if(el("cardArea")&&!el("cardArea").value)el("cardArea").value=dn==="sybila"?"2. Leitung":"Leitung & Geschenke";
+  }
+ }
+ if(!cardPhotoData&&session&&session.user&&session.user.email){
+  cardPhotoData=loadLocalCardPhoto("profile:"+String(session.user.email).toLowerCase())||"";
+  if(cardPhotoData&&el("cardPhotoConsent"))el("cardPhotoConsent").checked=true;
+ }
+ window._myCardChild=child;
+ return child;
+}
+function renderMyCard(){
+ var box=el("myCardBox");if(!box)return;
+ if(!profile||profile.status!=="approved"){
+  box.innerHTML=empty("Bitte einloggen. Nach Freigabe durch die Leitung steht hier direkt deine eigene Clubkarte.");
+  return;
+ }
+ var child=setupOwnClubcard();
+ if(el("myCardInfo"))el("myCardInfo").innerHTML="Das ist deine eigene Clubkarte, <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+")"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+". Länglich, großes Logo vorne und hinten, Foto rechts.";
+ var d=drawQrAusweis(child,"myCardBox","myAusweisCanvas");
+ if(!d&&box.innerHTML.indexOf("Bitte zuerst ein Kind")>=0)
+  box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen – danach steht hier deine Eltern-Clubkarte mit Kindname und Kind-Code.");
+ if(el("myCardEditBtn"))el("myCardEditBtn").hidden=(NAV_BY_ROLE[role()]||[]).indexOf("membersView")<0;
+}
+function openMyCard(){showView("myCardView",true,"myCardBox");}
 /* --- Hilfe --- */
 function helpHtml(){
  var r=role()||"gast";
  var common=[
-  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei. Alter: Kinder 8–10 Jahre nutzen die App über das Elternkonto, eigenes Kinderkonto ab 11 Jahren und unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten, ab 16 ohne."],
+  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila) und Co-Leitung Dustin gibt das Konto frei. Alter: Kinder 8–10 Jahre nutzen die App über das Elternkonto, eigenes Kinderkonto ab 11 Jahren und unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten, ab 16 ohne."],
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
-  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Clubkarte drucken steht unter Mitglieder für Kinder, Eltern und ehrenamtliche Mitarbeiter: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange mit App-QR. Codes: Kind01, Eltern01, Mitarbeiter01 usw. Foto freiwillig, nur auf dem Gerät."],
+  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. Deine eigene Karte: auf Start oder in Einstellungen unter Mein Konto auf „Meine Clubkarte anzeigen“ tippen. Clubkarte drucken für alle steht außerdem unter Mitglieder: Kinderfarben Junge unter 12 hellblau/ab 12 dunkelblau, Mädchen unter 12 pink/ab 12 rot, neutral türkis; Eltern dunkelgrün mit Kindname; Mitarbeiter orange mit App-QR. Codes: Kind01, Eltern01, Mitarbeiter01 usw. Foto freiwillig, nur auf dem Gerät."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
   ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];
@@ -2147,7 +2243,7 @@ function helpHtml(){
   monika:["Für Monika","Nachhilfe-Anfragen stehen vorne, du bestätigst oder lehnst ab."],
   micha:["Für Micha","Organisation, Termine, Aufgaben und Diensttausch-Bestätigung."],
   yvonne:["Für Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr: Termine, QR-Check-in, Mitglieder und Aufgaben stehen vorne."],
-  admin:["Für Leitung","Mein Konto & Freigaben in Einstellungen, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
+  admin:["Für Leitung/Co-Leitung","Mein Konto & Freigaben in Einstellungen, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
   ehrenamt:["Für ehrenamtliche Mitarbeiter","Alle Mitarbeiter sind ehrenamtlich. QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
   praktikant:["Für Praktikanten","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."]};
  var rows=common.slice();
@@ -2378,6 +2474,18 @@ function bindFeatures(){
   drawQrAusweis(selectedChild("ausweisChild"));
  });
  on("ausweisBtn","click",function(){drawQrAusweis(selectedChild("ausweisChild"));});
+ on("myCardHomeBtn","click",openMyCard);
+ on("myCardAccountBtn","click",openMyCard);
+ on("myCardPrintBtn","click",function(){
+  var child=setupOwnClubcard();
+  drawQrAusweis(child,"myCardBox","myAusweisCanvas");
+  var btn=el("ausweisPrintBtn");if(btn)btn.click();
+ });
+ on("myCardEditBtn","click",function(){
+  setupOwnClubcard();
+  showView("membersView",true,"clubcardDesigner");
+  drawQrAusweis(selectedChild("ausweisChild"));
+ });
  on("cardSaveBtn","click",function(){
   var c=selectedChild("ausweisChild"),type=cardType();
   if(cardPhotoData&&!el("cardPhotoConsent").checked)
@@ -2408,7 +2516,7 @@ function bindFeatures(){
   .catch(function(e){el("cardPrintInfo").textContent="⚠️ "+e.message;});
  });
  on("ausweisPrintBtn","click",function(){
-  var c=selectedChild("ausweisChild");
+  var c=(currentViewId==="myCardView"&&window._myCardChild!==undefined)?window._myCardChild:selectedChild("ausweisChild");
   var d=drawQrAusweis(c);
   var cv=el("ausweisCanvas");
   if(!d||!cv)return;
@@ -2478,7 +2586,7 @@ function bindFeatures(){
  });
  on("weatherFetchBtn","click",loadWeather);
  on("reportPrint","click",function(){
-  if(!isAdmin())return alert("Monatsbericht nur für Leitung (Felix, Sybila, Dustin).");
+  if(!isAdmin())return alert("Monatsbericht nur für Leitung (Felix, Sybila) und Co-Leitung Dustin.");
   var w=window.open("","_blank");
   if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
   w.document.write("<html><head><title>Felix Monatsbericht</title><style>body{font-family:sans-serif;margin:40px}pre{white-space:pre-wrap;font-size:16px;line-height:1.6}</style></head><body>"+
@@ -2508,7 +2616,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=37").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=39").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -2551,7 +2659,7 @@ function exportSheets(){
 }
 function csvCell(v){var t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}
 function exportCsvAll(){
- if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung (Felix/Sybila/Dustin).";
+ if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung (Felix/Sybila) und Co-Leitung Dustin.";
  var out=[];
  exportSheets().forEach(function(sh){out.push(csvCell(sh.name));
   sh.rows.forEach(function(r){out.push(r.map(csvCell).join(";"));});out.push("");});
@@ -2596,7 +2704,7 @@ function sheetXml(rows){
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData></worksheet>";
 }
 function exportXlsx(){
- if(!isAdmin())return el("backupInfo").textContent="Excel-Export nur für Leitung (Felix/Sybila/Dustin).";
+ if(!isAdmin())return el("backupInfo").textContent="Excel-Export nur für Leitung (Felix/Sybila) und Co-Leitung Dustin.";
  var sheets=exportSheets(),files=[];
  files.push({name:"[Content_Types].xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
   sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+"</Types>"});
