@@ -81,10 +81,19 @@ function profileName(id){var p=data.profiles.filter(function(x){return x.id===id
 function stampsOf(id){var s=data.clubcard_stamps.filter(function(x){return x.child_id===id;})[0];return s?s.stamps||0:0;}
 var STAMP_EMOJIS=["⭐","🌈","🎈","⚽","🎨","🎵","🚀","🦁","🐼","🦊","🐸","🌻","🍎","🍓","🍦","⚡","🔥","💎","🎁","🏆","🎲","🧩","🎸","🚲","✈️","🌙","☀️","❤️","👑","🎉"];
 function stampEmoji(n){return STAMP_EMOJIS[Math.max(1,Math.min(30,n))-1];}
-/* Tageszeichen: Das Emoji hängt nur vom Besuchstag ab, nicht vom Kind
-   oder von seiner Stempelnummer. Dadurch bekommen mittwochs und
-   donnerstags alle Kinder am selben Tag dasselbe Zeichen; Mittwoch
-   und Donnerstag haben jeweils ein anderes Zeichen. */
+/* Tageszeichen: NUR mittwochs und donnerstags (Offene Tür 15-18 Uhr)
+   gibt es ein Zeichen / einen Stempel. An allen anderen Tagen, auch
+   wenn offen ist (z. B. Mädchen-Tag Freitag), gibt es KEIN Zeichen
+   und KEINEN Stempel - die Anwesenheit wird trotzdem eingetragen.
+   Das Emoji hängt nur vom Besuchstag ab, nicht vom Kind oder von
+   seiner Stempelnummer: Alle Kinder bekommen am selben Mi/Do
+   dasselbe Zeichen; Mittwoch und Donnerstag haben je ein anderes. */
+function isStampDay(dateStr){
+ var m=String(dateStr||today()).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!m)return false;
+ var dow=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay();
+ return dow===3||dow===4; /* Mittwoch / Donnerstag = Offene Tür */
+}
 function stampEmojiForDate(dateStr){
  var m=String(dateStr||today()).match(/^(\d{4})-(\d{2})-(\d{2})$/);
  if(!m)return STAMP_EMOJIS[0];
@@ -100,6 +109,7 @@ function stampDatesOf(childId,n){
  if(!childId||n<=0)return[];
  var dates=data.attendance.filter(function(a){return a.child_id===childId&&a.visit_date;})
   .map(function(a){return String(a.visit_date).slice(0,10);})
+  .filter(function(d){return isStampDay(d);}) /* nur Mi/Do Offene Tür = Stempel */
   .filter(function(d,i,all){return all.indexOf(d)===i;})
   .sort();
  /* Die letzten n Besuchstage gehören zur aktuellen Karte. So stimmen
@@ -114,8 +124,9 @@ function stampEmojisOf(childId,n){
 }
 function todayStampHtml(){
  var d=today(),day=stampDayName(d);
- var clubDay=day==="Mittwoch"||day==="Donnerstag";
- return '<div class="today-stamp"><span class="today-stamp-emoji" aria-hidden="true">'+stampEmojiForDate(d)+'</span><span><b>Tageszeichen '+esc(day)+': '+stampEmojiForDate(d)+'</b><br><span class="small">'+(clubDay?"Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.":"Mittwochs und donnerstags bekommen alle Kinder am selben Tag dasselbe Zeichen.")+'</span></span></div>';
+ if(!isStampDay(d))
+  return '<div class="today-stamp"><span><b>Heute ('+esc(day)+') kein Zeichen und kein Stempel.</b><br><span class="small">Zeichen/Stempel gibt es nur mittwochs und donnerstags bei der Offenen Tür (15–18 Uhr). An anderen Tagen wird nur die Anwesenheit eingetragen.</span></span></div>';
+ return '<div class="today-stamp"><span class="today-stamp-emoji" aria-hidden="true">'+stampEmojiForDate(d)+'</span><span><b>Tageszeichen '+esc(day)+' (Offene Tür): '+stampEmojiForDate(d)+'</b><br><span class="small">Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.</span></span></div>';
 }
 function renderTodayStamp(){
  ["todayStampQr","todayStampCard"].forEach(function(id){var box=el(id);if(box)setHtml(box,todayStampHtml());});
@@ -425,7 +436,7 @@ function renderMembers(){
    (c.pickup_persons?"<br>Abholberechtigt: "+esc(c.pickup_persons):"")+
    (c.emergency_contact?"<br>Notfallkontakt: "+esc(c.emergency_contact):"")+
    (isStaff()&&c.allergies_medication?"<br>⚠️ Allergien/Medikamente: "+esc(c.allergies_medication):"")+
-   (isStaff()?'<br>'+actionBtn("checkin-child",c.id,present?"Heute schon eingecheckt":"Anwesend + 1 Stempel","green"):"")+"</div>";
+   (isStaff()?'<br>'+actionBtn("checkin-child",c.id,present?"Heute schon eingecheckt":(isStampDay(today())?"Anwesend + 1 Stempel":"Anwesend eintragen (heute kein Stempel)"),"green"):"")+"</div>";
  },"Noch keine Kinder eingetragen. Die Leitung/Mitarbeiter tragen Kinder nach der Anmeldung im Club ein.");
  ["careChild","cardChild","tutorChild","helpChild"].forEach(function(id){fillChildSelect(id);});
  fillProfileSelect("newChildParent","eltern");fillProfileSelect("newChildProfile","kind");fillProfileSelect("careCaregiverProfile","betreuer");
@@ -790,11 +801,13 @@ function checkin(childId,infoId){
  var child=data.children.filter(function(c){return c.id===childId;})[0];
  var name=child?child.first_name:"Kind";
  if(data.attendance.some(function(a){return a.child_id===childId&&a.visit_date===today();})){
-  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 · Tageszeichen "+stampEmojiForDate(today())+")";
+  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend"+(isStampDay(today())?" – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 · Tageszeichen "+stampEmojiForDate(today())+")":" – heute gibt es kein Zeichen/keinen Stempel (nur Mi/Do Offene Tür). ("+stampsOf(childId)+"/30)");
   return Promise.resolve(false);}
- var next=Math.min(30,stampsOf(childId)+1);
+ var stampDay=isStampDay(today());
+ var next=stampDay?Math.min(30,stampsOf(childId)+1):stampsOf(childId);
  return insert("attendance",{child_id:childId,visit_date:today(),checked_by:uid(),source:"qr-scan"})
  .then(function(){
+  if(!stampDay)return; /* anderer Tag: nur Anwesenheit, kein Stempel/Zeichen */
   return upsert("clubcard_stamps",{child_id:childId,stamps:next,last_stamp_date:today(),updated_by:uid(),updated_at:new Date().toISOString()},"child_id")
   .then(function(){
    if(next>=30&&!data.gift_requests.some(function(g){return g.child_id===childId&&g.status!=="uebergeben";}))
@@ -803,7 +816,9 @@ function checkin(childId,infoId){
  })
  .then(function(){
   if(navigator.vibrate)navigator.vibrate(120);
-  if(infoId)el(infoId).innerHTML="✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmojiForDate(today())+"</span> Tageszeichen "+esc(stampDayName(today()))+": <b>"+stampEmojiForDate(today())+"</b><br>Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.<br>Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"");
+  if(infoId)el(infoId).innerHTML=stampDay
+   ?"✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmojiForDate(today())+"</span> Tageszeichen "+esc(stampDayName(today()))+" (Offene Tür): <b>"+stampEmojiForDate(today())+"</b><br>Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.<br>Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"")
+   :"✅ <b>"+esc(name)+" ist anwesend!</b><br>Heute ("+esc(stampDayName(today()))+") gibt es <b>kein Zeichen und keinen Stempel</b> – Zeichen gibt es nur mittwochs und donnerstags bei der Offenen Tür.<br>Stempelstand bleibt: <b>"+next+" von 30</b>";
   return loadAll().then(function(){return true;});
  })
  .catch(function(e){if(infoId)el(infoId).textContent=e.message;else alert(e.message);return false;});
@@ -1683,7 +1698,7 @@ function helpHtml(){
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Folgen und Nachrichten wie eine Pinnwand, aber altersgerecht: Kinder ab 11 sehen nur Kinder und das Team, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge werden erst von Mitarbeitern freigegeben. Keine privaten Nachrichten, keine persönlichen Daten."],
-  ["Clubkarte","1 Stempel pro Besuch, bei 30 Stempeln bereitet Felix ein Geschenk vor. QR-Ausweis steht unter Mitglieder."],
+  ["Clubkarte","Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag, alle Kinder dasselbe Zeichen), bei 30 Stempeln bereitet Felix ein Geschenk vor. An anderen Tagen nur Anwesenheit. QR-Ausweis steht unter Mitglieder."],
   ["Spenden","Alles ist kostenlos. Spenden sind freiwillig, niemand muss. Keine Zahlung in der App."],
   ["Offline","App öffnet offline, Daten und Speichern brauchen Internet."],
   ["Notfall","Bei Gefahr immer 112 anrufen. Notfall-Schnellwahl steht unter Mitglieder."]];

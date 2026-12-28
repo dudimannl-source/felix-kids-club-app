@@ -91,7 +91,7 @@
 <p class="small" id="memberHint"></p>
 <label data-i18n="search">Suche</label><input id="memberSearch" placeholder="Name suchen...">
 <label>Filter</label><select id="memberFilter"><option value="alle">Alle</option><option value="u11">Unter 11 (über Eltern)</option><option value="ab11">Ab 11 (eigenes Konto)</option><option value="foto">Mit Fotoerlaubnis</option><option value="ohnefoto">Ohne Fotoerlaubnis</option><option value="geschenk">30 Stempel erreicht</option><option value="anwesend">Heute anwesend</option></select>
-<p class="small">Mitarbeiter: Anwesenheit abhaken = automatisch 1 Stempel pro Besuch und Tag. Abholberechtigte/Notfallkontakt sehen Eltern (eigenes Kind) und Mitarbeiter. Allergien/Medikamente sehen nur Mitarbeiter/Admin.</p>
+<p class="small">Mitarbeiter: Anwesenheit abhaken = 1 Stempel nur mittwochs/donnerstags (Offene Tür), an anderen Tagen kein Stempel/Zeichen. Abholberechtigte/Notfallkontakt sehen Eltern (eigenes Kind) und Mitarbeiter. Allergien/Medikamente sehen nur Mitarbeiter/Admin.</p>
 <div id="members"></div></div>
 <div class="card"><h2>🟢 Anwesenheit heute – wer ist da?</h2>
 <p class="small">Mitarbeiter: Kind als <b>abgeholt</b> oder <b>allein gegangen</b> markieren. Eltern/Betreuer sehen nur ihr Kind.</p>
@@ -127,7 +127,7 @@
 </section>
 
 <section id="qrView"><div class="card qr-card"><h2>📷 QR-Code scannen</h2>
-<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b> und bekommt automatisch <b>1 Emoji-Stempel</b> (max. 1 pro Tag). <b>Mittwochs und donnerstags bekommen alle Kinder am selben Tag dasselbe Zeichen.</b> Nur Mitarbeiter/Leitung.</p>
+<p class="small">QR-Code auf der <b>analogen Clubkarte</b> scannen: Kind ist sofort <b>anwesend</b>. <b>1 Emoji-Stempel/Zeichen gibt es nur mittwochs und donnerstags bei der Offenen Tür</b> (max. 1 pro Tag, alle Kinder am selben Tag dasselbe Zeichen). <b>An anderen Tagen gibt es kein Zeichen</b>, auch wenn offen ist – dann wird nur die Anwesenheit eingetragen. Nur Mitarbeiter/Leitung.</p>
 <div id="todayStampQr"></div>
 <button type="button" id="qrScan" class="green qr-scan-btn">📷 Clubkarte scannen</button>
 <video id="qrVideo" playsinline muted hidden></video>
@@ -135,7 +135,7 @@
 <div class="row"><button type="button" id="qrStop" class="grey">Scan stoppen</button></div>
 <details class="more-tiles"><summary>⌨️ Code von Hand eingeben</summary>
 <label>Clubkarten-Code</label><input id="qrCode" placeholder="z. B. FELIX-001" autocomplete="off">
-<button type="button" id="qrCheckin" class="green">Anwesend + Stempel</button>
+<button type="button" id="qrCheckin" class="green">Anwesend eintragen (+ Stempel nur Mi/Do)</button>
 <h3>Clubkarten-Codes</h3><div id="qrCodes"></div></details></div></section>
 
 <section id="chatView">
@@ -155,7 +155,7 @@
 <label>Kind</label><select id="cardChild"></select>
 <div id="todayStampCard"></div>
 <p id="stampText"></p><div id="stamps" class="stamps"></div><div id="giftBox"></div>
-<button type="button" id="stampBtn" class="green">+1 Stempel (Besuch heute)</button>
+<button type="button" id="stampBtn" class="green">Anwesend eintragen (+1 Stempel nur Mi/Do Offene Tür)</button>
 <h3>🎁 Geschenk bei 30 Stempeln</h3>
 <div id="giftTasks" aria-live="polite"></div>
 <div id="giftStatus" aria-live="polite"></div>
@@ -167,7 +167,7 @@
 <div class="row"><button type="button" id="giftChooseBtn" class="purple">Als Felix/Admin Geschenk aussuchen</button><button type="button" id="giftBtn" class="pink">Geschenk übergeben & Karte neu starten</button></div>
 <p id="giftInfo" class="small" aria-live="polite"></p>
 <h3>Geschenk-Protokoll</h3><div id="giftLog"></div>
-<p class="small">1 Stempel pro Besuch. Mittwochs und donnerstags bekommen alle Kinder am selben Tag dasselbe Emoji-Zeichen auf die analoge Clubkarte. Bei 30 bekommt Felix eine Aufgabe, sucht ein Geschenk aus und erst nach der Übergabe startet die Karte neu. Eltern/Kind sehen vorher nur „Geschenk wird vorbereitet“.</p></div></section>
+<p class="small">Stempel/Zeichen nur mittwochs und donnerstags bei der Offenen Tür (1 pro Tag). Alle Kinder bekommen am selben Tag dasselbe Emoji-Zeichen auf die analoge Clubkarte. An anderen Tagen kein Zeichen, nur Anwesenheit. Bei 30 bekommt Felix eine Aufgabe, sucht ein Geschenk aus und erst nach der Übergabe startet die Karte neu. Eltern/Kind sehen vorher nur „Geschenk wird vorbereitet“.</p></div></section>
 
 <section id="mediaView"><div class="card"><h2>📷 <span data-i18n="media">Fotos & Videos</span></h2>
 <p class="small">Nur mit Fotoerlaubnis und nach Mitarbeiter-Moderation sichtbar. „Hochladen“ sendet mit Supabase-Login + Internet in den Storage-Bucket <b>media</b> (Status pending); ohne Login/Internet ist kein Upload möglich.</p>
