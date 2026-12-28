@@ -11,7 +11,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function today(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin"}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function fmtDate(v){if(!v)return"";var d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
 function empty(t){return '<p class="small">'+esc(t||"Noch keine Einträge.")+"</p>";}
-var prefs={language:"de",dark:false,large:false,push:false};
+var prefs={language:"de",dark:false,large:false,push:false,easy:false,quietFrom:"21:00",quietTo:"07:00"};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREF_KEY)||"{}"));}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){}}
 var session=null,profile=null,data={},loadErrors={};
@@ -175,7 +175,11 @@ var AREA_SEARCH=[
  ["🤒 Abwesenheit melden","membersView","absenceCard","abwesenheit krank verspaetung kommt nicht spaeter",0],
  ["🩹 Vorfallprotokoll","moreView","incidentCard","vorfall unfall protokoll verletzung konflikt",1],
  ["✅ Einwilligungen","membersView","consentCard","einwilligung fotoerlaubnis erlaubnis",0],
- ["⚙️ Einstellungen","settingsView","","einstellungen sprache dark mode push offline",0]];
+ ["🙋 Kommt / kommt nicht","membersView","rsvpCard","kommt kommt nicht anmeldung clubtag mittwoch donnerstag freitag",0],
+ ["🛡️ Team-Nachweise","moreView","qualCard","fuehrungszeugnis erste hilfe kinderschutz hygiene frist ablauf",1],
+ ["⏱️ Stunden","moreView","hoursCard","stunden ehrenamt praktikant zeit nachweis",0],
+ ["🌙 Tagesabschluss","moreView","closeCard","tagesabschluss checkliste ende raeume licht tueren",1],
+ ["⚙️ Einstellungen","settingsView","","einstellungen sprache dark mode push offline leichte sprache ruhezeit",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
@@ -277,7 +281,7 @@ function render(){
  var main=document.querySelector("main"),lockH=main?main.offsetHeight:0;
  if(main&&lockH)main.style.minHeight=lockH+"px";
  var r=role();
- document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(r?"role-"+r:"");
+ document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(prefs.easy?"easy ":"")+(r?"role-"+r:"");
  applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
  el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Mitarbeiterin · Mädchen-Tag":roleName(profile.role))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
@@ -529,7 +533,7 @@ function renderMore(){
   return '<div class="event"><b>'+esc(p.question)+"</b><br>"+opts.map(function(o,i){
    return '<button class="secondary" data-action="vote" data-id="'+esc(p.id)+'" data-opt="'+i+'">'+esc(o)+" ("+votes.filter(function(v){return v.option_index===i;}).length+")</button>";}).join("")+"</div>";
  },"Noch keine Umfragen.");
- simpleList("tasks",data.staff_tasks,function(t){
+ simpleList("tasks",data.staff_tasks.filter(function(t){return !/^(QUAL:|HOURS:|CLOSE:)/.test(String(t.task||""));}),function(t){
   return '<div class="event">'+(t.done?"✅ ":"⬜ ")+"<b>"+esc(t.task)+"</b>"+(t.category?" · "+esc(t.category):"")+(t.assigned_name?" · zuständig: "+esc(t.assigned_name):"")+
    (isStaff()&&!t.done?actionBtn("done-task",t.id,"Erledigt","green"):"")+"</div>";
  },"Noch keine Aufgaben.");
@@ -1735,7 +1739,10 @@ function renderShoppingPhotoOptions(){
 }
 
 function renderPinned(){var box=el("pinnedList");if(!box)return;var rows=data.messages.filter(function(m){return m.status==="approved"&&String(m.body||"").indexOf("📌 MITTEILUNG:")===0;}).slice(-3).reverse();
- setHtml(box,listHtml(rows,function(m){return '<div class="event pinned"><b>'+esc(String(m.body).replace("📌 MITTEILUNG:","").trim())+'</b><br><span class="small">'+esc(fmtDate(m.created_at))+" · "+esc(profileName(m.author_id)||"Team")+"</span></div>";},"Keine wichtige Mitteilung."));
+ var reads=data.parent_feedback.filter(function(x){return x.rating==="Gelesen";});
+ setHtml(box,listHtml(rows,function(m){var n=reads.filter(function(x){return String(x.body||"").indexOf(m.id)>=0;}).length;
+  var mine=reads.some(function(x){return x.author_id===uid()&&String(x.body||"").indexOf(m.id)>=0;});
+  return '<div class="event pinned"><b>'+esc(String(m.body).replace("📌 MITTEILUNG:","").trim())+'</b><br><span class="small">'+esc(fmtDate(m.created_at))+" · "+esc(profileName(m.author_id)||"Team")+(isStaff()?" · 👁️ "+n+"× gelesen":"")+'</span>'+(mine?'<br><span class="small">✅ Gelesen</span>':'<br><button type="button" class="green" data-read-pinned="'+esc(m.id)+'">✅ Gelesen</button>')+"</div>";},"Keine wichtige Mitteilung."));
  if(el("pinnedForm"))el("pinnedForm").hidden=!isStaff();
  var pc=el("pinnedCard");if(pc)pc.hidden=!rows.length&&!isStaff();}
 function renderAbsence(){fillChildSelect("absenceChild");var box=el("absenceList");if(!box)return;
@@ -1743,17 +1750,29 @@ function renderAbsence(){fillChildSelect("absenceChild");var box=el("absenceList
  var rows=data.parent_feedback.filter(function(x){return x.rating==="Abwesenheit";}).slice(0,20);
  setHtml(box,listHtml(rows,function(x){return '<div class="event">🤒 '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Keine Abwesenheits-Meldungen."));}
 function renderConsent(){var box=el("consentSummary");if(!box)return;var n=data.children.length,foto=data.children.filter(function(c){return c.photo_permission;}).length;
- setHtml(box,'<div class="grid"><div class="stat"><b>'+foto+" / "+n+'</b>Fotoerlaubnis ja</div><div class="stat"><b>'+(n-foto)+'</b>Fotoerlaubnis offen/nein</div></div><p class="small">Ohne Fotoerlaubnis: Kind nicht fotografieren/veröffentlichen. Details im Mitglieder-Filter „Ohne Fotoerlaubnis“.</p>');}
+ setHtml(box,'<div class="grid"><div class="stat"><b>'+foto+" / "+n+'</b>Fotoerlaubnis ja</div><div class="stat"><b>'+(n-foto)+'</b>Fotoerlaubnis offen/nein</div></div><p class="small">Ohne Fotoerlaubnis: Kind nicht fotografieren/veröffentlichen. Details im Mitglieder-Filter „Ohne Fotoerlaubnis“.</p>');
+ fillChildSelect("consentChild");
+ var list=el("consentList");if(list){if(!isStaff())setHtml(list,empty("Entscheidungen sehen nur Mitarbeiter. Deine gespeicherte Entscheidung gilt ab dem Absenden."));
+  else{var rows=data.parent_feedback.filter(function(x){return x.rating==="Einwilligung";}).slice(0,30);
+   setHtml(list,listHtml(rows,function(x){return '<div class="event">✅ '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Einwilligungs-Entscheidungen über die App."));}}}
 function renderIncidents(){var box=el("incidentList");if(!box)return;
  if(!isStaff()){setHtml(box,empty("Nur Mitarbeiter."));return;}
  var rows=data.emergency_alerts.filter(function(x){return String(x.note||"").indexOf("VORFALL:")===0;}).slice(0,20);
  setHtml(box,listHtml(rows,function(x){return '<div class="event">🩹 '+esc(String(x.note).replace("VORFALL:","").trim())+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Protokolle."));}
+
+function checkDueReminders(){if(!window.Notification||Notification.permission!=="granted")return;
+ if(typeof inQuietTime==="function"&&inQuietTime())return;
+ prefs.notified=prefs.notified||{};var changed=false;
+ data.reminders.filter(function(r){return !r.done&&new Date(r.remind_at)<=new Date()&&!prefs.notified[r.id];})
+ .forEach(function(r){try{new Notification("Felix Kids Club",{body:r.title});}catch(e){}
+  prefs.notified[r.id]=1;changed=true;});
+ if(changed)savePrefs();}
 function renderFeatures(section){
- if(section==="home"){renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
- if(section==="membersView"){renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
- if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();}
+ if(section==="home"){checkDueReminders();renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
+ if(section==="membersView"){renderRsvp();renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
+ if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();renderQual();renderHours();renderClose();}
  if(section==="discoverView"){renderFeedbackStars();}
- if(section==="settingsView"){renderHelp();renderOffline();}
+ if(section==="settingsView"){renderHelp();renderOffline();renderEasyPrefs();}
 }
 /* --- Chat Auto-Refresh ohne Scroll-Sprung --- */
 var _chatPending=null,_chatTimer=null;
@@ -2071,6 +2090,100 @@ document.addEventListener("click",function(ev){
   b.disabled=true;insert("emergency_alerts",{reported_by:uid(),note:"VORFALL: "+el("incidentKind").value+" · "+tx+" · eingetragen von "+profile.display_name,done:true})
   .then(function(){el("incidentText").value="";el("incidentInfo").textContent="Protokoll gespeichert.";return loadAll();})
   .catch(function(e){el("incidentInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+});
+
+
+/* Lücken ergänzt 28.12.2026 (Google-Vergleich Club-Apps):
+   Kommt/kommt nicht, Einwilligungen, Team-Nachweise/Fristen,
+   Stunden, Tagesabschluss, Lesebestätigung, Leichte Sprache.
+   Keine neuen DB-Tabellen: parent_feedback + staff_tasks mit Präfix. */
+function nextClubDays(){var out=[],d=new Date(today()+"T12:00:00");
+ for(var i=0;i<14&&out.length<6;i++){var day=d.getDay();
+  if(day===3||day===4||day===5){var iso=d.toISOString().slice(0,10);
+   out.push({iso:iso,label:["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][day]+" "+iso.slice(8,10)+"."+iso.slice(5,7)+"."+(day===5?" (Mädchen-Tag 16–18)":" (Offene Tür 15–18)")});}
+  d.setDate(d.getDate()+1);}
+ return out;}
+function renderRsvp(){fillChildSelect("rsvpChild");var sel=el("rsvpDay");
+ if(sel&&!sel.options.length)sel.innerHTML=nextClubDays().map(function(x){return '<option value="'+x.iso+'">'+esc(x.label)+"</option>";}).join("");
+ var box=el("rsvpList");if(!box)return;
+ if(!isStaff()){setHtml(box,empty("Anmeldungen sehen nur Mitarbeiter."));return;}
+ var rows=data.parent_feedback.filter(function(x){return x.rating==="Kommt";});
+ var days=nextClubDays().slice(0,3);
+ var head=days.map(function(d){var yes=rows.filter(function(x){return String(x.body).indexOf(d.iso)>=0&&String(x.body).indexOf("✅ Kommt")>=0;}).length;
+  var no=rows.filter(function(x){return String(x.body).indexOf(d.iso)>=0&&String(x.body).indexOf("❌ Kommt nicht")>=0;}).length;
+  return '<div class="stat"><b>'+yes+" ✅ / "+no+' ❌</b>'+esc(d.label)+"</div>";}).join("");
+ setHtml(box,'<div class="grid">'+head+"</div>"+listHtml(rows.slice(0,30),function(x){
+  return '<div class="event">🙋 '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Kommt-Meldungen."));}
+function staffPrefixRows(prefix){return data.staff_tasks.filter(function(t){return String(t.task||"").indexOf(prefix)===0;});}
+function parsePrefixed(t,prefix){try{return JSON.parse(String(t.task).slice(prefix.length))||{};}catch(e){return{};}}
+function renderQual(){var card=el("qualCard");if(card)card.hidden=!isStaff();var box=el("qualList");if(!box||!isStaff())return;
+ var rows=staffPrefixRows("QUAL:").map(function(t){return parsePrefixed(t,"QUAL:");})
+  .sort(function(x,y){return String(x.until).localeCompare(String(y.until));});
+ var now=new Date(today()+"T12:00:00");
+ setHtml(box,listHtml(rows,function(x){var days=Math.round((new Date(x.until+"T12:00:00")-now)/86400000);
+  var warn=days<0?"🔴 ABGELAUFEN":days<=30?"🟠 läuft in "+days+" Tagen ab":"🟢 gültig";
+  return '<div class="event">'+warn+" · <b>"+esc(x.name)+"</b> · "+esc(x.kind)+" · gültig bis "+esc(x.until)+"</div>";},
+  "Noch keine Nachweise eingetragen. Leitung trägt Führungszeugnis, Erste Hilfe usw. mit Ablaufdatum ein."));}
+function renderHours(){var box=el("hoursList");if(!box)return;
+ var rows=staffPrefixRows("HOURS:").map(function(t){return parsePrefixed(t,"HOURS:");});
+ if(!isStaff()&&role()!=="ehrenamt"&&role()!=="praktikant"){setHtml(box,empty("Stunden sehen Team und Leitung."));return;}
+ var mine=isStaff()?rows:rows.filter(function(x){return profile&&String(x.name).toLowerCase()===String(profile.display_name).toLowerCase();});
+ var sums={};mine.forEach(function(x){sums[x.name]=(sums[x.name]||0)+Number(x.amount||0);});
+ var head=Object.keys(sums).sort().map(function(n){return '<div class="stat"><b>'+sums[n].toFixed(2).replace(".",",")+' Std.</b>'+esc(n)+"</div>";}).join("");
+ setHtml(box,(head?'<div class="grid">'+head+"</div>":"")+listHtml(mine.slice(0,30),function(x){
+  return '<div class="event">⏱️ <b>'+esc(x.name)+"</b> · "+esc(x.date)+" · "+esc(x.amount)+" Std. · "+esc(x.what||"")+"</div>";},
+  "Noch keine Stunden eingetragen."));}
+var CLOSE_ITEMS=["Alle Kinder abgeholt / gegangen (Anwesenheit geprüft)","Räume kontrolliert (niemand mehr da)","Küche sauber, Essen weggeräumt","Fenster und Türen geschlossen","Licht aus, Geräte aus","Fundstücke ins Fundbüro gelegt","Besonderheiten als Vorfall/Notiz eingetragen"];
+function renderClose(){var card=el("closeCard");if(card)card.hidden=!isStaff();
+ var box=el("closeChecks");if(box&&!box.children.length)
+  box.innerHTML=CLOSE_ITEMS.map(function(t,i){return '<label class="check"><input type="checkbox" class="close-check" value="'+esc(t)+'"> '+esc(t)+"</label>";}).join("");
+ var list=el("closeList");if(!list||!isStaff())return;
+ var rows=staffPrefixRows("CLOSE:").slice(0,14);
+ setHtml(list,listHtml(rows,function(t){var x=parsePrefixed(t,"CLOSE:");
+  return '<div class="event">🌙 <b>'+esc(x.date)+"</b> · "+esc(x.done)+"/"+CLOSE_ITEMS.length+" erledigt · "+esc(x.by)+(x.note?"<br>"+esc(x.note):"")+"</div>";},
+  "Noch kein Tagesabschluss gespeichert."));}
+function renderEasyPrefs(){var e=el("easyToggle");if(e)e.checked=!!prefs.easy;
+ var f=el("quietFrom"),t=el("quietTo");if(f)f.value=prefs.quietFrom||"21:00";if(t)t.value=prefs.quietTo||"07:00";}
+function inQuietTime(){var now=new Date(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ var f=prefs.quietFrom||"21:00",t=prefs.quietTo||"07:00";
+ return f<=t?(hm>=f&&hm<t):(hm>=f||hm<t);}
+document.addEventListener("change",function(ev){var id=ev.target&&ev.target.id;
+ if(id==="easyToggle"){prefs.easy=ev.target.checked;savePrefs();render();}
+ if(id==="quietFrom"||id==="quietTo"){prefs[id]=ev.target.value;savePrefs();}});
+document.addEventListener("click",function(ev){
+ var rb=ev.target&&ev.target.closest?ev.target.closest("[data-read-pinned]"):null;
+ if(rb){if(!needApproved("pinnedInfo"))return;rb.disabled=true;
+  insert("parent_feedback",{author_id:uid(),rating:"Gelesen",body:"Mitteilung "+rb.dataset.readPinned+" gelesen von "+profile.display_name})
+  .then(function(){return loadAll();}).catch(function(e){rb.disabled=false;if(el("pinnedInfo"))el("pinnedInfo").textContent=e.message;});return;}
+ var b=ev.target&&ev.target.closest?ev.target.closest("button"):null;if(!b)return;
+ function childLabel(selId){var c=el(selId);return c&&c.selectedIndex>=0?c.options[c.selectedIndex].text:"Kind";}
+ if(b.id==="rsvpYes"||b.id==="rsvpNo"){if(!needApproved("rsvpInfo"))return;
+  var day=el("rsvpDay").value,body=childLabel("rsvpChild")+" · "+day+" · "+(b.id==="rsvpYes"?"✅ Kommt":"❌ Kommt nicht")+" · gemeldet von "+profile.display_name;
+  b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Kommt",body:body})
+  .then(function(){el("rsvpInfo").textContent="Danke, gespeichert: "+body;return loadAll();})
+  .catch(function(e){el("rsvpInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="consentBtn"){if(!needApproved("consentInfo"))return;
+  var cbody=childLabel("consentChild")+" · "+el("consentKind").value+": "+el("consentDecision").value+" · von "+profile.display_name+" ("+roleName(role())+")";
+  b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Einwilligung",body:cbody})
+  .then(function(){el("consentInfo").textContent="Gespeichert: "+cbody;return loadAll();})
+  .catch(function(e){el("consentInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="qualBtn"){if(!isStaff())return;var qn=el("qualName").value.trim(),qu=el("qualUntil").value;
+  if(!qn||!qu)return el("qualInfo").textContent="Bitte Person und Ablaufdatum eintragen.";
+  b.disabled=true;insert("staff_tasks",{task:"QUAL:"+JSON.stringify({name:qn,kind:el("qualKind").value,until:qu}),category:"Nachweise",assigned_name:"Leitung",done:true})
+  .then(function(){el("qualInfo").textContent="Nachweis gespeichert.";return loadAll();})
+  .catch(function(e){el("qualInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="hoursBtn"){if(!needApproved("hoursInfo"))return;var hn=el("hoursName").value.trim()||profile.display_name;
+  var ha=Number(el("hoursAmount").value);if(!ha||ha<=0)return el("hoursInfo").textContent="Bitte Stunden eintragen, z. B. 3.";
+  b.disabled=true;insert("staff_tasks",{task:"HOURS:"+JSON.stringify({name:hn,date:el("hoursDate").value||today(),amount:ha,what:el("hoursWhat").value.trim()}),category:"Stunden",assigned_name:hn,done:true})
+  .then(function(){el("hoursInfo").textContent="Stunden gespeichert. Danke!";el("hoursAmount").value="";el("hoursWhat").value="";return loadAll();})
+  .catch(function(e){el("hoursInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="closeBtn"){if(!isStaff())return;
+  var checks=Array.prototype.slice.call(document.querySelectorAll(".close-check"));
+  var done=checks.filter(function(c){return c.checked;}).length;
+  if(done<CLOSE_ITEMS.length&&!window.confirm("Nur "+done+" von "+CLOSE_ITEMS.length+" Punkten erledigt. Trotzdem speichern?"))return;
+  b.disabled=true;insert("staff_tasks",{task:"CLOSE:"+JSON.stringify({date:today(),done:done,by:profile.display_name,note:el("closeNote").value.trim(),open:checks.filter(function(c){return !c.checked;}).map(function(c){return c.value;})}),category:"Tagesabschluss",assigned_name:profile.display_name,done:true})
+  .then(function(){el("closeInfo").textContent="Tagesabschluss gespeichert ("+done+"/"+CLOSE_ITEMS.length+").";checks.forEach(function(c){c.checked=false;});el("closeNote").value="";return loadAll();})
+  .catch(function(e){el("closeInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
 });
 
 /* ---------- Felix-Freunde: Folgen & Nachrichten, altersgerecht ----------

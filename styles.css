@@ -272,3 +272,6 @@ body.dark .friend-card{background:#2a2a2a;color:#fff;border-color:#880e4f}
 body.role-kind .friend-card{border-radius:26px}
 body.role-kind .friend-actions button{font-size:18px;padding:14px 18px}
 #friendsCard h4{margin:18px 0 6px;font-size:19px}
+
+/* Leichte Sprache 28.12.2026 */
+body.easy{font-size:19px;line-height:1.65}body.easy button{min-height:56px;font-size:1.05em}body.easy .tile{min-height:120px}body.easy .small{font-size:1em}
