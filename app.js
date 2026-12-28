@@ -39,10 +39,10 @@ var TABLES=["profiles","children","events","registrations","messages","clubcard_
 TABLES.forEach(function(t){data[t]=[];});
 function errText(status,body){var msg=(body&&(body.message||body.msg||body.error_description||body.error))||"";
  if(status===401)return"Nicht eingeloggt oder Sitzung abgelaufen. Bitte erneut einloggen.";
- if(status===403||/row-level security|permission denied/i.test(msg))return"Keine Berechtigung (RLS): Für deine Rolle nicht freigegeben. Bitte Leitung (Felix/Sybila/Dustin) fragen.";
+ if(status===403||/row-level security|permission denied/i.test(msg))return"Keine Berechtigung: Für deine Rolle nicht freigegeben. Bitte Leitung (Felix/Sybila/Dustin) fragen.";
  if(status===409||/duplicate|unique/i.test(msg))return"Dieser Eintrag existiert bereits (z. B. schon angemeldet oder heute schon gestempelt).";
- if(status===404)return"Nicht gefunden: Tabelle oder Eintrag fehlt in Supabase.";
- return msg?("Supabase-Fehler: "+msg):("Supabase-Fehler (HTTP "+status+").");}
+ if(status===404)return"Nicht gefunden.";
+ return msg?("Fehler: "+msg):("Fehler (HTTP "+status+").");}
 function api(path,opts){opts=opts||{};
  var attempt=function(){
   var h={"apikey":SUPA_KEY,"Content-Type":"application/json","Authorization":"Bearer "+((session&&session.access_token)||SUPA_KEY)};
@@ -54,7 +54,7 @@ function api(path,opts){opts=opts||{};
    if(!r.ok){var err=new Error(errText(r.status,j||{message:t}));err.status=r.status;throw err;}return j;});})
   .catch(function(e){if(timer)clearTimeout(timer);
    if(e&&e.name==="AbortError")throw new Error("Zeitüberschreitung. Internet prüfen und erneut versuchen.");
-   if(/Failed to fetch|NetworkError/i.test(e.message))throw new Error("Keine Verbindung zu Supabase. Internet prüfen.");throw e;});
+   if(/Failed to fetch|NetworkError/i.test(e.message))throw new Error("Keine Verbindung. Internet prüfen.");throw e;});
  };
  return attempt().catch(function(e){
   if(e&&e.status===401&&session&&session.refresh_token&&path.indexOf("/auth/v1/")!==0&&!opts._retried){
@@ -329,8 +329,8 @@ function render(){
   var groups=[["⭐ Wichtig",["eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView","discoverView"]],["🎨 Angebote",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
   setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
- el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Supabase ist in config.js nicht konfiguriert.":
-  (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Supabase verbunden. Bitte einloggen oder registrieren.");
+ el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Die App ist gerade nicht verfügbar.":
+  (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+roleName(profile.role):"nicht gefunden – Leitung fragen")):"☁️ Felix Kids Club App bereit. Bitte einloggen oder registrieren.");
  setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(roleName(profile.role))+") · Status: <b>"+esc(profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(profile.clubcard_code)+"</b>":"")+((profile.role==="eltern"||profile.role==="kind")&&!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
@@ -639,7 +639,7 @@ function renderClub(){
  simpleList("donationList",isAdmin()?data.donations:[],function(d){
   return '<div class="event">💝 <b>'+esc(d.anonymous?"Anonym":d.donor_name)+"</b> · "+esc(d.description)+" · "+esc(d.goal||"")+(Number(d.amount)?" · "+Number(d.amount).toFixed(2)+" €":"")+"</div>";
  },isAdmin()?"Noch keine Spenden eingetragen.":"Spenden-Details sieht nur die Leitung (Felix/Sybila/Dustin).");
- el("donationAdmin").innerHTML=isAdmin()?'<p class="event">Gesamt eingetragen: <b>'+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €</b> · "+data.donations.length+" Einträge. Keine Zahlungsabwicklung in der App.</p>":empty("Nur Leitung/Admin.");
+ el("donationAdmin").innerHTML=isAdmin()?'<p class="event">Gesamt eingetragen: <b>'+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €</b> · "+data.donations.length+" Einträge. Keine Zahlungsabwicklung in der App.</p>":empty("Nur Leitung.");
  simpleList("emergencyList",isStaff()?data.emergency_alerts:[],function(e){
   return '<div class="event">🚨 '+esc(fmtDate(e.created_at))+" · "+esc(e.note||"Notfall gemeldet")+" · "+(e.done?"erledigt":"offen")+
    (!e.done?actionBtn("emergency-done",e.id,"Erledigt","green"):"")+"</div>";
@@ -665,7 +665,7 @@ function reportText(){
  "\nSpenden eingetragen: "+data.donations.length+" ("+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €)\nGeschenke übergeben: "+data.gift_log.length;
 }
 function renderReport(){
- setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung/Admin (Felix, Sybila, Dustin)."));
+ setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung (Felix, Sybila, Dustin)."));
  el("reportDownload").disabled=!isAdmin();
 }
 
@@ -741,9 +741,9 @@ function renderDiscover(){
 }
 function renderSettings(){
  el("language").value=prefs.language;el("darkToggle").checked=!!prefs.dark;el("largeToggle").checked=!!prefs.large;if(el("pushToggle"))el("pushToggle").checked=!!prefs.push;
- el("supabaseStatus").textContent=SUPA_URL&&SUPA_KEY?"☁️ Supabase verbunden: "+SUPA_URL.replace("https://","")+" · Echtbetrieb, keine Demo-Daten.":"⚠️ Supabase-Konfiguration fehlt in config.js.";
+ el("supabaseStatus").textContent=SUPA_URL&&SUPA_KEY?"☁️ Felix Kids Club App ist verbunden und bereit.":"⚠️ Die App ist gerade nicht verfügbar.";
  var errs=Object.keys(loadErrors);
- el("queueInfo").textContent=errs.length?("Hinweis: "+errs.length+" Bereich(e) konnten nicht geladen werden (Berechtigung/RLS oder Tabelle fehlt): "+errs.join(", ")):"";
+ el("queueInfo").textContent=errs.length?("Hinweis: "+errs.length+" Bereich(e) konnten nicht geladen werden : "+errs.join(", ")):"";
  simpleList("reminderList",data.reminders,function(r){
   return '<div class="event">⏰ <b>'+esc(r.title)+"</b> · "+esc(fmtDate(r.remind_at))+(r.done?" · erledigt":actionBtn("reminder-done",r.id,"Erledigt","green"))+"</div>";
  },"Noch keine eigenen Erinnerungen.");
@@ -805,7 +805,7 @@ function register(){
   parent_consent_at:r==="kind"&&age<16?new Date().toISOString():null}}})
  .then(function(res){
   if(res&&res.access_token){setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+((r==="eltern"||r==="kind")?"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. ":"")+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila/Dustin).");return loadProfile();}
-  authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail von Supabase öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. "+((r==="eltern"||r==="kind")?"Dein automatisch vergebener Clubkarten-Code steht dann unter „Mein Konto“. ":"")+"Dein Konto wartet dann auf Freigabe durch die Leitung.");
+  authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. "+((r==="eltern"||r==="kind")?"Dein automatisch vergebener Clubkarten-Code steht dann unter „Mein Konto“. ":"")+"Dein Konto wartet dann auf Freigabe durch die Leitung.");
  })
  .catch(function(e){authInfo(/already registered|already exists/i.test(e.message)?"Diese E-Mail ist schon registriert. Bitte einloggen oder Passwort zurücksetzen.":e.message);});
 }
@@ -912,7 +912,7 @@ document.addEventListener("click",function(ev){
  if(a==="approve-profile"||a==="reject-profile"){
   var busyKey=a+":"+id;
   if(_busyActions[busyKey]||b.disabled)return;
-  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung/Admin (Felix, Sybila, Dustin) kann Konten freigeben.";return;}
+  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung (Felix, Sybila, Dustin) kann Konten freigeben.";return;}
   if(a==="approve-profile"){
    var prof=data.profiles.filter(function(x){return x.id===id;})[0];
    if(prof&&prof.role==="kind"&&!prof.parent_consent_at){
@@ -1310,7 +1310,7 @@ function bind(){
  on("darkToggle","change",function(){prefs.dark=this.checked;savePrefs();render();});
  on("largeToggle","change",function(){prefs.large=this.checked;savePrefs();render();});
  on("exportJson","click",function(){
-  if(!isAdmin())return el("backupInfo").textContent="Export nur für Leitung/Admin.";
+  if(!isAdmin())return el("backupInfo").textContent="Export nur für Leitung.";
   download("felix-export.json",JSON.stringify(data,null,2),"application/json");
   el("backupInfo").textContent="Export erstellt (nur Daten, die deine Rolle sehen darf).";});
  on("exportCsv","click",function(){
@@ -1330,13 +1330,13 @@ function bind(){
   Notification.requestPermission().then(function(p){
    if(p!=="granted")return el("pushInfo").textContent="Benachrichtigungen nicht erlaubt.";
    new Notification("Felix Kids Club",{body:"Test-Benachrichtigung funktioniert auf diesem Gerät."});
-   el("pushInfo").textContent="Test gesendet. Echter Push-Versand braucht zusätzlich den Push-Server (VAPID).";});});
+   el("pushInfo").textContent="Test gesendet.";});});
  on("pushToggle","change",function(){prefs.push=this.checked;savePrefs();
   el("pushInfo").textContent=this.checked?"Push gewünscht. Bitte unten „Push aktivieren“ drücken.":"Push nicht gewünscht.";});
  on("pushSubscribeBtn","click",function(){
   if(!el("pushToggle").checked)return el("pushInfo").textContent="Bitte zuerst „Push gewünscht“ anhaken.";
   if(!needApproved("pushInfo"))return;
-  if(!CFG.vapidPublicKey)return el("pushInfo").textContent="Push ist vorbereitet, aber noch nicht aktiv: VAPID-Public-Key fehlt in config.js (Push-Server der Leitung nötig).";
+  if(!CFG.vapidPublicKey)return el("pushInfo").textContent="Benachrichtigungen sind noch nicht aktiv.";
   if(!("serviceWorker" in navigator)||!("PushManager" in window))return el("pushInfo").textContent="Push wird von diesem Browser nicht unterstützt.";
   navigator.serviceWorker.ready.then(function(reg){
    var key=CFG.vapidPublicKey.replace(/-/g,"+").replace(/_/g,"/");
@@ -1831,7 +1831,7 @@ function helpHtml(){
 function renderHelp(){var b=el("helpGuide");if(b)setHtml(b,helpHtml());}
 function renderOffline(){
  var b=el("offlineInfo");if(!b)return;
- b.textContent=navigator.onLine?"🟢 Online – Daten werden live aus Supabase geladen."
+ b.textContent=navigator.onLine?"🟢 Online – Daten werden aktuell geladen."
   :"🔴 Offline – App-Oberfläche aus dem Geräte-Cache, Club-Daten erst wieder mit Internet.";
 }
 function renderFeedbackStars(){
@@ -2062,7 +2062,7 @@ function bindFeatures(){
  });
  on("weatherFetchBtn","click",loadWeather);
  on("reportPrint","click",function(){
-  if(!isAdmin())return alert("Monatsbericht nur für Leitung/Admin (Felix, Sybila, Dustin).");
+  if(!isAdmin())return alert("Monatsbericht nur für Leitung (Felix, Sybila, Dustin).");
   var w=window.open("","_blank");
   if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
   w.document.write("<html><head><title>Felix Monatsbericht</title><style>body{font-family:sans-serif;margin:40px}pre{white-space:pre-wrap;font-size:16px;line-height:1.6}</style></head><body>"+
@@ -2106,7 +2106,7 @@ function init(){
 }
 document.addEventListener("DOMContentLoaded",init);
 
-/* ---------- Excel/CSV-Export Anmeldungen (nur Leitung/Admin) ---------- */
+/* ---------- Excel/CSV-Export Anmeldungen (nur Leitung) ---------- */
 function exportSheets(){
  var evTitle=function(id){var e=data.events.filter(function(x){return x.id===id;})[0];return e?e.title:"";};
  var evType=function(id){var e=data.events.filter(function(x){return x.id===id;})[0];return e?(e.event_type||"termin"):"";};
@@ -2135,7 +2135,7 @@ function exportSheets(){
 }
 function csvCell(v){var t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}
 function exportCsvAll(){
- if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung/Admin (Felix/Sybila/Dustin).";
+ if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung (Felix/Sybila/Dustin).";
  var out=[];
  exportSheets().forEach(function(sh){out.push(csvCell(sh.name));
   sh.rows.forEach(function(r){out.push(r.map(csvCell).join(";"));});out.push("");});
@@ -2180,7 +2180,7 @@ function sheetXml(rows){
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData></worksheet>";
 }
 function exportXlsx(){
- if(!isAdmin())return el("backupInfo").textContent="Excel-Export nur für Leitung/Admin (Felix/Sybila/Dustin).";
+ if(!isAdmin())return el("backupInfo").textContent="Excel-Export nur für Leitung (Felix/Sybila/Dustin).";
  var sheets=exportSheets(),files=[];
  files.push({name:"[Content_Types].xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
   sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+"</Types>"});
