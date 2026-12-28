@@ -2092,7 +2092,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=32").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
