@@ -81,7 +81,7 @@ function profileName(id){var p=data.profiles.filter(function(x){return x.id===id
 function stampsOf(id){var s=data.clubcard_stamps.filter(function(x){return x.child_id===id;})[0];return s?s.stamps||0:0;}
 var STAMP_EMOJIS=["⭐","🌈","🎈","⚽","🎨","🎵","🚀","🦁","🐼","🦊","🐸","🌻","🍎","🍓","🍦","⚡","🔥","💎","🎁","🏆","🎲","🧩","🎸","🚲","✈️","🌙","☀️","❤️","👑","🎉"];
 function stampEmoji(n){return STAMP_EMOJIS[Math.max(1,Math.min(30,n))-1];}
-/* Tageszeichen: NUR mittwochs und donnerstags (Offene Tür 15-18 Uhr)
+/* Zeichen: NUR mittwochs und donnerstags (Offene Tür 15-18 Uhr)
    gibt es ein Zeichen / einen Stempel. An allen anderen Tagen, auch
    wenn offen ist (z. B. Mädchen-Tag Freitag), gibt es KEIN Zeichen
    und KEINEN Stempel - die Anwesenheit wird trotzdem eingetragen.
@@ -122,11 +122,22 @@ function stampDatesOf(childId,n){
 function stampEmojisOf(childId,n){
  return stampDatesOf(childId,n).map(function(d,i){return d?stampEmojiForDate(d):stampEmoji(i+1);});
 }
+function stampWeekHtml(){
+ /* Kein Tageszeichen: Mittwoch EIN Zeichen, Donnerstag EIN anderes,
+    nächste Woche wieder zwei andere Zeichen. Vorschau fürs Team,
+    damit der richtige Stempel für die analoge Karte bereitliegt. */
+ var base=new Date(today()+"T12:00:00"),dow=base.getDay();
+ var monday=new Date(base);monday.setDate(base.getDate()-((dow+6)%7));
+ function iso(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");}
+ function wedThu(offset){var w=new Date(monday);w.setDate(monday.getDate()+2+offset);var t=new Date(monday);t.setDate(monday.getDate()+3+offset);
+  return "Mi "+iso(w).slice(8,10)+"."+iso(w).slice(5,7)+". "+stampEmojiForDate(iso(w))+" · Do "+iso(t).slice(8,10)+"."+iso(t).slice(5,7)+". "+stampEmojiForDate(iso(t));}
+ return '<br><span class="small">Diese Woche: <b>'+wedThu(0)+'</b><br>Nächste Woche: <b>'+wedThu(7)+'</b> (wieder andere Zeichen)</span>';
+}
 function todayStampHtml(){
  var d=today(),day=stampDayName(d);
  if(!isStampDay(d))
-  return '<div class="today-stamp"><span><b>Heute ('+esc(day)+') kein Zeichen und kein Stempel.</b><br><span class="small">Zeichen/Stempel gibt es nur mittwochs und donnerstags bei der Offenen Tür (15–18 Uhr). An anderen Tagen wird nur die Anwesenheit eingetragen.</span></span></div>';
- return '<div class="today-stamp"><span class="today-stamp-emoji" aria-hidden="true">'+stampEmojiForDate(d)+'</span><span><b>Tageszeichen '+esc(day)+' (Offene Tür): '+stampEmojiForDate(d)+'</b><br><span class="small">Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.</span></span></div>';
+  return '<div class="today-stamp"><span><b>Heute ('+esc(day)+') kein Zeichen und kein Stempel.</b><br><span class="small">Ein Zeichen gibt es nur mittwochs und donnerstags bei der Offenen Tür (15–18 Uhr) – Mittwoch ein Zeichen, Donnerstag ein anderes, nächste Woche wieder andere. An anderen Tagen wird nur die Anwesenheit eingetragen.</span>'+stampWeekHtml()+'</span></div>';
+ return '<div class="today-stamp"><span class="today-stamp-emoji" aria-hidden="true">'+stampEmojiForDate(d)+'</span><span><b>Zeichen '+esc(day)+' (Offene Tür): '+stampEmojiForDate(d)+'</b><br><span class="small">Alle Kinder bekommen an diesem '+esc(day)+' dasselbe Zeichen auf die analoge Clubkarte.</span>'+stampWeekHtml()+'</span></div>';
 }
 function renderTodayStamp(){
  ["todayStampQr","todayStampCard"].forEach(function(id){var box=el(id);if(box)setHtml(box,todayStampHtml());});
@@ -564,7 +575,14 @@ function renderMore(){
    (isStaff()&&l.status!=="abgeholt"?actionBtn("lost-done",l.id,"Abgeholt","green"):"")+"</div>";
  },"Noch keine Fundstücke eingetragen.");
  var docs=data.documents;
- el("documents").innerHTML=(docs.length?docs.map(function(d){return '<div class="event">📄 <b>'+esc(d.title)+"</b> · "+esc(d.kind)+"</div>";}).join(""):empty("Noch keine Dokumente hochgeladen."))+
+ var docReads=data.parent_feedback.filter(function(x){return x.rating==="Dokument";});
+ el("documents").innerHTML=(docs.length?docs.map(function(d){
+   var mine=docReads.some(function(x){return x.author_id===uid()&&String(x.body||"").indexOf(d.id)>=0;});
+   var n=docReads.filter(function(x){return String(x.body||"").indexOf(d.id)>=0;}).length;
+   return '<div class="event">📄 <b>'+esc(d.title)+"</b> · "+esc(d.kind)+' · Stand '+esc(fmtDate(d.created_at))+
+    (isStaff()?' · ✅ '+n+"× bestätigt":"")+
+    (mine?'<br><span class="small">✅ Gelesen & einverstanden (diese Version)</span>':
+     '<br><button type="button" class="green" data-doc-agree="'+esc(d.id)+'" data-doc-title="'+esc(d.title)+'">✅ Gelesen & einverstanden</button>')+"</div>";}).join(""):empty("Noch keine Dokumente hochgeladen."))+
   '<p class="small">Vorlagen herunterladen:</p>'+
   ["Anmeldung","Fotoerlaubnis","Regeln"].map(function(t){return '<button class="secondary" data-template="'+t+'">'+t+"-Vorlage</button>";}).join("");
 }
@@ -801,7 +819,7 @@ function checkin(childId,infoId){
  var child=data.children.filter(function(c){return c.id===childId;})[0];
  var name=child?child.first_name:"Kind";
  if(data.attendance.some(function(a){return a.child_id===childId&&a.visit_date===today();})){
-  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend"+(isStampDay(today())?" – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 · Tageszeichen "+stampEmojiForDate(today())+")":" – heute gibt es kein Zeichen/keinen Stempel (nur Mi/Do Offene Tür). ("+stampsOf(childId)+"/30)");
+  if(infoId)el(infoId).innerHTML="ℹ️ <b>"+esc(name)+"</b> ist heute schon anwesend"+(isStampDay(today())?" – kein zweiter Stempel am selben Tag. ("+stampsOf(childId)+"/30 · Zeichen "+stampDayName(today())+" "+stampEmojiForDate(today())+")":" – heute gibt es kein Zeichen/keinen Stempel (nur Mi/Do Offene Tür). ("+stampsOf(childId)+"/30)");
   return Promise.resolve(false);}
  var stampDay=isStampDay(today());
  var next=stampDay?Math.min(30,stampsOf(childId)+1):stampsOf(childId);
@@ -817,7 +835,7 @@ function checkin(childId,infoId){
  .then(function(){
   if(navigator.vibrate)navigator.vibrate(120);
   if(infoId)el(infoId).innerHTML=stampDay
-   ?"✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmojiForDate(today())+"</span> Tageszeichen "+esc(stampDayName(today()))+" (Offene Tür): <b>"+stampEmojiForDate(today())+"</b><br>Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.<br>Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"")
+   ?"✅ <b>"+esc(name)+" ist anwesend!</b><br><span class=\"qr-stamp-big\">"+stampEmojiForDate(today())+"</span> Zeichen "+esc(stampDayName(today()))+" (Offene Tür): <b>"+stampEmojiForDate(today())+"</b><br>Alle Kinder bekommen heute dasselbe Zeichen auf die analoge Clubkarte.<br>Neuer Stempel: <b>"+next+" von 30</b>"+(next>=30?"<br>🎁 30 erreicht – Felix sucht ein Geschenk aus!":"")
    :"✅ <b>"+esc(name)+" ist anwesend!</b><br>Heute ("+esc(stampDayName(today()))+") gibt es <b>kein Zeichen und keinen Stempel</b> – Zeichen gibt es nur mittwochs und donnerstags bei der Offenen Tür.<br>Stempelstand bleibt: <b>"+next+" von 30</b>";
   return loadAll().then(function(){return true;});
  })
@@ -1393,7 +1411,24 @@ function renderPresenceToday(){
  var box=el("presenceToday");if(!box)return;
  if(!role()){setHtml(box,empty("Bitte einloggen."));return;}
  var rows=attendanceToday().slice().sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});
- setHtml(box,listHtml(rows,function(a){
+ var safety="";
+ if(isStaff()){
+  var presentRows=rows.filter(function(a){return !a.checked_out_at;});
+  var presentKids=presentRows.map(function(a){return data.children.filter(function(c){return c.id===a.child_id;})[0];}).filter(Boolean);
+  var dutyToday=data.duty_roster.filter(function(x){return String(x.starts_at||"").slice(0,10)===today()&&!x.done;});
+  var ratio=dutyToday.length?(presentRows.length/dutyToday.length):null;
+  var allergyN=presentKids.filter(function(c){return c.allergies_medication;}).length;
+  var noFotoN=presentKids.filter(function(c){return !c.photo_permission;}).length;
+  var noPickupN=presentKids.filter(function(c){return !c.pickup_persons&&!c.emergency_contact;}).length;
+  safety='<div class="grid"><div class="stat"><b>'+presentRows.length+'</b>jetzt da</div>'+
+   '<div class="stat"><b>'+dutyToday.length+'</b>Team im Dienstplan heute</div>'+
+   '<div class="stat"><b>'+(ratio===null?"–":ratio.toFixed(1).replace(".",","))+'</b>Kinder pro Team-Person</div>'+
+   '<div class="stat"><b>'+allergyN+' ⚠️ / '+noFotoN+' 📷🚫</b>Allergie/Medikamente · ohne Fotoerlaubnis</div></div>'+
+   (presentRows.length&&!dutyToday.length?'<p class="event">🟠 <b>Kein Team im Dienstplan für heute eingetragen</b> – bitte Dienstplan prüfen (Organisation: Micha).</p>':"")+
+   (ratio!==null&&ratio>15?'<p class="event">🟠 <b>Viele Kinder pro Team-Person</b> – Leitung informieren, ggf. Unterstützung holen. (Interner Hinweis, keine Rechtsangabe.)</p>':"")+
+   (noPickupN?'<p class="event">🟠 Bei '+noPickupN+' anwesenden Kindern fehlt Abhol-/Notfallangabe – bitte beim Abholen klären und eintragen.</p>':"");
+ }
+ setHtml(box,safety+listHtml(rows,function(a){
   var gone=!!a.checked_out_at;
   return '<div class="member'+(gone?"":" ready")+'">'+(gone?"👋":"🟢")+" <b>"+esc(childName(a.child_id))+"</b> · eingecheckt "+esc(fmtDate(a.created_at))+
    (gone?"<br>"+esc(a.checkout_type==="abgeholt"?"Abgeholt":"Allein gegangen")+" · "+esc(fmtDate(a.checked_out_at))+
@@ -1787,7 +1822,7 @@ function renderFeatures(section){
  if(section==="membersView"){renderRsvp();renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");}
  if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();renderQual();renderHours();renderClose();}
  if(section==="discoverView"){renderFeedbackStars();}
- if(section==="settingsView"){renderHelp();renderOffline();renderEasyPrefs();}
+ if(section==="settingsView"){renderHelp();renderOffline();renderEasyPrefs();renderPrivacy();}
 }
 /* --- Chat Auto-Refresh ohne Scroll-Sprung --- */
 var _chatPending=null,_chatTimer=null;
@@ -2199,6 +2234,27 @@ document.addEventListener("click",function(ev){
   b.disabled=true;insert("staff_tasks",{task:"CLOSE:"+JSON.stringify({date:today(),done:done,by:profile.display_name,note:el("closeNote").value.trim(),open:checks.filter(function(c){return !c.checked;}).map(function(c){return c.value;})}),category:"Tagesabschluss",assigned_name:profile.display_name,done:true})
   .then(function(){el("closeInfo").textContent="Tagesabschluss gespeichert ("+done+"/"+CLOSE_ITEMS.length+").";checks.forEach(function(c){c.checked=false;});el("closeNote").value="";return loadAll();})
   .catch(function(e){el("closeInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+});
+
+/* Datenschutz-Anfragen + Dokumenten-Zustimmung 28.12.2026 (v23):
+   Auskunft/Berichtigung/Löschung anfragen, Leitung sieht Liste.
+   Keine neuen DB-Tabellen: parent_feedback mit Präfix-Rating. */
+function renderPrivacy(){var box=el("privacyList");if(!box)return;
+ if(!isStaff()){setHtml(box,empty("Anfragen sieht nur die Leitung. Du bekommst Antwort über den Club / die Leitung."));return;}
+ var rows=data.parent_feedback.filter(function(x){return x.rating==="Datenschutz";}).slice(0,30);
+ setHtml(box,listHtml(rows,function(x){return '<div class="event">🔐 '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},
+  "Keine Datenschutz-Anfragen."));}
+document.addEventListener("click",function(ev){
+ var db=ev.target&&ev.target.closest?ev.target.closest("[data-doc-agree]"):null;
+ if(db){if(!needApproved("documents"))return;db.disabled=true;
+  insert("parent_feedback",{author_id:uid(),rating:"Dokument",body:"Dokument "+db.dataset.docAgree+" ("+db.dataset.docTitle+") gelesen & einverstanden von "+profile.display_name+" ("+roleName(role())+")"})
+  .then(function(){return loadAll();}).catch(function(e){db.disabled=false;alert(e.message);});return;}
+ var b=ev.target&&ev.target.closest?ev.target.closest("button"):null;if(!b)return;
+ if(b.id==="privacyBtn"){if(!needApproved("privacyInfo"))return;
+  var body=el("privacyKind").value+" · "+profile.display_name+" ("+roleName(role())+")"+(el("privacyNote").value.trim()?" · "+el("privacyNote").value.trim():"");
+  b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Datenschutz",body:body})
+  .then(function(){el("privacyNote").value="";el("privacyInfo").textContent="Anfrage gesendet. Die Leitung meldet sich. Nichts wird ohne Prüfung gelöscht.";return loadAll();})
+  .catch(function(e){el("privacyInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
 });
 
 /* ---------- Felix-Freunde: Folgen & Nachrichten, altersgerecht ----------
