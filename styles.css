@@ -495,3 +495,28 @@ body.role-kind .wa-chat-top b{font-size:19px}
 
 /* v47 Kontrast Kopfbalken Clubkarte */
 .cc-junge-u12{--cc-fg:#0d2f4d}.cc-mitarbeiter{--cc-fg:#2b1600}.cc-praktikant{--cc-fg:#4e2600}
+
+/* v48 Clubkarten-Rückseite Mitarbeiter/Leitung: QR links,
+   Angaben rechts als eine gleichmäßige Zeilenliste.
+   Keine zwei Spalten (dadurch keine großen Lücken zwischen
+   z. B. Handy und Sprachen), Block mittig neben dem QR. */
+.cc-body-back.cc-back-staff{align-items:stretch;gap:18px;padding:10px 20px}
+.cc-back-staff .cc-qr-box{justify-content:center}
+.cc-back-staff .cc-back-lines,
+.cc-back-staff.cc-back-dense .cc-back-lines,
+.cc-back-staff.cc-back-xdense .cc-back-lines{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ align-content:center;justify-content:stretch;
+ row-gap:6px;line-height:1.25;text-align:left}
+.cc-back-staff .cc-back-lines span{display:block}
+.cc-back-staff .cc-back-lines{font-size:13px}
+.cc-back-staff.cc-back-compact .cc-back-lines{font-size:12.5px;row-gap:5px}
+.cc-back-staff.cc-back-dense .cc-back-lines{font-size:12px;row-gap:4px}
+.cc-back-staff.cc-back-xdense .cc-back-lines{font-size:11px;row-gap:3px}
+@media(max-width:560px){
+ .cc-body-back.cc-back-staff{gap:10px;padding:7px 12px}
+ .cc-back-staff .cc-back-lines{font-size:10.5px;row-gap:4px}
+ .cc-back-staff.cc-back-compact .cc-back-lines{font-size:10px;row-gap:3px}
+ .cc-back-staff.cc-back-dense .cc-back-lines{font-size:9.6px;row-gap:3px}
+ .cc-back-staff.cc-back-xdense .cc-back-lines{font-size:9px;row-gap:2px}
+}

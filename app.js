@@ -2416,9 +2416,8 @@ function clubcardData(child){
    if(d.contactWebsite)d.backLines.push("🌐 "+normalizeWebsite(d.contactWebsite).replace(/^https?:\/\//,""));
    d.backLines.push("🗓️ Mi/Do 15–18 · Fr 16–18");
    d.backLines.push("📍 "+(d.contactAddress||"Breidbacher Tor 9, Solingen"));
-   d.backLines.push("🚨 Notfall 112");
   }else{
-   d.backLines.push("Mi/Do 15–18 · Fr 16–18 · "+(d.contactAddress||"Breidbacher Tor 9, Solingen")+" · 🚨112");
+   d.backLines.push("Mi/Do 15–18 · Fr 16–18 · "+(d.contactAddress||"Breidbacher Tor 9, Solingen"));
   }
  }
  return d;
@@ -2862,8 +2861,10 @@ function bindFeatures(){
   var backDensity=clubcardBackDensity(d),backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
   var qrMm=backStaff?(backDensity==="xdense"?26:backDensity==="dense"?27:backDensity==="compact"?28:29)
    :(d.backLines.length>7?19:d.backLines.length>5?21:d.backLines.length>3?23:27);
-  var backFontPt=backDensity==="xdense"?7.1:backDensity==="dense"?7.4:backDensity==="compact"?7.7:8.1;
-  var backCols=(backStaff&&(backDensity==="dense"||backDensity==="xdense"))?2:1;
+  var backFontPt=backDensity==="xdense"?7.4:backDensity==="dense"?7.9:backDensity==="compact"?8.4:8.8;
+  /* v48: Angaben immer als eine Zeilenliste rechts neben dem QR,
+     keine zwei Spalten und keine großen Lücken. */
+  var backCols=1;
   var cardCss="@page{size:A4;margin:12mm}"+
    "body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
    /* Kein 100vh: das ist im Druck groesser als der bedruckbare
@@ -2887,12 +2888,12 @@ function bindFeatures(){
    ".photo{width:22mm;height:28mm;border-radius:3mm;object-fit:cover;border:.7mm solid "+col.border+"}"+
    ".emoji{width:22mm;height:28mm;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:30pt}"+
    ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
-   ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3mm;padding:1.5mm 4mm;text-align:left}"+
-   ".qr-box{display:flex;flex-direction:column;align-items:center;gap:.7mm;min-width:0}"+
+   ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:4mm;padding:2mm 4.5mm;text-align:left}"+
+   ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7mm;min-width:0}"+
    ".qr{width:"+qrMm+"mm;height:"+qrMm+"mm;image-rendering:pixelated;background:#fff}"+
    ".qr{display:block}.code{font-weight:900;font-size:"+(backDensity==="xdense"?"11":"13")+"pt;letter-spacing:.5px;line-height:1.1;white-space:nowrap}"+
-   ".small{font-size:"+backFontPt+"pt;color:#455a64;line-height:1.22;display:grid;grid-template-columns:repeat("+backCols+",minmax(0,1fr));gap:.7mm 2.5mm;text-align:"+(backStaff?"left":"center")+"}"+
-   ".small span{min-width:0;overflow-wrap:anywhere;word-break:break-word}";
+   ".small{font-size:"+backFontPt+"pt;color:#455a64;line-height:1.25;display:grid;grid-template-columns:repeat("+backCols+",minmax(0,1fr));align-content:center;row-gap:"+(backDensity==="xdense"?"0.9":backDensity==="dense"?"1.2":"1.6")+"mm;text-align:"+(backStaff?"left":"center")+"}"+
+   ".small span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}";
   var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?(d.ownCode||"Felix Kids Club App"):d.childCode;
   var headPrint=function(subtitle){
    return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
@@ -2963,7 +2964,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=47").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=48").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
