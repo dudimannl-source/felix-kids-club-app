@@ -386,3 +386,30 @@ body.role-kind .wa-chat-top b{font-size:19px}
  .wa-messages{min-height:320px;max-height:58vh}
  .wa-bubble{max-width:88%}
 }
+
+/* Clubkarten alle Zielgruppen v35 */
+.clubcard-side{position:relative;overflow:hidden}
+.clubcard-side .cc-photo{width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.9);margin:2px auto;display:block;background:#fff}
+.clubcard-side .cc-emoji{font-size:44px;line-height:1.1}
+.clubcard-side .cc-role{font-weight:800;font-size:14px}
+.clubcard-side .cc-code-small{font-size:12px;font-weight:700;opacity:.85}
+.cc-junge-u12{background:#bfe6fb!important;border-color:#42a5f5!important;color:#0d2f4d!important}
+.cc-junge-ab12{background:#123a7a!important;border-color:#0b2450!important;color:#fff!important}
+.cc-maedchen-u12{background:#ffd1e8!important;border-color:#ec407a!important;color:#5c1031!important}
+.cc-maedchen-ab12{background:#c62828!important;border-color:#7f1414!important;color:#fff!important}
+.cc-neutral{background:#b2dfdb!important;border-color:#00897b!important;color:#063f39!important}
+.cc-eltern{background:#14532d!important;border-color:#0a2e18!important;color:#fff!important}
+.cc-mitarbeiter{background:#ff8a00!important;border-color:#e65100!important;color:#2b1600!important}
+.cc-leitung{background:#263238!important;border-color:#ff8a00!important;color:#fff!important}
+.clubcard-side[class*="cc-"] .side-label{color:inherit;opacity:.75}
+.photo-preview-img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #ff8a00;display:block;margin:8px 0}
+
+.cc-betreuer{background:#00695c!important;border-color:#003d33!important;color:#fff!important}
+.cc-praktikant{background:#ffe0b2!important;border-color:#fb8c00!important;color:#4e2600!important}
+
+/* Grosses Logo auf Clubkarten v35 */
+.clubcard-side .cc-logo{width:min(205px,66%);max-height:50px;object-fit:contain;background:#fff;border-radius:12px;padding:4px 8px;margin:0 auto 4px;display:block;box-sizing:border-box}
+.clubcard-side .cc-logo-back{width:min(155px,52%);max-height:40px}
+.clubcard-side .cc-photo{width:48px;height:48px}
+.clubcard-side canvas{width:min(108px,38vw)}
+.clubcard-front-name{font-size:23px}
