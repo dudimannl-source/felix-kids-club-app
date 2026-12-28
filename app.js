@@ -1930,7 +1930,7 @@ function parentPhoneOf(child){
  if(!child)return "";
  return child.parent_phone||phoneOf(child.emergency_contact)||"";
 }
-/* --- Clubkarten alle Zielgruppen, länglich (v36) ---
+/* --- Clubkarten alle Zielgruppen, länglich (v37) ---
    Farben Kinder: Junge unter 12 hellblau, ab 12 dunkelblau;
    Maedchen unter 12 pink, ab 12 rot; neutral tuerkis.
    Genau 12 = dunklere Farbe. Eltern dunkelgruen,
@@ -2048,7 +2048,9 @@ function clubcardData(child){
   staffRole:el("cardStaffRole")?el("cardStaffRole").value:"",area:val("cardArea"),
   photo:cardPhotoData||"",code:ownCode};
  if(type==="kind"){
-  d.roleLabel="Kind"+(age!=null?" · "+age+" Jahre":"");
+  var override=el("cardColorOverride")?el("cardColorOverride").value:"";
+  var labelDesign=override.indexOf("junge-")===0?"junge":override.indexOf("maedchen-")===0?"maedchen":design;
+  d.roleLabel=(labelDesign==="junge"?"Junge":labelDesign==="maedchen"?"Mädchen":"Kind")+(age!=null?" · "+age+" Jahre":"");
   d.frontLines=[birthDate?"🎂 "+formatBirthDate(birthDate):"🎂 Geburtsdatum fehlt",
    d.parentPhone?"📞 "+d.parentPhone:"📞 Telefon Eltern fehlt"];
   d.frontFields=[["Geburtsdatum",birthDate?formatBirthDate(birthDate):"fehlt – bitte eintragen"],
@@ -2107,7 +2109,8 @@ function drawQrAusweis(child){
   '<div class="cc-wrap"><div class="side-label">Vorderseite · '+esc(d.color.label)+'</div>'+
   '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.cardSubtitle||("Clubkarte · "+d.roleLabel))+
   '<div class="cc-body"><div class="cc-main">'+
-  '<div class="clubcard-front-name">'+esc(d.fullName||"Vorname Nachname")+'</div>'+fieldsHtml+
+  '<div class="clubcard-front-name">'+esc(d.fullName||"Vorname Nachname")+'</div>'+
+  (d.type==="kind"?'<div class="cc-role">'+esc(d.roleLabel)+'</div>':"")+fieldsHtml+
   '</div><div class="cc-photo-box">'+photoHtml+'</div></div></div></div>'+
   '<div class="cc-wrap"><div class="side-label">Rückseite · '+esc(d.qrLabel)+'</div>'+
   '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.backTitle||"Anwesenheit & Stempel")+
@@ -2427,7 +2430,8 @@ function bindFeatures(){
    ".club{font-weight:900;font-size:17pt;line-height:1}.subtitle{font-size:10pt;margin-top:1mm}"+
    ".chip{margin-left:auto;font-weight:900;font-size:9pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:1mm 2.4mm;white-space:nowrap}"+
    ".body{flex:1;display:flex;align-items:center;gap:4mm;padding:3mm 5mm;box-sizing:border-box}"+
-   ".main{flex:1;min-width:0}.name{font-weight:900;font-size:19pt;line-height:1.05;word-break:break-word;margin-bottom:2mm}"+
+   ".main{flex:1;min-width:0}.name{font-weight:900;font-size:19pt;line-height:1.05;word-break:break-word;margin-bottom:1mm}"+
+   ".role{font-weight:800;font-size:11pt;margin-bottom:1.5mm}"+
    ".field{margin-top:1.6mm}.field span{display:block;font-size:8.5pt;font-weight:700;color:#607d8b}.field b{font-size:12.5pt}"+
    ".photo{width:24mm;height:30mm;border-radius:3mm;object-fit:cover;border:.7mm solid "+col.border+"}"+
    ".emoji{width:24mm;height:30mm;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:30pt}"+
@@ -2443,6 +2447,7 @@ function bindFeatures(){
    "<div class='page'><div class='hint'>Seite 1: Vorderseite, länglich 100×60 mm quer ("+esc(col.label)+") ausschneiden / beidseitig drucken (an langer Kante wenden)</div>"+
    "<div class='card'>"+headPrint(d.cardSubtitle||("Clubkarte · "+d.roleLabel))+
    "<div class='body'><div class='main'><div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
+   (d.type==="kind"?"<div class='role'>"+esc(d.roleLabel)+"</div>":"")+
    (d.frontFields||[]).map(function(f){return "<div class='field'><span>"+esc(f[0])+"</span><b>"+esc(f[1])+"</b></div>";}).join("")+
    "</div>"+(d.photo?"<img class='photo' src='"+d.photo+"'>":"<div class='emoji'>"+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+"</div>")+
    "</div></div></div>"+
@@ -2503,7 +2508,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=36").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=37").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
