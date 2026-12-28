@@ -373,7 +373,14 @@ function renderAccounts(){
    var actions="";
    if(isAdmin()&&p.status!=="approved")actions+='<button type="button" class="green approve-btn" data-action="approve-profile" data-id="'+esc(p.id)+'">✅ Freigeben</button>';
    if(isAdmin()&&p.status!=="rejected")actions+='<button type="button" class="grey reject-btn" data-action="reject-profile" data-id="'+esc(p.id)+'">Ablehnen / sperren</button>';
-   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(statusLabel[p.status]||p.status)+(p.clubcard_code?"<br>⭐ Clubkarten-Code: <b>"+esc(p.clubcard_code)+"</b>":"")+
+   var consentLine="";
+   if(p.role==="kind"){
+    var approxAge=p.birth_year?new Date().getFullYear()-p.birth_year:null;
+    if(p.parent_consent_at)consentLine="<br>✅ Elternzustimmung angegeben"+(p.parent_name?" von "+esc(p.parent_name):"")+(p.parent_email?" ("+esc(p.parent_email)+")":"")+" – vor Freigabe prüfen.";
+    else if(approxAge===null||approxAge<16)consentLine="<br>⚠️ <b>Elternzustimmung fehlt / nicht angegeben</b>"+(approxAge!==null?" (ca. "+approxAge+" Jahre)":" (Alter unbekannt)")+" – unter 16 nur mit geprüfter Elternzustimmung freigeben.";
+    else consentLine="<br>ℹ️ Ca. "+approxAge+" Jahre – ab 16 keine Elternzustimmung nötig.";
+   }
+   return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(roleName(p.role))+" · "+esc(statusLabel[p.status]||p.status)+(p.clubcard_code?"<br>⭐ Clubkarten-Code: <b>"+esc(p.clubcard_code)+"</b>":"")+consentLine+
    (actions?'<div class="account-actions">'+actions+"</div>":"")+"</div>";
   },"Noch keine Konten."));
 }
@@ -766,16 +773,38 @@ function validEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||"");}
 function authInfo(t){el("authInfo").textContent=t;}
 function register(){
  var name=el("regName").value.trim(),email=el("regId").value.trim(),r=el("regRole").value==="ehrenamt"?"mitarbeiter":el("regRole").value, /* alle Mitarbeiter ehrenamtlich, keine getrennte Rolle */
-     age=Number(el("regAge").value||0),pw=el("regPassword").value,pw2=el("regPassword2").value;
+     age=Number(el("regAge").value||0),pw=el("regPassword").value,pw2=el("regPassword2").value,
+     parentName=el("regParentName")?el("regParentName").value.trim():"",
+     parentEmail=el("regParentEmail")?el("regParentEmail").value.trim():"",
+     parentConsent=!!(el("regParentConsent")&&el("regParentConsent").checked);
  if(!name)return authInfo("Bitte Namen eintragen.");
  if(!validEmail(email))return authInfo("Bitte eine gültige E-Mail-Adresse eintragen (Anmeldung nur mit E-Mail + Passwort).");
- if(r==="kind"&&(!age||age<11))return authInfo("Kinderkonto erst ab 11 Jahren. Jüngere Kinder werden über das Elternkonto angemeldet.");
+ /* Altersregeln: unter 11 kein eigenes Konto (8-10 ueber Elternkonto),
+    11-15 nur mit Elternzustimmung (DSGVO Art. 8, Deutschland: 16),
+    ab 16 ohne Elternzustimmung. */
+ if(r==="kind"){
+  if(!age||age%1!==0)return authInfo("Bitte das Alter des Kindes eintragen (ganze Zahl). Eigenes Kinderkonto ab 11 Jahren, unter 16 nur mit Elternzustimmung.");
+  if(age<8)return authInfo("Kein eigenes Kinderkonto unter 8 Jahren. Bitte als Elternteil registrieren – die App läuft dann über das Elternkonto.");
+  if(age<=10)return authInfo("Kinder von 8 bis 10 Jahren bekommen kein eigenes Konto. Bitte oben „Elternteil“ wählen und als Eltern registrieren – das Kind nutzt die App über das Elternkonto.");
+  if(age>18)return authInfo("Kind-Konto nur bis 18 Jahre. Bitte eine andere Zielgruppe wählen oder die Leitung fragen.");
+  if(age<16){
+   if(!parentName)return authInfo("Unter 16 Jahren ist die Zustimmung der Eltern/Sorgeberechtigten Pflicht. Bitte den Namen eines Elternteils eintragen.");
+   if(!validEmail(parentEmail))return authInfo("Unter 16 Jahren ist die Zustimmung der Eltern/Sorgeberechtigten Pflicht. Bitte eine gültige E-Mail der Eltern eintragen, damit die Leitung die Zustimmung prüfen kann.");
+   if(!parentConsent)return authInfo("Bitte bestätigen, dass die Eltern/Sorgeberechtigten der Registrierung zustimmen (Häkchen bei der Elternzustimmung). Ohne Zustimmung geht es unter 16 nicht.");
+  }
+ }
  if(pw.length<8)return authInfo("Passwort muss mindestens 8 Zeichen haben.");
  if(pw!==pw2)return authInfo("Passwörter stimmen nicht überein.");
  authInfo("Registrierung läuft …");
- api("/auth/v1/signup",{method:"POST",body:{email:email,password:pw,data:{display_name:name,role:r,birth_year:r==="kind"&&age?new Date().getFullYear()-age:null}}})
+ api("/auth/v1/signup",{method:"POST",body:{email:email,password:pw,data:{display_name:name,role:r,
+  birth_year:r==="kind"&&age?new Date().getFullYear()-age:null,
+  age_at_registration:r==="kind"?age:null,
+  parent_consent:r==="kind"&&age<16?parentConsent:null,
+  parent_name:r==="kind"&&age<16?parentName:null,
+  parent_email:r==="kind"&&age<16?parentEmail:null,
+  parent_consent_at:r==="kind"&&age<16?new Date().toISOString():null}}})
  .then(function(res){
-  if(res&&res.access_token){setSession(res);authInfo("Registriert. "+((r==="eltern"||r==="kind")?"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. ":"")+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila/Dustin).");return loadProfile();}
+  if(res&&res.access_token){setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+((r==="eltern"||r==="kind")?"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. ":"")+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila/Dustin).");return loadProfile();}
   authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail von Supabase öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. "+((r==="eltern"||r==="kind")?"Dein automatisch vergebener Clubkarten-Code steht dann unter „Mein Konto“. ":"")+"Dein Konto wartet dann auf Freigabe durch die Leitung.");
  })
  .catch(function(e){authInfo(/already registered|already exists/i.test(e.message)?"Diese E-Mail ist schon registriert. Bitte einloggen oder Passwort zurücksetzen.":e.message);});
@@ -884,6 +913,15 @@ document.addEventListener("click",function(ev){
   var busyKey=a+":"+id;
   if(_busyActions[busyKey]||b.disabled)return;
   if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung/Admin (Felix, Sybila, Dustin) kann Konten freigeben.";return;}
+  if(a==="approve-profile"){
+   var prof=data.profiles.filter(function(x){return x.id===id;})[0];
+   if(prof&&prof.role==="kind"&&!prof.parent_consent_at){
+    var aAge=prof.birth_year?new Date().getFullYear()-prof.birth_year:null;
+    if(aAge===null||aAge<16){
+     if(!confirm("Elternzustimmung ist in der App nicht angegeben"+(aAge!==null?" (Kind ca. "+aAge+" Jahre)":"")+".\n\nUnter 16 darf das Konto nur freigegeben werden, wenn die Zustimmung der Eltern/Sorgeberechtigten geprüft vorliegt (z. B. im Club oder per Eltern-E-Mail).\n\nLiegt die geprüfte Elternzustimmung vor und soll das Konto freigegeben werden?"))return;
+    }
+   }
+  }
   var prof=data.profiles.filter(function(p){return p.id===id;})[0];
   var name=prof?prof.display_name:"Konto";
   _busyActions[busyKey]=true;
@@ -987,13 +1025,25 @@ function bind(){
  on("showRegPassword","change",function(){el("regPassword").type=el("regPassword2").type=this.checked?"text":"password";});
  on("regPassword","input",function(){var v=this.value;var s=v.length>=12?"stark":v.length>=8?"okay":"zu kurz (mind. 8 Zeichen)";
   el("passwordStrength").textContent="Passwortstärke: "+s;});
- var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Konto wird von der Leitung freigegeben.",
-  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Zuordnung durch die Leitung.",
+ var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten (unten eintragen), ab 16 ohne. Kinder 8–10 Jahre nutzen die App über das Elternkonto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Die Leitung prüft die Elternzustimmung und gibt das Konto frei.",
+  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Kinder unter 11 (auch 8–10 Jahre) nutzen die App über dieses Elternkonto und bekommen kein eigenes Konto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. Felixkidsclub0001). Zuordnung durch die Leitung.",
   betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
   mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich und registrieren sich selbst. Die Leitung gibt dein Konto danach nur frei. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach der Freigabe.",
   praktikant:"Praktikant: Aufgaben/Dienstplan erst nach Freigabe durch die Leitung."};
- function updRoleInfo(){el("regRoleInfo").textContent=roleInfo[el("regRole").value]||"";}
- on("regRole","change",updRoleInfo);updRoleInfo();
+ function updRoleInfo(){
+  el("regRoleInfo").textContent=roleInfo[el("regRole").value]||"";
+  var isKind=el("regRole").value==="kind",age=Number(el("regAge").value||0),box=el("regParentConsentBox");
+  if(box)box.hidden=!isKind||age>=16;
+  if(el("regAge"))el("regAge").closest("label")&&(el("regAge").disabled=!isKind);
+  var info=el("regAgeInfo");
+  if(info&&isKind){
+   info.innerHTML=age&&age<8?"<b>Unter 8 Jahren:</b> kein eigenes Kinderkonto. Bitte als Elternteil registrieren – die App läuft über das Elternkonto."
+    :age&&age<=10?"<b>8–10 Jahre:</b> kein eigenes Konto. Bitte oben „Elternteil“ wählen – das Kind nutzt die App über das Elternkonto."
+    :age>=16?"<b>Ab 16 Jahren:</b> keine Elternzustimmung nötig."
+    :"<b>Elternzustimmung (11–15 Jahre Pflicht):</b> In Deutschland dürfen Kinder unter 16 nicht allein in die Datenverarbeitung einwilligen. Bitte Elternname und Eltern-E-Mail eintragen und die Zustimmung bestätigen. Die Leitung prüft sie vor der Freigabe.";
+  }
+ }
+ on("regRole","change",updRoleInfo);on("regAge","input",updRoleInfo);updRoleInfo();
  on("quizBtn","click",function(){el("quizInfo").textContent=el("quizAnswer").value==="mi-do"?"✅ Richtig: Mittwoch & Donnerstag 15–18 Uhr.":"Nicht ganz: Offene Tür ist Mi/Do 15–18 Uhr, Mädchen-Tag Fr 16–18 Uhr.";});
  on("globalSearch","input",function(){
   var q=this.value.trim().toLowerCase(),box=el("searchResults");
@@ -1754,7 +1804,7 @@ function drawQrAusweis(child){
 function helpHtml(){
  var r=role()||"gast";
  var common=[
-  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei."],
+  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila/Dustin) gibt das Konto frei. Alter: Kinder 8–10 Jahre nutzen die App über das Elternkonto, eigenes Kinderkonto ab 11 Jahren und unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten, ab 16 ohne."],
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
