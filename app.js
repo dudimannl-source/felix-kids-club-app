@@ -99,13 +99,14 @@ var TILES={
  betreuer:[["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["⭐","Clubkarte","cardView","stamps"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"]],
  monika:[["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"]["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
  micha:[["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"]["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","home","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
+ admin:[["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"]]};
 TILES.mitarbeiter=[["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"]];
 TILES.yvonne=[["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.praktikant=[["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
 var AREA_SEARCH=[
- ["🛡️ Freigaben","home","accountsSection","freigabe freigeben konto konten wartend admin leitung",1],
+ ["👤 Mein Konto","settingsView","authCard","konto mein konto logout abmelden profil freigaben",0],
+ ["🛡️ Freigaben","settingsView","accountsSection","freigabe freigeben konto konten wartend admin leitung",1],
  ["🎁 Geschenke","cardView","giftTasks","geschenk 30 stempel felix",0],
  ["📊 Monatsbericht","clubView","monthlyReport","monatsbericht bericht pdf drucken",1],
  ["📚 Nachhilfe","clubView","tutorList","nachhilfe hausaufgaben monika",0],
@@ -158,7 +159,7 @@ function showView(id,scroll,anchorId){
   document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
  }
- /* Auch bei gleicher Ansicht (z. B. Freigaben auf Start) rendern + scrollen,
+ /* Auch bei gleicher Ansicht rendern + scrollen,
     sonst wirkt die Kachel wie ohne Reaktion. */
  if(typeof renderSection==="function")renderSection(id);
  if(scroll===false)return;
@@ -191,7 +192,7 @@ function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
  document.querySelectorAll("[data-i18n]").forEach(function(n){var k=n.dataset.i18n;if(dict[k])n.textContent=dict[k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){var k=n.dataset.i18nPh;if(dict[k])n.placeholder=dict[k];});}
 function renderSection(id){
- var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:renderSettings};
+ var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:function(){renderAccounts();renderSettings();}};
  if(map[id])map[id]();
  if(typeof renderFeatures==="function")renderFeatures(id);
 }
@@ -230,6 +231,14 @@ function render(){
  el("authIntro").hidden=loggedIn;
  el("supaStatus").hidden=approved;
  el("authCard").classList.toggle("account-compact",approved);
+ /* Mein Konto (inkl. Konten & Freigaben) steht in den Einstellungen.
+    Nur solange nicht eingeloggt/nicht freigegeben bleibt die Karte auf
+    Start, damit Login/Registrierung und Wartestatus sichtbar sind. */
+ var authCardEl=el("authCard"),settingsSec=el("settingsView"),homeSec=el("home");
+ if(authCardEl&&settingsSec&&homeSec){
+  if(approved){if(authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);}
+  else if(authCardEl.parentNode!==homeSec){homeSec.insertBefore(authCardEl,el("todayCard")||null);}
+ }
  el("authForms").hidden=loggedIn;
  el("logoutRow").hidden=!loggedIn;
  el("accountsSection").hidden=!approved||!isStaff();
@@ -1590,7 +1599,7 @@ function helpHtml(){
   monika:["Für Monika","Nachhilfe-Anfragen stehen vorne, du bestätigst oder lehnst ab."],
   micha:["Für Micha","Organisation, Termine, Aufgaben und Diensttausch-Bestätigung."],
   yvonne:["Für Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr: Termine, QR-Check-in, Mitglieder und Aufgaben stehen vorne."],
-  admin:["Für Leitung","Freigaben auf Start, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
+  admin:["Für Leitung","Mein Konto & Freigaben in Einstellungen, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
   ehrenamt:["Für Ehrenamtliche","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."],
   praktikant:["Für Praktikanten","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."]};
  var rows=common.slice();
