@@ -2489,7 +2489,7 @@ function drawQrAusweis(child,boxId,canvasId){
   d.qrBytes=qrBytes;d.qrVersion=qrVersion;
   if(el("cardContactQrInfo"))el("cardContactQrInfo").textContent=
    qrVersion>=13?"⚠️ QR-Code ist sehr dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Bitte Angaben kürzen – zuerst Notiz, Sprachen, Erreichbarkeit oder zweite E-Mail – sonst scannt er schlecht, vor allem gedruckt.":
-   qrVersion>=10?"ℹ️ QR-Code ist dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Er geht, aber kürzer scannt besser – unwichtige Felder leer lassen.":
+   qrVersion>=10?"ℹ️ QR-Code ist dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Auf dem Handy geht er, gedruckt nur aus kurzer Entfernung scannen – kürzer scannt besser, unwichtige Felder leer lassen.":
    "✅ QR-Code gut scanbar ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Nur ausgefüllte Felder sind im QR.";
  }
  var photoHtml=d.photo?'<img class="cc-photo" alt="Foto auf der Clubkarte" src="'+d.photo+'">'
@@ -2516,7 +2516,9 @@ function drawQrAusweis(child,boxId,canvasId){
   '<div class="cc-back-lines">'+d.backLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join("")+'</div>'+
   '</div></div></div></div>';
  var cv=el(canvasId||"ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=4;
- var cell=Math.max(2,Math.floor(696/(n+quiet*2))),size=cell*(n+quiet*2);
+ /* v53: Canvas exakt ganzzahlige Module (12px), damit der
+    gedruckte QR gleichmaessig rastert und sicher scannt. */
+ var cell=12,size=cell*(n+quiet*2);
  cv.width=size;cv.height=size;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111";
  for(var y=0;y<n;y++)for(var x=0;x<n;x++)
@@ -2928,7 +2930,7 @@ function bindFeatures(){
   /* Viele Kontaktangaben auf der Rueckseite: QR etwas kleiner,
      damit alles auf die 100x60-mm-Karte passt. */
   var backDensity=clubcardBackDensity(d),backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
-  var qrMm=backStaff?(backDensity==="xdense"?31:backDensity==="dense"?32:33)
+  var qrMm=backStaff?(backDensity==="xdense"?34:backDensity==="dense"?35:36)
    :(d.backLines.length>7?24:d.backLines.length>5?27:d.backLines.length>3?30:33);
   var backFontPt=backDensity==="xdense"?7.4:backDensity==="dense"?7.9:backDensity==="compact"?8.4:8.8;
   /* v48: Angaben immer als eine Zeilenliste rechts neben dem QR,
@@ -2957,10 +2959,10 @@ function bindFeatures(){
    ".photo{width:33mm;height:40mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
    ".emoji{width:33mm;height:40mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
    ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
-   ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:4mm;padding:2mm 4.5mm;text-align:left}"+
-   ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7mm;min-width:0}"+
+   ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:3.5mm;padding:1.4mm 4mm;text-align:left}"+
+   ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;min-width:0}"+
    ".qr{width:"+qrMm+"mm;height:"+qrMm+"mm;image-rendering:pixelated;background:#fff}"+
-   ".qr{display:block}.code{font-weight:900;font-size:"+(backDensity==="xdense"?"11":"13")+"pt;letter-spacing:.5px;line-height:1.1;white-space:nowrap}"+
+   ".qr{display:block}.code{font-weight:900;font-size:"+(backStaff?"12":backDensity==="xdense"?"11":"13")+"pt;letter-spacing:.5px;line-height:1.1;white-space:nowrap}"+
    ".small{font-size:"+backFontPt+"pt;color:#455a64;line-height:1.25;display:grid;grid-template-columns:repeat("+backCols+",minmax(0,1fr));align-content:center;row-gap:"+(backDensity==="xdense"?"0.9":backDensity==="dense"?"1.2":"1.6")+"mm;text-align:"+(backStaff?"left":"center")+"}"+
    ".small span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}";
   var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?(d.ownCode||"Felix Kids Club App"):d.childCode;
@@ -2969,7 +2971,7 @@ function bindFeatures(){
     "<div class='head-text'><div class='club'>Felix Kids Club</div><div class='subtitle'>"+esc(subtitle)+"</div></div>"+
     (d.ownCode?"<div class='chip'>"+esc(d.ownCode)+"</div>":"")+"</div>";};
   w.document.write("<html><head><title>Felix Clubkarte "+esc(d.ownCode||d.childCode)+"</title><style>"+cardCss+"</style></head><body>"+
-   "<div class='page'><div class='hint'>Seite 1: Vorderseite, länglich 100×60 mm quer ("+esc(col.label)+") ausschneiden / beidseitig drucken (an langer Kante wenden)</div>"+
+   "<div class='page'><div class='hint'>Seite 1: Vorderseite, länglich 100×60 mm quer ("+esc(col.label)+") ausschneiden / beidseitig drucken (an langer Kante wenden). Druck auf 100% / tatsächliche Größe, nicht an Seite anpassen – sonst wird der QR kleiner.</div>"+
    "<div class='card'>"+headPrint(d.cardSubtitle||("Clubkarte · "+d.roleLabel))+
    "<div class='body'><div class='main'><div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
    (d.type==="kind"?"<div class='role'>"+esc(d.roleLabel)+"</div>":"")+
@@ -3033,7 +3035,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=51").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=53").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
