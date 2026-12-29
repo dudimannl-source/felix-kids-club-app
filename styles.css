@@ -909,3 +909,16 @@ nav .nav-label{font-size:12px!important}
 
 /* v89 Praktikanten: keine sensiblen Team-Karten */
 body.role-praktikant #incidentCard,body.role-praktikant #qualCard,body.role-praktikant #closeCard{display:none!important}
+
+.clubcard{width:min(560px,96vw);aspect-ratio:100/60;background:#fff;color:#263238;border:4px solid #ef6c00;border-radius:22px;overflow:hidden;margin:14px auto;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;box-sizing:border-box;text-align:left}
+.clubcard-head{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:25%}
+.clubcard-head img{width:110px;height:64px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;box-sizing:border-box}
+.clubcard-head b{font-size:24px}.clubcard-code{margin-left:auto;font-weight:900;border:2px solid currentColor;border-radius:999px;padding:4px 12px}
+.clubcard-body{flex:1;display:flex;gap:14px;padding:14px;align-items:center}
+.clubcard-main{flex:1;min-width:0}.clubcard-name{font-size:32px;font-weight:900;line-height:1.1}
+.clubcard-role{font-size:20px;font-weight:800;margin:6px 0}
+.clubcard-photo{width:31%;max-width:160px;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#eceff1}
+.clubcard-emoji{display:flex;align-items:center;justify-content:center;font-size:64px}
+.clubcard-back{flex:1;display:flex;gap:16px;align-items:center;padding:14px}
+.clubcard-qr{width:min(210px,42vw);height:auto;image-rendering:pixelated;background:#fff}
+@media(max-width:520px){.clubcard-head img{width:76px;height:48px}.clubcard-head b{font-size:19px}.clubcard-name{font-size:24px}.clubcard-role{font-size:16px}}
