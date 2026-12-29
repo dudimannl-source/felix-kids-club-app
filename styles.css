@@ -18,7 +18,7 @@ input,select,textarea{width:100%;padding:14px;border:2px solid #cfd8dc;border-ra
 .member{border-left-color:#00acc1;background:#e0f7fa}.member.ready{border-left-color:#43a047;background:#e8f5e9}
 .msg{background:#f1f8e9;border-radius:14px;padding:12px;margin:8px 0}.msg.pending{background:#fff8e1;border:2px dashed #ffb300}
 .badge{display:inline-block;background:#7c4dff;color:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;margin:2px}
-.badge.green{background:#43a047}.badge.pink{background:#ec407a}.badge.blue{background:#00acc1}.badge.grey{background:#607d8b}.badge.orange{background:#ff8a00}
+.badge.green{background:#43a047}.badge.pink{background:#ec407a}.badge.blue{background:#00acc1}.badge.grey{background:#607d8b}.badge.orange{background:#e65100}
 .stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}
 .stamp{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#eceff1;border:3px dashed #b0bec5;color:#263238}
 .stamp.on{background:#fff59d;border:3px solid #ffb300}
@@ -57,7 +57,7 @@ body.role-kind header{background:linear-gradient(135deg,#ff8a00,#ec407a 45%,#7c4
 body.role-kind .card{border:3px solid #f8bbd0;border-radius:28px}
 body.role-kind button,body.role-kind .btn{font-size:19px;padding:17px 20px;border-radius:20px}
 body.role-kind nav button{font-size:17px;padding:14px 16px}
-body.role-kind .tile:nth-child(1){background:#ec407a}body.role-kind .tile:nth-child(2){background:#7c4dff}body.role-kind .tile:nth-child(3){background:#00acc1}body.role-kind .tile:nth-child(4){background:#43a047}body.role-kind .tile:nth-child(5){background:#ff8a00}body.role-kind .tile:nth-child(6){background:#5e35b1}
+body.role-kind .tile:nth-child(1){background:#ec407a}body.role-kind .tile:nth-child(2){background:#7c4dff}body.role-kind .tile:nth-child(3){background:#00838f}body.role-kind .tile:nth-child(4){background:#2e7d32}body.role-kind .tile:nth-child(5){background:#e65100}body.role-kind .tile:nth-child(6){background:#5e35b1}
 body.role-eltern,body.role-betreuer{background:#f4f7f5}
 body.role-eltern header,body.role-betreuer header{background:linear-gradient(135deg,#2e7d6b,#43a047 60%,#00acc1)}
 body.role-eltern .card,body.role-betreuer .card{border-color:#c8e6c9;border-radius:16px}
@@ -66,7 +66,7 @@ body.role-mitarbeiter,body.role-monika,body.role-micha{background:#eef3f8}
 body.role-mitarbeiter header,body.role-monika header,body.role-micha header{background:linear-gradient(135deg,#37474f,#0277bd 65%,#00acc1)}
 body.role-mitarbeiter .card,body.role-monika .card,body.role-micha .card{border-color:#bbdefb;border-radius:14px}
 body.role-mitarbeiter .tile,body.role-monika .tile,body.role-micha .tile{background:#0277bd}
-body.role-monika .tile:first-child{background:#2e7d32}body.role-micha .tile:first-child{background:#ef6c00}
+body.role-monika .tile:first-child{background:#2e7d32}body.role-micha .tile:first-child{background:#e65100}
 body.role-admin{background:#f3eefc}
 body.role-admin header{background:linear-gradient(135deg,#311b92,#7c4dff 60%,#ec407a)}
 body.role-admin .card{border-color:#d1c4e9;border-radius:14px}
@@ -572,18 +572,18 @@ body.role-kind .wa-chat-top b{font-size:19px}
 .guest-time span{font-size:30px;display:block}.guest-time b{display:block;font-size:18px}.guest-time strong{display:block;font-size:20px;margin:6px 0}.guest-time small{color:#546e7a}
 .guest-h{font-size:24px;margin-top:22px}
 .guest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
-.guest-info{text-align:left;color:#263238;border:3px solid #ccc;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;min-height:170px}
-.guest-info b{font-size:20px}.guest-info small{font-size:15px;font-weight:500;line-height:1.45}.guest-info em{margin-top:auto;font-style:normal;font-weight:800}
+button.guest-info{text-align:left;color:#263238;border:3px solid #ccc;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;min-height:170px}
+button.guest-info b,button.guest-info small,button.guest-info em{color:#263238}.guest-info b{font-size:20px}.guest-info small{font-size:15px;font-weight:500;line-height:1.45}.guest-info em{margin-top:auto;font-style:normal;font-weight:800}
 .guest-icon{font-size:36px;line-height:1}
-.guest-info.turquoise{background:#e0f7fa;border-color:#26c6da}.guest-info.green{background:#e8f5e9;border-color:#2e7d32}
-.guest-info.orange{background:#fff3e0;border-color:#fb8c00}.guest-info.dark{background:#eceff1;border-color:#37474f}
-.guest-info.teal{background:#e0f2f1;border-color:#00897b}.guest-info.lightorange{background:#fff8e1;border-color:#ffb300}
+.guest-info.turquoise{background:#e0f7fa;border-color:#26c6da;color:#263238}.guest-info.green{background:#e8f5e9;border-color:#2e7d32;color:#263238}
+.guest-info.orange{background:#fff3e0;border-color:#fb8c00;color:#263238}.guest-info.dark{background:#eceff1;border-color:#37474f;color:#263238}
+.guest-info.teal{background:#e0f2f1;border-color:#00897b;color:#263238}.guest-info.lightorange{background:#fff8e1;border-color:#ffb300;color:#263238}
 .guest-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:18px}
 .guest-rules>div{background:#fff8e7;border:2px solid #ffe0b2;border-radius:18px;padding:6px 18px 14px;color:#263238}
 .guest-rules ul{margin:8px 0;padding-left:22px}.guest-rules li{margin:6px 0}
 .guest-safe{background:#e3f2fd;border-radius:14px;padding:14px;font-weight:600;color:#263238}
 .guest-cta{display:flex;flex-wrap:wrap;gap:10px}.guest-cta button{flex:1 1 200px;font-size:20px;padding:18px;margin:0}
-body.dark .guest-welcome{background:#1e1e1e}
+body.dark .guest-welcome{background:#1e1e1e}body.dark button.guest-info,body.dark button.guest-info b,body.dark button.guest-info small,body.dark button.guest-info em{color:#263238}
 @media(max-width:560px){.guest-hero h2{font-size:26px}.guest-lead{font-size:17px}}
 
 /* Klare Seiten v55 */
@@ -627,7 +627,7 @@ body.dark .contents-chip{background:#2a2a2a;color:#fff;border-color:#555}
 .food-status.wenig{background:#fff3e0;border:2px solid #fb8c00;color:#e65100}
 .food-status.leer{background:#ffebee;border:3px solid #e53935;color:#b71c1c}
 .food-status-btns{margin:10px 0}.food-status-btns button{font-size:16px;padding:12px 14px;margin:4px 2px}
-button.orange{background:#fb8c00;color:#fff}button.red{background:#e53935;color:#fff}
+button.orange{background:#e65100;color:#fff}button.red{background:#e53935;color:#fff}
 
 /* v63 Essensplan Hauptspeise/Salat/Nachtisch */
 .food-parts{display:grid;gap:8px;margin:10px 0}
@@ -641,3 +641,8 @@ button.orange{background:#fb8c00;color:#fff}button.red{background:#e53935;color:
 body.dark .food-part-main,body.dark .food-part-salad,body.dark .food-part-dessert{background:#2a2a2a;color:#fff}
 
 .feedback-quick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.feedback-chip{background:#e8f6ec;color:#14532d;border:2px solid #22c55e;border-radius:999px;padding:10px 14px;font-size:16px;min-height:48px}.feedback-chip:active{background:#bbf7d0}
+
+/* v71 Kontrast Startseite: Zielgruppen-Karten sind Buttons und duerfen
+   keine weisse Button-Schrift auf hellen Kartenflaechen bekommen
+   (Ehrenamtliche Mitarbeiter = orange Karte war weiss auf hellorange). */
+button.guest-info,button.guest-info b,button.guest-info small,button.guest-info em{color:#263238!important}
