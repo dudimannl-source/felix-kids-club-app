@@ -2893,7 +2893,7 @@ function renderMyCard(){
  if(el("myCardEditBtn"))el("myCardEditBtn").hidden=(NAV_BY_ROLE[role()]||[]).indexOf("membersView")<0;
 }
 function openMyCard(){showView("myCardView",true,"myCardBox");}
-/* --- Clubkarten drucken v82: nur Leitung/Mitarbeiter ---
+/* --- Clubkarten drucken v83: nur Leitung/Mitarbeiter ---
    Alle fertigen Karten einzeln, sortiert nach Zielgruppen
    (K/E/M/L/B/P) und Codes. Vorder-/Rueckseite je Karte,
    QR auf der Rueckseite, Farben wie in der App. */
@@ -3142,70 +3142,31 @@ function printCardQrDataUrl(d){
   if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
  return cv.toDataURL("image/png");
 }
-function printSavedClubcard(key,side){
+/* Drucken v83: KEIN HTML-Druckfenster mehr (das wurde auf A5
+   verengt/klein). Stattdessen wird die Karte als PDF erzeugt,
+   jede Seite ist genau CR80 85,6x54 mm und die Karte fuellt
+   die ganze Seite ohne Rand und ohne Verengung. */
+async function printSavedClubcard(key,side){
  if(!isStaff())return;
  var d=_printCardData[key];
  if(!d){renderPrintCards();d=_printCardData[key];}
  if(!d||!d.qrPayload)return;
  var w=window.open("","_blank");
- if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
- var col=d.color,backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
- var backDensity=clubcardBackDensity(d);
- var qrMm=backStaff?(backDensity==="xdense"?29:backDensity==="dense"?30:31):
-  (d.backLines.length>7?21:d.backLines.length>5?23:d.backLines.length>3?26:28);
- var backFontPt=backDensity==="xdense"?7.4:backDensity==="dense"?7.9:
-  backDensity==="compact"?8.4:8.8;
- var css="@page{size:85.6mm 54mm;margin:0}"+
-  "body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
-  ".page{width:85.6mm;height:54mm;overflow:hidden;page-break-after:always;page-break-inside:avoid}"+
-  ".page:last-child{page-break-after:auto}.hint{font-size:12px;color:#666;margin-bottom:8mm;text-align:center}"+
-  ".card{width:85.6mm;height:54mm;border:1.1mm solid "+col.border+";border-radius:3.2mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-sizing:border-box}"+
-  ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:2.5mm;padding:2mm 3mm;height:12.8mm;flex:0 0 12.8mm;box-sizing:border-box;overflow:hidden}"+
-  ".logo{width:17mm;height:9.4mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.8mm;box-sizing:border-box;flex:0 0 auto}"+
-  ".head-text{min-width:0;flex:1}.club{font-weight:900;font-size:12pt;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
-  ".subtitle{font-size:8.5pt;line-height:1.25;margin-top:.6mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
-  ".chip{margin-left:auto;font-weight:900;font-size:7.5pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:.8mm 2mm;white-space:nowrap;flex:0 0 auto}"+
-  ".body{flex:1;min-height:0;display:flex;align-items:stretch;gap:3.5mm;padding:1.5mm 3.5mm;box-sizing:border-box;overflow:hidden}"+
-  ".main{flex:1;min-width:0;align-self:center}.name{font-weight:900;font-size:14.5pt;line-height:1.12;word-break:break-word;margin-bottom:.8mm}"+
-  ".role{font-weight:800;font-size:11pt;margin-bottom:1.5mm}.field{margin-top:1.2mm}"+
-  ".field span{display:block;font-size:8pt;font-weight:700;color:#607d8b}.field b{font-size:11.5pt;line-height:1.15}"+
-  ".photo{width:28mm;height:34mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
-  ".emoji{width:28mm;height:34mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
-  ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
-  ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:3.5mm;padding:1.4mm 4mm;text-align:left}"+
-  ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;min-width:0}"+
-  ".qr{display:block;width:"+qrMm+"mm;height:"+qrMm+"mm;image-rendering:pixelated;background:#fff}"+
-  ".code{font-weight:900;font-size:"+(backStaff?"12":backDensity==="xdense"?"11":"13")+"pt;letter-spacing:.5px;line-height:1.1;white-space:nowrap}"+
-  ".small{font-size:"+backFontPt+"pt;color:#455a64;line-height:1.25;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;row-gap:"+
-  (backDensity==="xdense"?"0.9":backDensity==="dense"?"1.2":"1.6")+"mm;text-align:"+(backStaff?"left":"center")+"}"+
-  ".small span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}";
- var head=function(subtitle){
-  return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
-   "<div class='head-text'><div class='club'>Felix Kids Club</div><div class='subtitle'>"+
-   esc(subtitle)+"</div></div>"+(d.ownCode?"<div class='chip'>"+esc(d.ownCode)+"</div>":"")+"</div>";};
- var front="<div class='page'>"+
-  "<div class='card'>"+head(d.cardSubtitle)+"<div class='body'><div class='main'>"+
-  "<div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
-  (d.type==="kind"?"<div class='role'>"+esc(d.roleLabel)+"</div>":"")+
-  (d.frontFields||[]).map(function(f){
-   return "<div class='field'><span>"+esc(f[0])+"</span><b>"+esc(f[1])+"</b></div>";}).join("")+
-  "</div>"+(d.photo?"<img class='photo' src='"+d.photo+"'>":
-   "<div class='emoji'>"+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":
-    d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+"</div>")+
-  "</div></div></div>";
- var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?
-  (d.ownCode||"Felix Kids Club App"):d.childCode;
- var back="<div class='page'>"+
-  "<div class='card'>"+head(d.backTitle)+"<div class='body body-back"+
-  (backStaff?" body-back-staff":"")+"'><div class='qr-box'><img class='qr' src='"+
-  printCardQrDataUrl(d)+"'><div class='code'>"+esc(backCode)+"</div></div>"+
-  "<div class='small'>"+d.backLines.map(function(l){
-   return "<span>"+esc(l)+"</span>";}).join("")+"</div></div></div></div>";
- w.document.write("<html><head><title>Felix Clubkarte "+esc(d.ownCode||d.childCode)+
-  " "+esc(d.fullName)+"</title><style>"+css+"</style></head><body>"+
-  (side==="front"?front:side==="back"?back:front+back)+
-  "<script>window.onload=function(){window.print()}<\/script></body></html>");
- w.document.close();
+ if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben oder PDF herunterladen.");
+ try{
+  w.document.write("<title>Felix Clubkarte "+esc(d.ownCode||d.childCode)+"</title>"+
+   "<p style='font-family:Arial;font-size:20px;padding:24px'>Clubkarte wird erstellt …</p>");
+  w.document.close();
+  var sides=side==="both"?["front","back"]:[side],canvases=[];
+  for(var i=0;i<sides.length;i++)canvases.push(await renderCardCanvas(d,sides[i]));
+  var url=URL.createObjectURL(makeCardPdf(canvases));
+  w.location.href=url;
+  setTimeout(function(){try{w.focus();w.print();}catch(e){}},1200);
+  setTimeout(function(){URL.revokeObjectURL(url);},120000);
+ }catch(e){
+  try{w.close();}catch(_){}
+  alert("Drucken ging nicht. Bitte oben PDF waehlen und \u201eBeide herunterladen\u201c tippen.");
+ }
 }
 
 /* Download CR80 85,6x54 mm (0,76-mm-Plastikkarte), 300 dpi PNG / PDF */
