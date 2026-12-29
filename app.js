@@ -478,8 +478,8 @@ function render(){
  if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"]};
   var views=(r?(NAV_BY_ROLE[r]||[]):["teamView","settingsView"]).slice();
   views=views.filter(function(v){return v!=="home";});
-  var groups=[["⭐ Für dich",["myCardView","cardView","qrView"]],["📅 Heute & Club",["eventsView","chatView","teamView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","discoverView"]],["🎨 Angebote & Hilfe",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
-  setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'"><b>'+labels[v][0]+'</b><small>'+labels[v][1]+'</small></button>';}).join("")+"</div>":"";}).join("")); }
+  var groups=[["⭐","Für dich","Deine Karte, Stempel und QR",["myCardView","cardView","qrView"],"folder-yellow"],["📅","Heute & Club","Termine, Chat und Team",["eventsView","chatView","teamView"],"folder-blue"],["👨‍👩‍👧","Kinder & Familie","Kinder, Fotos, Freunde und Spiele",["membersView","mediaView","discoverView"],"folder-green"],["🎨","Angebote & Hilfe","Essen, Nachhilfe, Kreativ und Hilfe",["clubView"],"folder-pink"],["🧑‍🏫","Team & Organisation","Aufgaben, Dienstplan und Listen",["moreView"],"folder-orange"],["⚙️","Konto & Hilfe","Mein Konto, Einstellungen und Hilfe",["settingsView"],"folder-grey"]];
+  setHtml(allBox,'<div class="folder-grid">'+groups.map(function(g,gi){var vs=g[3].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<details class="folder-card '+g[4]+'"'+(gi===0?" open":"")+'><summary aria-label="Ordner '+g[1]+' öffnen, '+vs.length+' Bereiche"><span class="folder-icon" aria-hidden="true">'+g[0]+'</span><span class="folder-text"><b>'+g[1]+'</b><small>'+g[2]+'</small></span><span class="folder-count" aria-hidden="true">'+vs.length+'</span><span class="folder-arrow" aria-hidden="true">⌄</span></summary><div class="area-grid folder-items">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'"><b>'+labels[v][0]+'</b><small>'+labels[v][1]+'</small></button>';}).join("")+"</div></details>":"";}).join("")+"</div>"); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  var _nav=document.querySelector("nav");if(_nav)_nav.hidden=!isApproved();
  ["globalSearch","searchResults","searchChips"].forEach(function(i){if(el(i))el(i).hidden=!isApproved();});
@@ -839,9 +839,25 @@ function foodPartsHtml(d,compact){
    (!compact&&p.ingredients?"<br>🧾 Zutaten: "+esc(p.ingredients):"")+'</div>';
  }).join("")+'</div>';
 }
+
+/* v77 Allergie-Abgleich: eigenes Kind vs. Essensplan-Allergene */
+function allergyClashHtml(d){
+ var allergens=[];["main","salad","dessert"].forEach(function(k){((d.parts||{})[k]||{}).allergens&&allergens.push.apply(allergens,d.parts[k].allergens);});
+ if(!allergens.length||!data.children)return "";
+ var syn={"Gluten":["gluten","weizen","mehl"],"Eier":["ei","eier"],"Milch/Laktose":["milch","laktose","käse","kaese"],"Erdnüsse":["erdnuss","erdnüsse","erdnuesse"],"Schalenfrüchte/Nüsse":["nuss","nüsse","nuesse","haselnuss","mandel"],"Soja":["soja"],"Fisch":["fisch"],"Sesam":["sesam"],"Sellerie":["sellerie"],"Senf":["senf"]};
+ var hits=[];
+ (data.children||[]).forEach(function(c){
+  if(role()==="eltern"&&c.parent_id!==uid())return;
+  if(role()==="kind"&&c.child_profile_id!==uid())return;
+  if(role()!=="eltern"&&role()!=="kind")return;
+  var txt=String(c.illnesses_allergies||c.allergies_medication||"").toLowerCase();if(!txt)return;
+  allergens.forEach(function(al){var words=syn[al]||[String(al).toLowerCase()];if(words.some(function(w){return txt.indexOf(w)>=0;}))hits.push(c.first_name+": "+al);});
+ });
+ return hits.length?'<div class="food-status leer">🚨 <b>Allergie-Achtung für dein Kind:</b> '+esc(hits.join(", "))+' – bitte vor dem Essen Team fragen!</div>':"";
+}
 function foodHtml(c,compact){
  var d=parseFood(c);
- return '<div class="event food-item">'+foodStatusHtml(d)+(d.photo?'<img class="food-photo" src="'+esc(d.photo)+'" alt="Foto vom Essen">':"")+
+ return '<div class="event food-item">'+foodStatusHtml(d)+allergyClashHtml(d)+(d.photo?'<img class="food-photo" src="'+esc(d.photo)+'" alt="Foto vom Essen">':"")+
   '<b>'+esc(d.kind)+" Menü</b><br>📅 "+esc(foodWhen(c,d))+" · 👩‍🍳 <b>"+esc(d.who||"Sybilla")+" kocht</b>"+(!isSybillaName(d.who||"Sybilla")?" (Vertretung)":"")+
   foodPartsHtml(d,compact)+
   (d.bring?"<br>🎒 Bitte mitbringen: <b>"+esc(d.bring)+"</b>":"<br>🎒 Mitbringen: nichts nötig")+
@@ -1949,6 +1965,8 @@ function addStaffForms(){
     photo_publication_permission:!!(el("newChildPhotoPublication")&&el("newChildPhotoPublication").checked),
     registration_rules_consent_at:new Date().toISOString(),
     parent_id:el("newChildParent").value||null,child_profile_id:el("newChildProfile").value||null};
+   var dup=(data.children||[]).filter(function(c){return String(c.first_name||"").toLowerCase()===row.first_name.toLowerCase()&&String(c.last_name||"").toLowerCase()===String(row.last_name||"").toLowerCase()&&(!row.birth_year||!c.birth_year||+c.birth_year===+row.birth_year);})[0];
+   if(dup&&!window.confirm("Achtung, mögliches Duplikat: "+dup.first_name+" "+(dup.last_name||"")+" ist schon eingetragen. Trotzdem neu eintragen?"))return el("childInfo").textContent="Nicht eingetragen – bitte erst prüfen, ob das Kind schon da ist (keine Duplikate).";
    if(!needApproved("childInfo"))return;
    (function tryInsert(){
      return insert("children",row).catch(function(e){
@@ -4099,3 +4117,10 @@ document.addEventListener("click",function(e){
  el(b.dataset.text).value="";
 });
 
+
+/* v77 Benachrichtigungs-Wünsche lokal speichern */
+(function(){var ids=["notifyNews","notifyEvents","notifyFood","notifyChat"];
+ function load(){try{var p=JSON.parse(localStorage.getItem("felixNotifyPrefs")||"{}");ids.forEach(function(id){if(el(id)&&p[id]!=null)el(id).checked=!!p[id];});}catch(e){}}
+ function save(){var p={};ids.forEach(function(id){if(el(id))p[id]=el(id).checked;});try{localStorage.setItem("felixNotifyPrefs",JSON.stringify(p));}catch(e){}if(el("pushInfo"))el("pushInfo").textContent="Auswahl auf diesem Gerät gespeichert.";}
+ document.addEventListener("DOMContentLoaded",function(){load();ids.forEach(function(id){if(el(id))el(id).addEventListener("change",save);});});
+})();

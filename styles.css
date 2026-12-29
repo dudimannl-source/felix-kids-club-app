@@ -657,3 +657,22 @@ button.guest-info,button.guest-info b,button.guest-info small,button.guest-info 
 .area-btn small{display:block;margin-top:4px;opacity:.85}
 .target-group[hidden]{display:none}
 @media(max-width:420px){.area-grid{grid-template-columns:1fr 1fr}}
+
+/* v78 Ordner-Uebersicht: grosse Tipp-Ziele, kindgerecht */
+.folder-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.folder-card{border:2px solid #ffe0b2;border-radius:18px;background:#fff;overflow:hidden}
+.folder-card summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:72px;padding:14px 16px;color:#263238}
+.folder-card summary::-webkit-details-marker{display:none}
+.folder-icon{font-size:34px;line-height:1;flex:0 0 auto}
+.folder-text{flex:1;display:flex;flex-direction:column;gap:2px}
+.folder-text b{font-size:19px}
+.folder-text small{font-size:14px;color:#455a64}
+.folder-count{background:#263238;color:#fff;border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.folder-arrow{font-size:28px;font-weight:800;transition:transform .2s}
+.folder-card[open] .folder-arrow{transform:rotate(180deg)}
+.folder-items{padding:0 12px 12px;margin-top:0}
+.folder-yellow{background:#fff8e1}.folder-blue{background:#e3f2fd}.folder-green{background:#e8f5e9}.folder-pink{background:#fce4ec}.folder-orange{background:#fff3e0}.folder-grey{background:#eceff1}
+body.dark .folder-card{background:#2a2a2a;border-color:#555}
+body.dark .folder-card summary{color:#fff}
+body.dark .folder-text small{color:#ddd}
+@media(min-width:700px){.folder-grid{grid-template-columns:1fr 1fr}}
