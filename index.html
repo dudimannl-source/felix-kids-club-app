@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=63"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=63"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=64"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=64"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -111,7 +111,7 @@
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
 <details class="more-tiles"><summary>🧭 Alle Bereiche – Überblick</summary><div id="allAreas" class="area-grid"></div></details></div>
 <div class="card" id="myCardHomeCard" hidden><h2>🪪 Meine Clubkarte</h2><p class="small" id="myCardHomeInfo">Deine eigene Clubkarte – länglich, mit großem Logo und Foto rechts.</p><button type="button" id="myCardHomeBtn" class="purple my-card-btn">🪪 Meine Clubkarte anzeigen</button></div>
-<div class="card food-home" id="foodHomeCard"><h2>🍽️ Was gibt es zu essen?</h2><p class="kitchen-hours">👩‍🍳 Küche meistens <b>15:00–17:00 Uhr</b> geöffnet</p><div id="homeFood"></div><button type="button" class="green" data-goto="clubView" data-anchor="cookingCard" style="width:100%;font-size:17px;padding:14px">🍽️ Essensplan ansehen</button></div>
+<div class="card food-home" id="foodHomeCard"><h2>🍽️ Was gibt es zu essen?</h2><p class="kitchen-hours">👩‍🍳 <b>Sybila kocht</b> · Küche meistens <b>15:00–17:00 Uhr</b> geöffnet</p><div id="homeFood"></div><button type="button" class="green" data-goto="clubView" data-anchor="cookingCard" style="width:100%;font-size:17px;padding:14px">🍽️ Essensplan ansehen</button></div>
 <div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
 <h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
 <h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
@@ -333,7 +333,7 @@
 <button type="button" id="addCreative" class="purple">Kreativangebot anlegen</button><p id="creativeInfo" class="small"></p></div>
 
 <div class="card" id="cookingCard"><h2>🍽️ Was gibt es zu essen? – Essensplan</h2>
-<p class="kitchen-hours">👩‍🍳 Küche meistens <b>15:00–17:00 Uhr</b> geöffnet. Wenn kein Essen mehr da ist, steht es hier groß.</p>
+<p class="kitchen-hours">👩‍🍳 <b>Sybila kocht</b> · Küche meistens <b>15:00–17:00 Uhr</b> geöffnet. Wenn kein Essen mehr da ist, steht es hier groß.</p>
 <p class="small">Für Kinder, Eltern, Betreuer und Mitarbeiter: Hier steht vorher, was es gibt – mit Allergenen, Zutaten und was mitgebracht werden muss. <b>Alles kostenlos.</b> Bei Allergie bitte immer Team fragen, Angaben können sich ändern.</p>
 <div id="cookingList"></div>
 <details class="more-tiles" id="cookingForm"><summary>➕ Essen eintragen (nur ehrenamtliche Mitarbeiter/Leitung)</summary>
@@ -346,7 +346,7 @@
 <label>Küche geöffnet von</label><input id="cookTimeFrom" type="time" value="15:00">
 <label>Küche geöffnet bis</label><input id="cookTimeTo" type="time" value="17:00">
 <label>Essen-Status</label><select id="cookStatus"><option value="da">✅ Essen ist da</option><option value="wenig">⚠️ Nur noch wenig da</option><option value="leer">❌ Kein Essen mehr da</option></select>
-<label>Wer kocht / backt?</label><input id="cookWho" placeholder="z. B. Yvonne / Team">
+<label>Wer kocht / backt? (Standard: Sybila)</label><input id="cookWho" value="Sybila" placeholder="Sybila – bei Vertretung ändern, z. B. Yvonne"><p class="small">Es kocht immer <b>Sybila</b>. Nur bei Vertretung hier einen anderen Namen eintragen.</p>
 <label>Bitte mitbringen</label><input id="cookBring" placeholder="z. B. nichts / Schürze / Dose für Reste">
 <label>Anmeldung nötig?</label><select id="cookSignup"><option>Nein, einfach kommen</option><option>Ja, bitte beim Team anmelden</option><option>Ja, nur mit Einwilligung Kochen &amp; Essen</option></select>
 <label>Foto vom Essen (freiwillig)</label><input id="cookPhoto" type="file" accept="image/*"><div id="cookPhotoPreview"></div>
@@ -609,5 +609,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR-Scan</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Fotos & Videos</button><button type="button" data-view="moreView" hidden>Aufgaben & Organisation</button><button type="button" data-view="clubView" hidden>Angebote & Hilfe</button><button type="button" data-view="discoverView" hidden>Freunde & Spiele</button>
 </nav>
-<script src="config.js?v=63"></script><script src="app.js?v=63"></script>
+<script src="config.js?v=64"></script><script src="app.js?v=64"></script>
 </body></html>
