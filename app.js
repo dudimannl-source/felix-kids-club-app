@@ -329,8 +329,97 @@ GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne
 GREET.ehrenamt=GREET.mitarbeiter;GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
 var qrStream=null,qrTimer=null;
 function stopQr(){if(qrTimer)clearInterval(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(function(t){t.stop();});qrStream=null;var v=el("qrVideo");if(v)v.hidden=true;}
+
+/* v87: Alle Bereiche schoen gliedern + einklappen (Platz sparen).
+   Best Practice (progressive disclosure): Wichtigstes je Zielgruppe
+   offen, Rest eingeklappt; ganze Kopfzeile antippen (min. 56px),
+   Pfeil zeigt offen/zu, Zustand wird auf dem Geraet gespeichert,
+   Suche/Anker oeffnen den Bereich automatisch. Nichts wird entfernt. */
+var ACC_SECTIONS=["home","eventsView","qrView","chatView","settingsView","membersView","teamView","cardView","mediaView","moreView","clubView","discoverView"];
+var ACC_OPEN_BY_ROLE={
+ kind:["pinnedCard","roleHomeCard","myCardHomeCard","foodHomeCard","targetCard"],
+ eltern:["pinnedCard","roleHomeCard","foodHomeCard","todayCard","targetCard"],
+ betreuer:["pinnedCard","roleHomeCard","todayCard","targetCard"],
+ mitarbeiter:["pinnedCard","roleHomeCard","todayCard","printCardsHomeCard"],
+ ehrenamt:["pinnedCard","roleHomeCard","todayCard","printCardsHomeCard"],
+ admin:["pinnedCard","roleHomeCard","todayCard","printCardsHomeCard","paperRegsHomeCard","authCard"],
+ praktikant:["pinnedCard","roleHomeCard","foodHomeCard","targetCard"]};
+function accKey(card){return card.id||(card.parentNode?card.parentNode.id:"")+"|"+(card.querySelector("h2")?card.querySelector("h2").textContent.trim().slice(0,60):"");}
+function accStored(){try{return JSON.parse(localStorage.getItem("felixAccV87")||"{}");}catch(e){return{};}}
+function accSave(map){try{localStorage.setItem("felixAccV87",JSON.stringify(map));}catch(e){}}
+function accSetOpen(card,open,save){
+ card.classList.toggle("acc-closed",!open);
+ var btn=card.querySelector(":scope > h2 > .acc-head");
+ var body=card.querySelector(":scope > .acc-body");
+ if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
+ if(body)body.hidden=!open;
+ if(save){var m=accStored();m[accKey(card)]=open?1:0;accSave(m);}
+}
+function accDefaultOpen(card,index,sectionId){
+ var r=role()||"";
+ var list=ACC_OPEN_BY_ROLE[isYvonne()?"mitarbeiter":r]||[];
+ if(card.id&&list.indexOf(card.id)>=0)return true;
+ if(sectionId==="qrView"||sectionId==="chatView")return index===0;
+ if(sectionId==="settingsView")return card.id==="authCard"||index===1;
+ if(sectionId==="home")return index<2;
+ return index===0;
+}
+function accordionize(){
+ var stored=accStored();
+ ACC_SECTIONS.forEach(function(secId){
+  var sec=el(secId);if(!sec)return;
+  var cards=Array.prototype.slice.call(sec.children).filter(function(n){
+   return n.classList&&n.classList.contains("card")&&!n.classList.contains("contents-card")&&n.tagName!=="DETAILS";});
+  cards.forEach(function(card,i){
+   if(card.dataset.accDone){ 
+     if(!(accKey(card) in stored)&&!card.dataset.accTouched)accSetOpen(card,accDefaultOpen(card,i,secId),false);
+     return;}
+   var h2=card.querySelector(":scope > h2");if(!h2)return;
+   card.dataset.accDone="1";card.classList.add("acc-card");
+   var body=document.createElement("div");body.className="acc-body";
+   if(!body.id)body.id=(card.id||secId+"-card-"+(i+1))+"-accbody";
+   var node=h2.nextSibling;
+   while(node){var next=node.nextSibling;body.appendChild(node);node=next;}
+   card.appendChild(body);
+   var btn=document.createElement("button");
+   btn.type="button";btn.className="acc-head";
+   btn.setAttribute("aria-controls",body.id);
+   var title=document.createElement("span");title.className="acc-title";
+   while(h2.firstChild)title.appendChild(h2.firstChild);
+   var chev=document.createElement("span");chev.className="acc-chev";chev.setAttribute("aria-hidden","true");chev.textContent="⌄";
+   btn.appendChild(title);btn.appendChild(chev);h2.appendChild(btn);
+   btn.addEventListener("click",function(){
+    card.dataset.accTouched="1";
+    accSetOpen(card,card.classList.contains("acc-closed"),true);
+   });
+   var key=accKey(card);
+   accSetOpen(card,(key in stored)?!!stored[key]:accDefaultOpen(card,i,secId),false);
+  });
+  if(cards.length>3&&!sec.querySelector(":scope > .acc-toolbar")){
+   var bar=document.createElement("div");bar.className="acc-toolbar";
+   bar.innerHTML='<span class="acc-toolbar-label">📂 Bereiche</span>'+
+    '<button type="button" class="acc-tool" data-acc-all="1">Alle öffnen</button>'+
+    '<button type="button" class="acc-tool" data-acc-all="0">Alle schließen</button>';
+   bar.addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("[data-acc-all]"):null;if(!b)return;
+    Array.prototype.slice.call(sec.children).forEach(function(c){if(c.classList&&c.classList.contains("acc-card")&&!c.hidden){c.dataset.accTouched="1";accSetOpen(c,b.dataset.accAll==="1",true);}});
+   });
+   sec.insertBefore(bar,sec.firstChild);
+  }
+ });
+}
+function accOpenFor(target){
+ var n=target;
+ while(n&&n!==document.body){
+  if(n.classList&&n.classList.contains("acc-card")&&n.classList.contains("acc-closed"))accSetOpen(n,true,false);
+  if(n.tagName==="DETAILS"&&!n.open)n.open=true;
+  n=n.parentNode;
+ }
+}
+
 function scrollToAnchor(anchorId){
  var target=anchorId?el(anchorId):null;
+ if(target)accOpenFor(target);
  if(target&&!target.hidden){
   target.scrollIntoView({behavior:"instant",block:"start"});
   target.classList.add("tile-target-flash");
@@ -427,6 +516,7 @@ function showView(id,scroll,anchorId,opts){
  /* Auch bei gleicher Ansicht rendern + scrollen,
     sonst wirkt die Kachel wie ohne Reaktion. */
  if(typeof renderSection==="function")renderSection(id);
+ try{accordionize();}catch(e){}
  if(scroll===false)return;
  if(anchorId){
   /* Erst nach dem Rendern scrollen, damit das Ziel existiert/sichtbar ist. */
@@ -545,6 +635,7 @@ function render(){
  var authCardEl=el("authCard"),settingsSec=el("settingsView");
  if(authCardEl&&settingsSec&&authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);
  sortAllViews();
+ try{accordionize();}catch(e){}
  if(el("myCardHomeCard"))el("myCardHomeCard").hidden=!approved;
  if(el("printCardsHomeCard"))el("printCardsHomeCard").hidden=!approved||!isStaff();
  if(el("paperRegsHomeCard"))el("paperRegsHomeCard").hidden=!approved||!isStaff();
@@ -3831,7 +3922,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=72").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=87").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
