@@ -906,3 +906,6 @@ nav .nav-label{font-size:12px!important}
 .acc-tool{min-height:48px}
 .search-chip{min-height:48px}
 @media print{.skip-link{display:none!important}}
+
+/* v89 Praktikanten: keine sensiblen Team-Karten */
+body.role-praktikant #incidentCard,body.role-praktikant #qualCard,body.role-praktikant #closeCard{display:none!important}

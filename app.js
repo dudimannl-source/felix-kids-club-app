@@ -271,7 +271,7 @@ var AREA_SEARCH=[
  ["📚 Nachhilfe","clubView","tutorList","nachhilfe hausaufgaben monika",0],
  ["🗣️ Sprechtag","clubView","sprechtagList","sprechtag eltern gespraech termin",0],
  ["💝 Spenden","clubView","donationGoals","spenden spende freiwillig sponsor iban spendenkonto bank",0],
- ["🧑‍🏫 Dienstplan","moreView","dutyList","dienstplan dienst tausch micha",0],
+ ["🧑‍🏫 Dienstplan","moreView","dutyList","dienstplan dienst tausch micha",0],["🧭 Einarbeitung & Hausregeln","moreView","onboardingCard","einarbeitung onboarding hausregeln notfall praktikant neu",0],["📒 Übergabebuch","moreView","handoverBoardCard","uebergabe team board schicht notiz",0],["🛡️ Rollen & Rechte","settingsView","rightsCard","rollen rechte sicherheit 2 faktor passwort",0],
  ["🛒 Einkaufsliste","moreView","shoppingList","einkauf material liste",0],
  ["🧦 Fundbüro","moreView","lostList","fundbuero fund verloren",0],
  ["✅ Aufgaben","moreView","tasks","aufgaben aufgabe todo",0],
@@ -3570,6 +3570,11 @@ function renderConsent(){var box=el("consentSummary");if(!box)return;var n=data.
  var list=el("consentList");if(list){if(!isStaff())setHtml(list,empty("Entscheidungen sehen nur ehrenamtliche Mitarbeiter. Deine gespeicherte Entscheidung gilt ab dem Absenden."));
   else{var rows=data.parent_feedback.filter(function(x){return x.rating==="Einwilligung";}).slice(0,30);
    setHtml(list,listHtml(rows,function(x){return '<div class="event">✅ '+esc(x.body)+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Einwilligungs-Entscheidungen über die App."));}}}
+
+
+function renderWeekPlan(){var box=el("weekPlan");if(!box)return;var days=[["Mi","🚪 Offene Tür","15–18 Uhr · Küche 15–17 · ⭐ Stempel"],["Do","🚪 Offene Tür","15–18 Uhr · Küche 15–17 · ⭐ Stempel"],["Fr","👧 Mädchen-Tag","16–18 Uhr · kein Stempel"]];setHtml(box,'<div class="grid">'+days.map(function(d){return '<div class="stat"><b>'+d[0]+'</b>'+esc(d[1])+'<br><span class="small">'+esc(d[2])+'</span></div>';}).join("")+'</div>');}
+function renderHandoverBoard(){var box=el("handoverBoardList");if(!box)return;var ok=isStaff()||role()==="praktikant";var card=el("handoverBoardCard");if(card)card.hidden=!ok;if(!ok)return;var rows=data.messages.filter(function(m){return m.channel==="Mitarbeiter"&&m.status==="approved"&&String(m.body||"").indexOf("📒 ÜBERGABE:")===0;}).slice(-20).reverse();setHtml(box,listHtml(rows,function(m){return '<div class="event">📒 '+esc(String(m.body).replace("📒 ÜBERGABE:","").trim())+'<br><span class="small">'+esc(fmtDate(m.created_at))+" · "+esc(profileName(m.author_id)||"Team")+"</span></div>";},"Noch keine Übergaben."));}
+function renderRights(){var box=el("rightsOverview");if(!box)return;var r=role();var rows=[["⭐ Leitung / Co-Leitung","Alle Bereiche, Freigaben, Anmeldungen, Clubkarten, Auswertungen",r==="admin"],["🙋 Ehrenamtliche Mitarbeiter","Anwesenheit/Stempel, Aufgaben, Dienstplan, Übergabe, Notfall/Allergie nur wenn nötig",isStaff()&&r!=="admin"],["🎓 Praktikanten","Eigene Aufgaben/Dienstplan, Übergabe, Einarbeitung, eigene Stunden – keine Mitglieder-/Notfalldaten",r==="praktikant"],["👨‍👩‍👧 Eltern / Betreuer","Nur eigenes/zugeordnetes Kind, Termine, Essen, Abwesenheit/Abholung, Nachrichten ans Team",r==="eltern"||r==="betreuer"],["🧒 Kinder ab 11","Einfache Ansicht, Stempel, Termine, moderierter Chat/Freunde, Hilfe holen",r==="kind"]];setHtml(box,rows.map(function(x){return '<div class="event">'+(x[2]?"✅ ":"")+"<b>"+esc(x[0])+"</b><br><span class=\"small\">"+esc(x[1])+"</span></div>";}).join("")+'<p class="small">Server: Supabase Frankfurt (EU). Fotoerlaubnis steht beim Kind und im Mitglieder-Filter. Notfall/Allergie nur für berechtigtes Team.</p>');}
 function renderIncidents(){var box=el("incidentList");if(!box)return;
  if(!isStaff()){setHtml(box,empty("Nur ehrenamtliche Mitarbeiter."));return;}
  var rows=data.emergency_alerts.filter(function(x){return String(x.note||"").indexOf("VORFALL:")===0;}).slice(0,20);
@@ -3583,11 +3588,11 @@ function checkDueReminders(){if(!window.Notification||Notification.permission!==
   prefs.notified[r.id]=1;changed=true;});
  if(changed)savePrefs();}
 function renderFeatures(section){
- if(section==="home"){checkDueReminders();renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
+ if(section==="home"){checkDueReminders();renderWeekPlan();renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
  if(section==="membersView"){renderRsvp();renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");prefillClubcard(selectedChild("ausweisChild"),false);}
- if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();renderQual();renderHours();renderClose();}
+ if(section==="moreView"){renderHandoverBoard();renderIncidents();renderShoppingPhotoOptions();renderQual();renderHours();renderClose();}
  if(section==="discoverView"){renderFeedbackIntro();renderFeedbackStars();}
- if(section==="settingsView"){renderHelp();renderOffline();renderEasyPrefs();renderPrivacy();}
+ if(section==="settingsView"){renderRights();renderHelp();renderOffline();renderEasyPrefs();renderPrivacy();}
 }
 /* --- Chat Auto-Refresh ohne Scroll-Sprung --- */
 var _chatPending=null,_chatTimer=null;
@@ -4122,6 +4127,12 @@ document.addEventListener("click",function(ev){
   b.disabled=true;insert("parent_feedback",{author_id:uid(),rating:"Einwilligung",body:cbody})
   .then(function(){el("consentInfo").textContent="Gespeichert: "+cbody;return loadAll();})
   .catch(function(e){el("consentInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+
+
+ if(b.id==="pinnedDraftBtn"){try{localStorage.setItem("felix-pinned-draft",el("pinnedText").value);el("pinnedInfo").textContent="Entwurf auf diesem Gerät gespeichert.";}catch(e){el("pinnedInfo").textContent="Entwurf konnte nicht gespeichert werden.";}}
+ if(b.id==="pinnedDraftLoadBtn"){try{el("pinnedText").value=localStorage.getItem("felix-pinned-draft")||"";el("pinnedInfo").textContent=el("pinnedText").value?"Entwurf geladen.":"Kein Entwurf gespeichert.";}catch(e){}}
+ if(b.id==="handoverBoardBtn"){if(!(isStaff()||role()==="praktikant"))return;var ht=el("handoverBoardText").value.trim();if(!ht)return el("handoverBoardInfo").textContent="Bitte Übergabe schreiben.";if(/(\d[\s\/-]?){7,}|@|https?:|passwort/i.test(ht))return el("handoverBoardInfo").textContent="Bitte keine Telefonnummer, E-Mail, Links oder Passwörter schreiben.";b.disabled=true;insert("messages",{author_id:uid(),author_role:role(),channel:"Mitarbeiter",body:"📒 ÜBERGABE: "+ht,status:"approved"},"handoverBoardInfo","Übergabe gespeichert.").then(function(){el("handoverBoardText").value="";return loadAll();}).catch(function(e){el("handoverBoardInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
+ if(b.id==="hoursDownloadBtn"){var rows=staffPrefixRows("HOURS:").map(function(t){return parsePrefixed(t,"HOURS:");});if(!isStaff())rows=rows.filter(function(x){return profile&&String(x.name).toLowerCase()===String(profile.display_name).toLowerCase();});var total=rows.reduce(function(a,x){return a+Number(x.amount||0);},0);var txt="Felix Kids Club – Stunden-Nachweis\nName: "+(isStaff()?"Team (alle Einträge)":profile.display_name)+"\nGesamt: "+total.toFixed(2).replace(".",",")+" Stunden\n\n"+rows.map(function(x){return x.date+" · "+x.name+" · "+x.amount+" Std. · "+(x.what||"");}).join("\n")+"\n\nUnterschrift Leitung: ____________________\n";download("felix-stunden-nachweis.txt",txt);el("hoursInfo").textContent="Stunden-Nachweis heruntergeladen.";}
  if(b.id==="qualBtn"){if(!isStaff())return;var qn=el("qualName").value.trim(),qu=el("qualUntil").value;
   if(!qn||!qu)return el("qualInfo").textContent="Bitte Person und Ablaufdatum eintragen.";
   b.disabled=true;insert("staff_tasks",{task:"QUAL:"+JSON.stringify({name:qn,kind:el("qualKind").value,until:qu}),category:"Nachweise",assigned_name:"Leitung",done:true})
