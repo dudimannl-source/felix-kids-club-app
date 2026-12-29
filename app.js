@@ -878,7 +878,8 @@ function renderClub(){
  el("donationAdmin").innerHTML=isAdmin()?'<p class="event">Gesamt eingetragen: <b>'+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €</b> · "+data.donations.length+" Einträge. Keine Zahlungsabwicklung in der App.</p>":empty("Nur Leitung.");
  simpleList("emergencyList",isStaff()?data.emergency_alerts:[],function(e){
   return '<div class="event">🚨 '+esc(fmtDate(e.created_at))+" · "+esc(e.note||"Notfall gemeldet")+" · "+(e.done?"erledigt":"offen")+
-   (!e.done?actionBtn("emergency-done",e.id,"Erledigt","green"):"")+"</div>";
+   (!e.done?actionBtn("emergency-done",e.id,"Erledigt","green"):"")+
+   (isAdmin()?'<br><button type="button" class="pink" data-action="delete-emergency" data-id="'+esc(e.id)+'">🗑️ Notfallprotokoll löschen</button>':"")+"</div>";
  },isStaff()?"Keine Notfall-Einträge.":"Notfall-Protokoll nur für ehrenamtliche Mitarbeiter/Leitung.");
  var w=data.weather_notes[0];
  el("weatherHint").textContent=w?w.hint:"Noch kein Wetter-Hinweis eingetragen.";
@@ -1344,6 +1345,7 @@ document.addEventListener("click",function(ev){
   "sprechtag-interest":function(){doInsert("consultation_open_interests",{consultation_day_id:id,profile_id:uid(),display_name:el("sprechtagName").value.trim()||profile.display_name,role:role()},"sprechtagInfo","Interesse gespeichert.");},
   "delete-sprechtag":function(){if(confirm("Sprechtag löschen?"))removeRow("consultation_days",id).then(loadAll).catch(function(e){alert(e.message);});},
   "emergency-done":function(){doUpdate("emergency_alerts",id,{done:true,resolved_at:new Date().toISOString()},"emergencyInfo","Notfall als erledigt markiert.");},
+  "delete-emergency":function(){if(!isAdmin())return alert("Nur Leitung/Co-Leitung mit Admin-Rechten kann das Notfallprotokoll löschen.");if(confirm("Notfallprotokoll wirklich löschen? Das kann nicht rückgängig gemacht werden."))removeRow("emergency_alerts",id).then(function(){if(el("emergencyInfo"))el("emergencyInfo").textContent="Notfallprotokoll gelöscht.";return loadAll();}).catch(function(e){alert(e.message);});},
   "delete-incident":function(){if(!isAdmin())return alert("Nur Leitung/Co-Leitung mit Admin-Rechten kann Protokolle löschen.");if(confirm("Protokoll wirklich löschen? Das kann nicht rückgängig gemacht werden."))removeRow("emergency_alerts",id).then(function(){if(el("incidentInfo"))el("incidentInfo").textContent="Protokoll gelöscht.";return loadAll();}).catch(function(e){alert(e.message);});},
   "trip-done":function(){doUpdate("trip_checklist_items",id,{done:true,checked_by:uid(),checked_at:new Date().toISOString()},null,"Abgehakt.");},
   "approve-wish":function(){doUpdate("wish_box",id,{status:"approved",moderated_by:uid()},"wishInfo","Wunsch freigegeben.");},
