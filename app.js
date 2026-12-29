@@ -2893,7 +2893,7 @@ function renderMyCard(){
  if(el("myCardEditBtn"))el("myCardEditBtn").hidden=(NAV_BY_ROLE[role()]||[]).indexOf("membersView")<0;
 }
 function openMyCard(){showView("myCardView",true,"myCardBox");}
-/* --- Clubkarten drucken v80: nur Leitung/Mitarbeiter ---
+/* --- Clubkarten drucken v81: nur Leitung/Mitarbeiter ---
    Alle fertigen Karten einzeln, sortiert nach Zielgruppen
    (K/E/M/L/B/P) und Codes. Vorder-/Rueckseite je Karte,
    QR auf der Rueckseite, Farben wie in der App. */
@@ -3145,26 +3145,26 @@ function printSavedClubcard(key,side){
  if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
  var col=d.color,backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
  var backDensity=clubcardBackDensity(d);
- var qrMm=backStaff?(backDensity==="xdense"?34:backDensity==="dense"?35:36):
-  (d.backLines.length>7?24:d.backLines.length>5?27:d.backLines.length>3?30:33);
+ var qrMm=backStaff?(backDensity==="xdense"?29:backDensity==="dense"?30:31):
+  (d.backLines.length>7?21:d.backLines.length>5?23:d.backLines.length>3?26:28);
  var backFontPt=backDensity==="xdense"?7.4:backDensity==="dense"?7.9:
   backDensity==="compact"?8.4:8.8;
- var css="@page{size:A4;margin:12mm}"+
+ var css="@page{size:85.6mm 54mm;margin:0}"+
   "body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
-  ".page{display:flex;flex-direction:column;align-items:center;padding-top:14mm;page-break-after:always;page-break-inside:avoid}"+
+  ".page{width:85.6mm;height:54mm;overflow:hidden;page-break-after:always;page-break-inside:avoid}"+
   ".page:last-child{page-break-after:auto}.hint{font-size:12px;color:#666;margin-bottom:8mm;text-align:center}"+
-  ".card{width:100mm;height:60mm;border:1.1mm solid "+col.border+";border-radius:5mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-sizing:border-box}"+
-  ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:2.5mm;padding:2mm 3mm;height:15mm;flex:0 0 15mm;box-sizing:border-box;overflow:hidden}"+
-  ".logo{width:20mm;height:11mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.8mm;box-sizing:border-box;flex:0 0 auto}"+
-  ".head-text{min-width:0;flex:1}.club{font-weight:900;font-size:14pt;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+  ".card{width:85.6mm;height:54mm;border:1.1mm solid "+col.border+";border-radius:3.2mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-sizing:border-box}"+
+  ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:2.5mm;padding:2mm 3mm;height:12.8mm;flex:0 0 12.8mm;box-sizing:border-box;overflow:hidden}"+
+  ".logo{width:17mm;height:9.4mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.8mm;box-sizing:border-box;flex:0 0 auto}"+
+  ".head-text{min-width:0;flex:1}.club{font-weight:900;font-size:12pt;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
   ".subtitle{font-size:8.5pt;line-height:1.25;margin-top:.6mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
   ".chip{margin-left:auto;font-weight:900;font-size:7.5pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:.8mm 2mm;white-space:nowrap;flex:0 0 auto}"+
   ".body{flex:1;min-height:0;display:flex;align-items:stretch;gap:3.5mm;padding:1.5mm 3.5mm;box-sizing:border-box;overflow:hidden}"+
-  ".main{flex:1;min-width:0;align-self:center}.name{font-weight:900;font-size:17pt;line-height:1.12;word-break:break-word;margin-bottom:.8mm}"+
+  ".main{flex:1;min-width:0;align-self:center}.name{font-weight:900;font-size:14.5pt;line-height:1.12;word-break:break-word;margin-bottom:.8mm}"+
   ".role{font-weight:800;font-size:11pt;margin-bottom:1.5mm}.field{margin-top:1.2mm}"+
   ".field span{display:block;font-size:8pt;font-weight:700;color:#607d8b}.field b{font-size:11.5pt;line-height:1.15}"+
-  ".photo{width:33mm;height:40mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
-  ".emoji{width:33mm;height:40mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
+  ".photo{width:28mm;height:34mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
+  ".emoji{width:28mm;height:34mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
   ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
   ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:3.5mm;padding:1.4mm 4mm;text-align:left}"+
   ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;min-width:0}"+
@@ -3177,9 +3177,7 @@ function printSavedClubcard(key,side){
   return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
    "<div class='head-text'><div class='club'>Felix Kids Club</div><div class='subtitle'>"+
    esc(subtitle)+"</div></div>"+(d.ownCode?"<div class='chip'>"+esc(d.ownCode)+"</div>":"")+"</div>";};
- var front="<div class='page'><div class='hint'>Vorderseite · "+esc(d.ownCode||d.childCode)+
-  " · "+esc(d.fullName)+" · länglich 100×60 mm quer ("+esc(col.label)+
-  "). Druck auf 100% / tatsächliche Größe, nicht an Seite anpassen.</div>"+
+ var front="<div class='page'>"+
   "<div class='card'>"+head(d.cardSubtitle)+"<div class='body'><div class='main'>"+
   "<div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
   (d.type==="kind"?"<div class='role'>"+esc(d.roleLabel)+"</div>":"")+
@@ -3191,9 +3189,7 @@ function printSavedClubcard(key,side){
   "</div></div></div>";
  var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?
   (d.ownCode||"Felix Kids Club App"):d.childCode;
- var back="<div class='page'><div class='hint'>Rückseite · "+esc(d.ownCode||d.childCode)+
-  " · "+esc(d.fullName)+" · länglich 100×60 mm quer – "+esc(d.qrLabel)+
-  ". Druck auf 100% / tatsächliche Größe.</div>"+
+ var back="<div class='page'>"+
   "<div class='card'>"+head(d.backTitle)+"<div class='body body-back"+
   (backStaff?" body-back-staff":"")+"'><div class='qr-box'><img class='qr' src='"+
   printCardQrDataUrl(d)+"'><div class='code'>"+esc(backCode)+"</div></div>"+
