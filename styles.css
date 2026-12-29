@@ -786,3 +786,46 @@ body.dark .guest-paper{background:#2a2a2a;color:#fff}
 .paper-scan-img{max-width:100%;border-radius:12px;border:2px solid #90a4ae}
 .paper-sig-img{max-width:min(420px,100%);background:#fff;border:2px solid #cfd8dc;border-radius:10px}
 body.dark .paper-group h3{color:#263238}
+
+/* v85 Anmeldeblatt wie Papierformular */
+.paper-sheet{background:#fff;color:#263238;border:3px double #1565c0;outline:1px solid #1565c0;outline-offset:-9px;padding:18px 20px 16px;font-family:Arial,Helvetica,sans-serif}
+.paper-girl-card .paper-sheet{border-color:#c62828;outline-color:#c62828}
+.paper-head{display:flex;align-items:center;gap:12px}
+.paper-jm{background:#1565c0;color:#fff;padding:6px 14px 8px;line-height:1;flex:0 0 auto}
+.paper-girl-card .paper-jm{background:#c62828}
+.paper-jm b{font-size:44px}.paper-jm small{font-size:17px;font-weight:700}
+.paper-mail,.paper-web{font-weight:700;color:#1565c0;font-size:15px;overflow-wrap:anywhere}
+.paper-girl-card .paper-mail,.paper-girl-card .paper-web{color:#c62828}
+.paper-logo{width:min(190px,34vw);margin:0 auto}
+.paper-address{text-align:center;font-size:13px;margin:4px 0 8px;color:#37474f}
+.paper-title{background:#e3f2fd;color:#263238;text-align:center;font-size:clamp(19px,4.5vw,27px);padding:7px 6px;margin:0;border-top:2px solid #1565c0;border-bottom:2px solid #1565c0}
+.paper-girl-card .paper-title{background:#fce4ec;border-color:#c62828}
+.paper-sub{text-align:center;font-size:13.5px;margin:7px 0 2px;line-height:1.35}
+.paper-arrowline{font-weight:700;font-size:16px;margin:8px 0}
+.paper-arrow{background:#c62828;color:#fff;padding:2px 16px 2px 8px;clip-path:polygon(0 0,78% 0,100% 50%,78% 100%,0 100%)}
+.paper-main{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px}
+.paper-felixbox{border:3px double #1565c0;background:#e3f2fd;padding:10px;font-size:13px;display:flex;flex-direction:column}
+.paper-girl-card .paper-felixbox{border-color:#c62828;background:#fce4ec}
+.paper-felixbox-space{flex:1;min-height:120px}
+.paper-felixbox-foot{border-top:1px solid #90a4ae;padding-top:8px}
+.pf-gender{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.pf-gender-btn{background:none;color:#263238!important;padding:6px 4px;margin:0;font-size:17px;min-height:44px}
+.pf-box{font-size:22px;color:#1565c0}.paper-girl-card .pf-box{color:#c62828}
+.pf-row{margin:0 0 4px}.pf-row label{font-size:15px;font-weight:600}
+.paper-sheet .pf-row input,.paper-sheet .pf-row textarea{border:0;border-bottom:2px dotted #78909c;border-radius:0;background:transparent;box-shadow:none;padding:7px 4px;margin:0 0 6px;font-size:17px;color:#263238}
+.paper-sheet .pf-row input:focus,.paper-sheet .pf-row textarea:focus{border-bottom:3px solid #fb8c00;box-shadow:none}
+.pf-split{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+.paper-rules{position:relative;margin-top:14px;padding-left:6px}
+.paper-read{position:absolute;left:-8px;top:38%;background:#c62828;color:#fff;font-weight:800;padding:4px 18px 4px 8px;clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%);font-size:14px}
+.paper-rules ul{margin:0 0 8px 86px;padding-left:18px;font-size:15px;line-height:1.4}
+.paper-red{color:#c62828;font-weight:800}
+.paper-sheet .check{background:transparent;border:1px dotted #90a4ae}
+.paper-sign{margin-top:12px}
+.paper-sign-line{font-size:17px;margin:8px 0 2px}
+.paper-sign-hl{background:#fff176;font-weight:800;padding:1px 6px}
+.paper-sheet .signature-pad{border:0;border-bottom:3px dotted #546e7a;border-radius:0;height:140px;background:#fff}
+.paper-green{background:#e8f5e9;border:2px solid #66bb6a;padding:10px 12px;margin-top:14px}
+.paper-green .check{background:transparent;border:0}
+body.dark .paper-sheet{background:#fff;color:#263238}
+body.dark .paper-sheet input,body.dark .paper-sheet textarea{background:transparent;color:#263238}
+@media(max-width:640px){.paper-main{grid-template-columns:minmax(0,1fr) 96px;gap:10px}.paper-sheet{padding:14px 12px}.paper-mail,.paper-web{font-size:11px}.paper-jm b{font-size:32px}.paper-rules ul{margin-left:0;margin-top:34px}.paper-read{top:0}.pf-split{grid-template-columns:1fr}}

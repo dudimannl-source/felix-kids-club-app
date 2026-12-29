@@ -4569,7 +4569,7 @@ document.addEventListener("click",function(e){
  document.addEventListener("DOMContentLoaded",function(){load();ids.forEach(function(id){if(el(id))el(id).addEventListener("change",save);});});
 })();
 
-/* ===== v84: Anmeldung A4 (Junge blau / Mädchen rot) =====
+/* ===== v85: Anmeldung A4 wie Papierformular (v84) (Junge blau / Mädchen rot) =====
    Startseite vor Login: Blatt ausdrucken/herunterladen oder direkt
    abschicken (Unterschrift + Pflichtfelder werden geprüft).
    Ausgefüllte Anmeldungen: nur Leitung/Mitarbeiter, sortiert
@@ -4583,10 +4583,16 @@ function openPaperForm(gender){
 }
 function updatePaperFormTitle(){
  var g=el("pfGender")?el("pfGender").value:"junge";
+ var girl=g==="maedchen";
  var t=el("paperFormTitle");
- if(t)t.textContent=g==="maedchen"?"📝 Kostenlose Anmeldung für mein Kind – Mädchen (rot)":"📝 Kostenlose Anmeldung für mein Kind – Junge (blau)";
+ if(t)t.textContent=girl?"Kostenlose Anmeldung für mein Kind (MÄDCHEN)":"Kostenlose Anmeldung für mein Kind (JUNGE)";
  var card=el("paperFormCard");
- if(card){card.classList.toggle("paper-girl-card",g==="maedchen");card.classList.toggle("paper-boy-card",g!=="maedchen");}
+ if(card){card.classList.toggle("paper-girl-card",girl);card.classList.toggle("paper-boy-card",!girl);}
+ if(el("paperJMLetter"))el("paperJMLetter").textContent=girl?"M":"J";
+ if(el("paperJMWord"))el("paperJMWord").textContent=girl?"ädchen":"unge";
+ if(el("pfBoxJunge"))el("pfBoxJunge").textContent=girl?"☐":"☑";
+ if(el("pfBoxMaedchen"))el("pfBoxMaedchen").textContent=girl?"☑":"☐";
+ if(el("pfToday"))el("pfToday").textContent=new Date().toLocaleDateString("de-DE");
 }
 function initSignaturePad(){
  var cv=el("pfSignature");if(!cv||_sigInit)return;_sigInit=true;
@@ -4645,75 +4651,152 @@ function validatePaperForm(d,needSignature){
  }
  return missing;
 }
-/* A4-Blatt als Bild zeichnen (1240x1754 = A4 bei 150 dpi) */
+/* A4-Blatt wie Papierformular zeichnen (1240x1754 = A4 bei 150 dpi) */
 function renderPaperCanvas(d){
  var W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;
  var x=cv.getContext("2d");
  var girl=d.gender==="maedchen";
  var main=girl?"#c62828":"#1565c0",light=girl?"#fce4ec":"#e3f2fd";
  x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
- x.fillStyle=main;x.fillRect(0,0,W,190);
- x.fillStyle="#ffffff";x.font="bold 52px Arial";x.textAlign="left";
- x.fillText("Felix Kids Club",60,82);
- x.font="bold 40px Arial";
- x.fillText("Kostenlose Anmeldung für mein Kind",60,140);
- x.font="bold 44px Arial";x.textAlign="right";
- x.fillText(girl?"Mädchen":"Junge",W-60,95);
- x.font="30px Arial";x.fillText("Alles kostenlos",W-60,145);x.textAlign="left";
- var y=265;
- function field(label,value,half){
-  var w=half?(W-150)/2:W-120;
-  x.fillStyle="#455a64";x.font="28px Arial";x.fillText(label,60,y);
-  x.fillStyle=light;x.fillRect(58,y+12,w,58);
-  x.strokeStyle=main;x.lineWidth=2;x.strokeRect(58,y+12,w,58);
-  x.fillStyle="#263238";x.font="34px Arial";
-  x.fillText(String(value||""),74,y+54,w-24);
-  if(!half)y+=118;
-  return w;
+ x.strokeStyle=main;x.lineWidth=4;x.strokeRect(26,26,W-52,H-52);
+ x.lineWidth=1.5;x.strokeRect(38,38,W-76,H-76);
+ /* Kopf: J/M-Kasten, E-Mail, Logo, Webseite */
+ x.fillStyle=main;x.fillRect(58,48,150,84);
+ x.fillStyle="#ffffff";x.textAlign="left";
+ x.font="bold 56px Arial";x.fillText(girl?"M":"J",72,114);
+ x.font="bold 22px Arial";x.fillText(girl?"ädchen":"unge",girl?124:112,114);
+ x.fillStyle=main;x.font="bold 24px Arial";
+ x.fillText("info@felixkidsclub.de",224,104);
+ x.textAlign="right";x.fillText("www.felixkidsclub.de",W-58,104);x.textAlign="left";
+ var logo=document.querySelector(".paper-logo")||document.querySelector(".guest-logo")||document.querySelector("img.logo");
+ if(logo&&logo.complete&&logo.naturalWidth){
+  try{x.drawImage(logo,545,42,220,105);}catch(e){}
+ }else{
+  x.fillStyle="#e65100";x.font="bold 42px Arial";x.textAlign="center";
+  x.fillText("FELIX",655,102);x.textAlign="left";
  }
- function field2(l1,v1,l2,v2){
-  var w=(W-150)/2;
-  x.fillStyle="#455a64";x.font="28px Arial";
-  x.fillText(l1,60,y);x.fillText(l2,90+w,y);
-  x.fillStyle=light;x.fillRect(58,y+12,w,58);x.fillRect(88+w,y+12,w,58);
-  x.strokeStyle=main;x.lineWidth=2;x.strokeRect(58,y+12,w,58);x.strokeRect(88+w,y+12,w,58);
-  x.fillStyle="#263238";x.font="34px Arial";
-  x.fillText(String(v1||""),74,y+54,w-24);x.fillText(String(v2||""),104+w,y+54,w-24);
-  y+=118;
- }
- field2("Vorname des Kindes",d.first_name,"Familienname",d.last_name);
- field2("Geburtsdatum",d.birth_date?d.birth_date.split("-").reverse().join("."):"","Schule / Kita",d.school);
- field("Straße und Hausnummer",d.street);
- field2("PLZ",d.postal_code,"Ort",d.city);
- field2("Handy Eltern",d.parent_phone,"Handy Kind",d.child_phone);
- field("E-Mail",d.email);
- field2("Vorname Vater",d.father_name,"Vorname Mutter",d.mother_name);
- field2("Nationalität (freiwillig)",d.nationality,"Religion (freiwillig)",d.religion);
- field("Krankheiten / Allergien",d.illnesses);
- field("Medikamente",d.medication);
- field("Bemerkungen / Anregungen",d.notes);
- x.fillStyle="#263238";x.font="27px Arial";
- var lines=[
-  (d.volunteer_interest?"☑":"☐")+" Interesse an ehrenamtlicher Mitarbeit – bitte melden",
-  (d.donation_interest?"☑":"☐")+" Freiwillige Spende möglich (niemand muss spenden)",
-  (d.rules_consent?"☑":"☐")+" Regeln gelesen und einverstanden (Besuch erlaubt, keine Haftung,",
-  "     Daten nur für die Club-Arbeit, keine Kosten, Essen nur mit gültiger",
-  "     Clubkarte, nichts Eigenes mitbringen)",
-  (d.photo_publication?"☑":"☐")+" Bilder dürfen ggf. veröffentlicht werden (TV, Film, Presse, Internet, Flyer)"];
- lines.forEach(function(l){x.fillText(l,60,y);y+=40;});
- y+=26;
- x.fillStyle="#455a64";x.font="28px Arial";
- x.fillText("Name der/des Sorgeberechtigten: "+(d.signer_name||""),60,y);y+=24;
- x.strokeStyle=main;x.lineWidth=2;x.strokeRect(58,y,W-116,190);
- var sig=el("pfSignature");
- if(sig&&_sigDrawn)x.drawImage(sig,70,y+10,W-140,170);
- x.fillStyle="#455a64";x.font="26px Arial";
- x.fillText("Unterschrift",60,y+232);
- x.textAlign="right";
- x.fillText("Datum: "+new Date().toLocaleDateString("de-DE"),W-60,y+232);
+ x.fillStyle="#37474f";x.font="23px Arial";x.textAlign="center";
+ x.fillText("Kids- + Youth-Club · Breidbacher Tor 9 · 42651 Solingen · Tel. 0160 / 360 6 360",W/2,168,W-140);
+ /* Titelbalken */
+ x.fillStyle=light;x.fillRect(58,182,W-116,54);
+ x.strokeStyle=main;x.lineWidth=2.5;
+ x.beginPath();x.moveTo(58,182);x.lineTo(W-58,182);x.moveTo(58,236);x.lineTo(W-58,236);x.stroke();
+ x.fillStyle="#263238";x.font="bold 37px Arial";
+ x.fillText(girl?"Kostenlose Anmeldung für mein Kind (MÄDCHEN)":"Kostenlose Anmeldung für mein Kind (JUNGE)",W/2,220,W-140);
+ x.font="20px Arial";
+ x.fillText("Die angegebenen Daten stehen teilweise (Name / Geb.-Dat. / Tel.) auf der Club-Karte,",W/2,262,W-140);
+ x.fillText("werden aber NICHT an Dritte weitergegeben. (Daten dienen dazu, die Eltern bei Bedarf zu erreichen.)",W/2,288,W-140);
  x.textAlign="left";
- x.fillStyle=main;x.font="bold 27px Arial";
- x.fillText("Felix Kids Club · Breidbacher Tor 9 · 42651 Solingen · Mi & Do 15–18 Uhr · Fr Mädchen-Tag 16–18 Uhr",60,H-42);
+ /* Roter Pfeil */
+ x.fillStyle="#c62828";x.beginPath();
+ x.moveTo(58,302);x.lineTo(186,302);x.lineTo(214,320);x.lineTo(186,338);x.lineTo(58,338);x.closePath();x.fill();
+ x.fillStyle="#263238";x.font="bold 26px Arial";
+ x.fillText("Bitte deutlich (Druckschrift) ausfüllen – und unten unterschreiben",230,330,W-300);
+ /* Felder links, FELIX-Box rechts */
+ var FX=58,FW=800,y=378;
+ x.strokeStyle=main;x.lineWidth=3;x.strokeRect(892,352,290,566);
+ x.lineWidth=1.5;x.strokeRect(900,360,274,550);
+ x.fillStyle=light;x.fillRect(904,364,266,542);
+ x.fillStyle="#263238";x.font="22px Arial";x.textAlign="center";
+ x.fillText("Bitte nicht beschreiben",1037,402);
+ x.font="bold 24px Arial";x.fillText("Bemerkungen",1037,434);x.fillText("FELIX",1037,466);
+ x.font="22px Arial";x.textAlign="left";
+ x.fillText("Club-Karte",922,796);x.fillText("ausgehändigt  ☐",922,828);
+ x.font="19px Arial";
+ x.fillText("Eltern pers. angemeldet ☐",922,860);
+ x.fillText("Kind pers. angemeldet ☐",922,886);
+ x.fillText("Club-Karte ausgehändigt ☐",922,912);
+ function dotted(x1,x2,yy){
+  x.strokeStyle="#78909c";x.lineWidth=2;x.setLineDash([2,6]);
+  x.beginPath();x.moveTo(x1,yy);x.lineTo(x2,yy);x.stroke();x.setLineDash([]);
+ }
+ function row(label,value){
+  x.fillStyle="#263238";x.font="25px Arial";x.fillText(label,FX,y);
+  var lw=x.measureText(label).width+14;
+  dotted(FX+lw,FX+FW,y+7);
+  x.font="bold 27px Arial";
+  x.fillText(String(value||""),FX+lw+8,y,FW-lw-16);
+  y+=42;
+ }
+ function row2(l1,v1,w1,l2,v2){
+  x.fillStyle="#263238";x.font="25px Arial";x.fillText(l1,FX,y);
+  var lw1=x.measureText(l1).width+12;
+  dotted(FX+lw1,FX+w1,y+7);
+  x.font="bold 27px Arial";x.fillText(String(v1||""),FX+lw1+8,y,w1-lw1-16);
+  x.font="25px Arial";x.fillText(l2,FX+w1+24,y);
+  var lw2=x.measureText(l2).width+12;
+  dotted(FX+w1+24+lw2,FX+FW,y+7);
+  x.font="bold 27px Arial";x.fillText(String(v2||""),FX+w1+32+lw2,y,FW-w1-32-lw2);
+  y+=42;
+ }
+ x.fillStyle="#263238";x.font="26px Arial";
+ x.fillText((girl?"☐":"☑")+" Junge    "+(girl?"☑":"☐")+" Mädchen  (bitte ankreuzen)",FX,y);y+=42;
+ row("Vorname (Kind):",d.first_name);
+ row("Familienname:",d.last_name);
+ row("Straße:",d.street);
+ row2("Postleitzahl:",d.postal_code,300,"Ort:",d.city);
+ row("Geburts-Datum: Tag / Monat / Jahr:",d.birth_date?d.birth_date.split("-").reverse().join("."):"");
+ row("In welche Schule / Kita geht das Kind?",d.school);
+ row("Handy / Eltern:",d.parent_phone);
+ row("Handy Kind:",d.child_phone);
+ row("E-Mail:",d.email);
+ row("Vorname Vater:",d.father_name);
+ row("Vorname Mutter:",d.mother_name);
+ row2("Nationalität:",d.nationality,380,"Religion:",d.religion);
+ /* Regeln mit Bitte-lesen-Pfeil */
+ y+=16;
+ x.fillStyle="#c62828";x.beginPath();
+ x.moveTo(58,y-26);x.lineTo(196,y-26);x.lineTo(226,y-8);x.lineTo(196,y+10);x.lineTo(58,y+10);x.closePath();x.fill();
+ x.fillStyle="#ffffff";x.font="bold 24px Arial";x.fillText("Bitte lesen",72,y+1);
+ y+=34;
+ x.fillStyle="#263238";x.font="24px Arial";
+ var rules=[
+  "•  Ich erlaube meinem Kind, den „FELIX Kids-Club“ zu besuchen.",
+  "•  Der „FELIX Kids-Club“ übernimmt keinerlei Haftung für mein Kind.",
+  "•  Ich erkläre mich damit einverstanden, dass gegebenenfalls Bilder meines Kindes",
+  "    veröffentlicht werden (TV, Film, Presse, Internet, Flyer, Broschüren, Bücher etc.).",
+  "•  Ich ermächtige den FELIX Kids-Club, dass die gegebenen Daten im Rahmen der",
+  "    FELIX Kids-Club-Arbeit verwandt werden dürfen.",
+  "•  Den Eltern + Kids entstehen keinerlei Kosten!",
+  "•  Kostenlose Essensausgabe für Kinder, nur mit mitgebrachter und gültiger Clubkarte.",
+  "•  Es dürfen keine eigenen Getränke, kein eigenes Essen und keine Süßigkeiten",
+  "    in den Club mitgebracht werden!"];
+ rules.forEach(function(l){x.fillText(l,58,y,W-116);y+=29;});
+ y+=8;
+ x.font="24px Arial";
+ x.fillText((d.rules_consent?"☑":"☐")+" Regeln gelesen und einverstanden    "+(d.photo_publication?"☑":"☐")+" Bilder dürfen veröffentlicht werden",58,y,W-116);y+=42;
+ /* Unterschrift */
+ x.font="26px Arial";
+ x.fillText("Solingen, den "+new Date().toLocaleDateString("de-DE"),58,y);
+ x.font="bold 26px Arial";x.fillText("Name: "+(d.signer_name||""),470,y,W-528);y+=40;
+ x.fillStyle="#fff176";x.fillRect(98,y-28,196,38);
+ x.fillStyle="#263238";x.font="bold 28px Arial";
+ x.fillText("✕  Unterschrift",58,y);
+ x.font="26px Arial";x.fillText("eines Erziehungsberechtigten",322,y);y+=14;
+ dotted(58,W-58,y+96);
+ var sig=el("pfSignature");
+ if(sig&&_sigDrawn)x.drawImage(sig,320,y,600,92);
+ y+=128;
+ /* Krankheiten / Medikamente / Bemerkungen */
+ function health(label,value){
+  x.fillStyle="#263238";x.font="25px Arial";x.fillText(label,58,y);
+  var lw=x.measureText(label).width+14;
+  dotted(58+lw,W-58,y+7);
+  x.font="bold 25px Arial";x.fillText(String(value||""),66+lw,y,W-140-lw);
+  y+=40;
+ }
+ health("Krankheiten / Allergien:",d.illnesses);
+ health("Medikamente:",d.medication);
+ health("Bemerkungen / Anregungen:",d.notes);
+ /* Grüner Kasten unten */
+ y+=4;
+ x.fillStyle="#e8f5e9";x.fillRect(58,y,W-116,92);
+ x.strokeStyle="#66bb6a";x.lineWidth=2.5;x.strokeRect(58,y,W-116,92);
+ x.fillStyle="#263238";x.font="24px Arial";
+ x.fillText((d.volunteer_interest?"☑":"☐")+" Interesse an ehrenamtlicher Mitarbeit im FELIX Kids-Club? Ja – bei Felix melden",76,y+34,W-152);
+ x.fillText((d.donation_interest?"☑":"☐")+" Ich möchte den FELIX Kids-Club mit einer Spende unterstützen. Freiwillig!",76,y+64,W-152);
+ x.font="21px Arial";
+ x.fillText("Spenden-Konto: Stadt-Sparkasse Solingen · IBAN: DE07 3425 0000 0000 2067 06",76,y+86,W-152);
  return cv;
 }
 function makeA4Pdf(cv){
@@ -4868,8 +4951,9 @@ function saveScan(btn){
 }
 document.addEventListener("click",function(ev){
  var b=ev.target&&ev.target.closest?ev.target.closest(
-  "#pfDownloadBtn,#pfPrintBtn,#pfSubmitBtn,#pfSignatureClear,#scanSaveBtn,[data-paper-delete]"):null;
+  "#pfDownloadBtn,#pfPrintBtn,#pfSubmitBtn,#pfSignatureClear,#scanSaveBtn,[data-paper-delete],[data-pf-gender]"):null;
  if(!b||b.disabled)return;
+ if(b.dataset&&b.dataset.pfGender){if(el("pfGender"))el("pfGender").value=b.dataset.pfGender;updatePaperFormTitle();return;}
  if(b.id==="pfSignatureClear"){clearSignature();return;}
  if(b.id==="pfDownloadBtn"||b.id==="pfPrintBtn"){
   var d=paperFormData();

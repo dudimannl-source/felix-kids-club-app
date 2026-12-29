@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=84"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=84"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=85"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=85"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -361,46 +361,78 @@
 
 <section id="paperFormView"><div class="card paper-form-card" id="paperFormCard">
 <button type="button" class="secondary auth-back" data-guest-page="welcomeView">⬅️ Zurück</button>
-<h2 id="paperFormTitle">📝 Kostenlose Anmeldung für mein Kind</h2>
 <p class="small">Wie das Anmeldeblatt im Club. <b>Alles kostenlos.</b> Entweder <b>A4 herunterladen/ausdrucken</b>, zu Hause ausfüllen und im Club abgeben – oder hier ausfüllen, <b>unterschreiben</b> und <b>direkt abschicken</b>. Pflichtfelder sind mit * markiert. Nationalität/Religion sind freiwillig und sieht nur die Leitung.</p>
-<label>Junge / Mädchen *</label><select id="pfGender"><option value="junge">👦 Junge (blaues Blatt)</option><option value="maedchen">👧 Mädchen (rotes Blatt)</option></select>
-<label>Vorname des Kindes *</label><input id="pfFirstName" autocomplete="off" placeholder="Vorname">
-<label>Familienname des Kindes *</label><input id="pfLastName" autocomplete="off" placeholder="Familienname">
-<label>Geburtsdatum des Kindes *</label><input id="pfBirthDate" type="date">
-<label>Straße und Hausnummer *</label><input id="pfStreet" autocomplete="street-address" placeholder="Straße Nr.">
-<label>PLZ *</label><input id="pfPostalCode" inputmode="numeric" autocomplete="postal-code" placeholder="z. B. 42651">
-<label>Ort *</label><input id="pfCity" autocomplete="address-level2" placeholder="z. B. Solingen">
-<label>In welche Schule / Kita geht das Kind?</label><input id="pfSchool" placeholder="Schule / Kita (freiwillig)">
-<label>Handy Eltern *</label><input id="pfParentPhone" type="tel" autocomplete="tel" placeholder="Handy der Eltern">
-<label>Handy Kind (freiwillig)</label><input id="pfChildPhone" type="tel" placeholder="Handy des Kindes – oder leer lassen">
-<label>E-Mail *</label><input id="pfEmail" type="email" autocomplete="email" placeholder="E-Mail der Eltern">
-<label>Vorname Vater (freiwillig)</label><input id="pfFatherName" placeholder="Vorname Vater">
-<label>Vorname Mutter (freiwillig)</label><input id="pfMotherName" placeholder="Vorname Mutter">
-<label>Nationalität (freiwillig – nur Leitung sieht das)</label><input id="pfNationality" placeholder="Freiwillig – darf leer bleiben">
-<label>Religion (freiwillig – nur Leitung sieht das)</label><input id="pfReligion" placeholder="Freiwillig – darf leer bleiben">
-<label>Krankheiten / Allergien</label><textarea id="pfIllnesses" rows="2" placeholder="Wichtig für Essen und Notfall – oder leer lassen"></textarea>
-<label>Medikamente</label><textarea id="pfMedication" rows="2" placeholder="Medikamente, falls nötig – oder leer lassen"></textarea>
-<label>Bemerkungen / Anregungen</label><textarea id="pfNotes" rows="2" placeholder="Was das Team wissen sollte"></textarea>
-<label class="check"><input type="checkbox" id="pfVolunteer"> Interesse an ehrenamtlicher Mitarbeit im Felix Kids Club – bitte melden</label>
-<label class="check"><input type="checkbox" id="pfDonation"> Ich möchte den Felix Kids Club vielleicht mit einer freiwilligen Spende unterstützen (niemand muss spenden)</label>
-<div class="event"><h3>Bitte lesen – Regeln und Einwilligung</h3>
-<ul class="small">
-<li>Ich erlaube meinem Kind, den Felix Kids Club zu besuchen.</li>
-<li>Der Felix Kids Club übernimmt keinerlei Haftung für mein Kind.</li>
-<li>Bilder meines Kindes dürfen ggf. veröffentlicht werden (TV, Film, Presse, Internet, Flyer, Broschüren, Bücher) – nur wenn ich unten extra zustimme.</li>
-<li>Die angegebenen Daten dürfen im Rahmen der Felix-Kids-Club-Arbeit verwendet werden und werden nicht an Dritte weitergegeben.</li>
-<li>Den Eltern und Kindern entstehen keinerlei Kosten. Alles ist kostenlos, Spenden sind freiwillig.</li>
-<li>Kostenlose Essensausgabe für Kinder nur mit mitgebrachter, gültiger Clubkarte.</li>
-<li>Es dürfen keine eigenen Getränke, kein eigenes Essen und keine Süßigkeiten in den Club mitgebracht werden.</li>
+<div class="paper-sheet" id="paperSheet">
+<div class="paper-head">
+<div class="paper-jm" id="paperJM"><b id="paperJMLetter">J</b><small id="paperJMWord">unge</small></div>
+<div class="paper-mail">info@felixkidsclub.de</div>
+<img class="paper-logo" src="felix-logo.png" alt="Felix Kids Club Logo" width="1800" height="860">
+<div class="paper-web">www.felixkidsclub.de</div>
+</div>
+<p class="paper-address">Kids- + Youth-Club · Breidbacher Tor 9 · 42651 Solingen · Tel. 0160 / 360 6 360</p>
+<h2 id="paperFormTitle" class="paper-title">Kostenlose Anmeldung für mein Kind (JUNGE)</h2>
+<p class="paper-sub">Die angegebenen Daten stehen teilweise (Vorname · Anfangsbuchstabe im Nachnamen / Geb.-Dat. / Tel.) auf der Club-Karte,<br>werden aber <b>NICHT</b> an Dritte weitergegeben. (Daten dienen dazu, die Eltern bei Bedarf zu erreichen.)</p>
+<p class="paper-arrowline"><span class="paper-arrow">➤</span> Bitte <u>deutlich</u> (Druckschrift) ausfüllen – und unten unterschreiben</p>
+<div class="paper-main">
+<div class="paper-fields">
+<input type="hidden" id="pfGender" value="junge">
+<div class="pf-gender" role="group" aria-label="Junge oder Mädchen">
+<button type="button" class="pf-gender-btn" data-pf-gender="junge"><span class="pf-box" id="pfBoxJunge">☑</span> Junge</button>
+<button type="button" class="pf-gender-btn" data-pf-gender="maedchen"><span class="pf-box" id="pfBoxMaedchen">☐</span> Mädchen</button>
+<small>(bitte ankreuzen)</small></div>
+<div class="pf-row"><label for="pfFirstName">Vorname (Kind) *</label><input id="pfFirstName" autocomplete="off" placeholder="Vorname"></div>
+<div class="pf-row"><label for="pfLastName">Familienname: *</label><input id="pfLastName" autocomplete="off" placeholder="Familienname"></div>
+<div class="pf-row"><label for="pfStreet">Straße: *</label><input id="pfStreet" autocomplete="street-address" placeholder="Straße und Nr."></div>
+<div class="pf-split">
+<div class="pf-row"><label for="pfPostalCode">Postleitzahl: *</label><input id="pfPostalCode" inputmode="numeric" autocomplete="postal-code" placeholder="42651"></div>
+<div class="pf-row"><label for="pfCity">Ort: *</label><input id="pfCity" autocomplete="address-level2" placeholder="Solingen"></div></div>
+<div class="pf-row"><label for="pfBirthDate">Geburts-Datum: Tag / Monat / Jahr *</label><input id="pfBirthDate" type="date"></div>
+<div class="pf-row"><label for="pfSchool">In welche Schule / Kita geht das Kind?</label><input id="pfSchool" placeholder="Schule / Kita (freiwillig)"></div>
+<div class="pf-row"><label for="pfParentPhone">Handy / Eltern: *</label><input id="pfParentPhone" type="tel" autocomplete="tel" placeholder="Handy der Eltern"></div>
+<div class="pf-row"><label for="pfChildPhone">Handy Kind:</label><input id="pfChildPhone" type="tel" placeholder="Handy des Kindes – oder leer lassen"></div>
+<div class="pf-row"><label for="pfEmail">E-Mail: *</label><input id="pfEmail" type="email" autocomplete="email" placeholder="E-Mail der Eltern"></div>
+<div class="pf-row"><label for="pfFatherName">Vorname Vater:</label><input id="pfFatherName" placeholder="Vorname Vater (freiwillig)"></div>
+<div class="pf-row"><label for="pfMotherName">Vorname Mutter:</label><input id="pfMotherName" placeholder="Vorname Mutter (freiwillig)"></div>
+<div class="pf-split">
+<div class="pf-row"><label for="pfNationality">Nationalität:</label><input id="pfNationality" placeholder="freiwillig"></div>
+<div class="pf-row"><label for="pfReligion">Religion:</label><input id="pfReligion" placeholder="freiwillig"></div></div>
+</div>
+<aside class="paper-felixbox" aria-hidden="true">
+<p>Bitte nicht beschreiben<br><b>Bemerkungen<br>FELIX</b></p>
+<div class="paper-felixbox-space"></div>
+<p class="paper-felixbox-foot">Club-Karte<br>ausgehändigt ☐<br><small>Eltern pers. angemeldet ☐<br>Kind pers. angemeldet ☐<br>Club-Karte ausgehändigt ☐</small></p>
+</aside>
+</div>
+<div class="paper-rules">
+<span class="paper-read">Bitte lesen ➤</span>
+<ul>
+<li>Ich erlaube meinem Kind, den „FELIX Kids-Club“ zu besuchen.</li>
+<li>Der „FELIX Kids-Club“ übernimmt keinerlei Haftung für mein Kind.</li>
+<li>Ich erkläre mich damit einverstanden, dass gegebenenfalls Bilder meines Kindes veröffentlicht werden (TV, Film, Presse, Internet, Flyer, Broschüren, Bücher etc.). <i>Falls nein: unten nicht ankreuzen.</i></li>
+<li>Ich ermächtige den FELIX Kids-Club, dass die gegebenen Daten im Rahmen der FELIX Kids-Club-Arbeit verwandt werden dürfen.</li>
+<li><b>Den Eltern + Kids entstehen keinerlei Kosten!</b></li>
+<li>Kostenlose Essensausgabe für Kinder, <u>nur mit mitgebrachter und gültiger Clubkarte</u>.</li>
+<li>Es dürfen <span class="paper-red">keine eigenen Getränke</span>, kein eigenes Essen und keine Süßigkeiten in den Club mitgebracht werden!</li>
 </ul>
 <label class="check"><input type="checkbox" id="pfRules"> Ich habe die Regeln gelesen und bin einverstanden. *</label>
 <label class="check"><input type="checkbox" id="pfPhotoPub"> Bilder meines Kindes dürfen ggf. veröffentlicht werden (TV, Film, Presse, Internet, Flyer). Ohne Häkchen: keine Veröffentlichung.</label>
 </div>
-<label>Name der/des Sorgeberechtigten (Unterschrift) *</label><input id="pfSignerName" autocomplete="name" placeholder="Vor- und Nachname">
-<label>✍️ Unterschrift hier zeichnen * (Finger oder Maus)</label>
+<div class="paper-sign">
+<div class="pf-row"><label for="pfSignerName">Solingen, den <span id="pfToday"></span> · Name der/des Sorgeberechtigten *</label><input id="pfSignerName" autocomplete="name" placeholder="Vor- und Nachname"></div>
+<p class="paper-sign-line"><b>✕</b> <span class="paper-sign-hl">Unterschrift</span> eines Erziehungsberechtigten * (Finger oder Maus)</p>
 <canvas id="pfSignature" class="signature-pad" width="900" height="300" aria-label="Unterschrift zeichnen"></canvas>
 <div class="row"><button type="button" id="pfSignatureClear" class="secondary">Unterschrift löschen</button></div>
 <p class="small" id="pfSignatureInfo" aria-live="polite">Noch keine Unterschrift gezeichnet.</p>
+</div>
+<div class="pf-row"><label for="pfIllnesses">Krankheiten / Allergien: <small>ggf. Rückseite benutzen</small></label><textarea id="pfIllnesses" rows="2" placeholder="Wichtig für Essen und Notfall – oder leer lassen"></textarea></div>
+<div class="pf-row"><label for="pfMedication">Medikamente: <small>ggf. Rückseite benutzen</small></label><textarea id="pfMedication" rows="2" placeholder="Medikamente, falls nötig – oder leer lassen"></textarea></div>
+<div class="pf-row"><label for="pfNotes">Bemerkungen / Anregungen: <small>ggf. Rückseite benutzen</small></label><textarea id="pfNotes" rows="2" placeholder="Was das Team wissen sollte"></textarea></div>
+<div class="paper-green">
+<label class="check"><input type="checkbox" id="pfVolunteer"> Besteht Interesse an ehrenamtlicher Mitarbeit im FELIX Kids-Club? Ja ☐ – bitte bei Felix melden</label>
+<label class="check"><input type="checkbox" id="pfDonation"> Ich möchte gerne den FELIX Kids-Club mit einer <b>Spende</b> unterstützen. Vollkommen freiwillig, auch wenn du nicht spendest bist du genau so herzlich willkommen!</label>
+<p class="small">Spenden-Konto: FELIX KIDS-CLUB CHRISTEN IN AKTION PRO SOLINGEN (CIA) E.V. · Stadt-Sparkasse Solingen · IBAN: DE07 3425 0000 0000 2067 06</p>
+</div>
+</div>
 <div class="paper-actions">
 <button type="button" id="pfDownloadBtn" class="purple">⬇️ A4-Blatt herunterladen (PDF)</button>
 <button type="button" id="pfPrintBtn" class="secondary">🖨️ A4-Blatt ausdrucken</button>
@@ -813,5 +845,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR-Scan</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="printCardsView" hidden>Clubkarten drucken</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Fotos & Videos</button><button type="button" data-view="moreView" hidden>Aufgaben & Organisation</button><button type="button" data-view="clubView" hidden>Angebote & Hilfe</button><button type="button" data-view="discoverView" hidden>Freunde & Spiele</button>
 </nav>
-<script src="config.js?v=84"></script><script src="app.js?v=84"></script>
+<script src="config.js?v=85"></script><script src="app.js?v=85"></script>
 </body></html>
