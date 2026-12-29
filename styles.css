@@ -613,3 +613,30 @@ body.dark .reg-hint{color:#cfd8dc;background:#263238}
 .contents-chips{display:flex;flex-wrap:wrap;gap:8px}
 .contents-chip{background:#e0f2f1;color:#263238;border:2px solid #80cbc4;border-radius:999px;padding:8px 14px;font-size:15px;min-height:44px}
 body.dark .contents-chip{background:#2a2a2a;color:#fff;border-color:#555}
+
+/* v58 Papierkram Leitung: grosse Schrift, grosse Buttons */
+.papier-card{font-size:19px;line-height:1.5}
+.papier-big{font-size:20px;line-height:1.5}
+.papier-bigbtn{font-size:20px;padding:16px;width:100%}
+.papier-search{font-size:20px;padding:14px}
+.papier-filters button{font-size:18px;padding:14px}
+.papier-summary{margin:14px 0}
+.papier-progress{height:22px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.papier-progress div{height:100%;background:#16a34a;transition:width .3s}
+.papier-warn{background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:12px;font-size:19px}
+.papier-ok{background:#dcfce7;border:2px solid #16a34a;border-radius:12px;padding:12px;font-size:19px}
+.papier-cat{font-size:24px;margin:22px 0 10px}
+.papier-item{font-size:19px;padding:16px}
+.papier-item input{font-size:18px;padding:12px}
+.papier-check{display:flex;gap:12px;align-items:flex-start;font-size:21px;cursor:pointer}
+.papier-check input{width:30px;height:30px;flex:0 0 auto;margin-top:2px}
+.papier-hint{margin:8px 0}
+.papier-due{font-weight:700}
+.papier-done{opacity:.75}
+@media print{
+ body.print-papier nav,body.print-papier header,body.print-papier .topbar,
+ body.print-papier .papier-filters,body.print-papier #papierSearch,
+ body.print-papier #papierPrintBtn{display:none!important}
+ body.print-papier main section{display:none!important}
+ body.print-papier main section#papierView{display:block!important}
+}
