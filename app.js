@@ -20,7 +20,7 @@ function setSession(s){session=s;try{if(s)localStorage.setItem(SESSION_KEY,JSON.
 /* Alle Mitarbeiter sind ehrenamtlich: keine getrennte Ehrenamt-Rolle.
    "ehrenamt" ist nur noch Alt-Wert alter Konten und wird wie
    "mitarbeiter" behandelt (SQL-Block v27 wandelt ihn um). */
-var ROLE_NAMES={kind:"Kind ab 11",eltern:"Eltern",betreuer:"Betreuer / Wohngruppe",mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in",monika:"Monika · ehrenamtliche Mitarbeiterin Nachhilfe",micha:"Micha · ehrenamtlicher Mitarbeiter Organisation",admin:"Leitung / Admin",ehrenamt:"Ehrenamtliche/r Mitarbeiter/in",praktikant:"Praktikant"};
+var ROLE_NAMES={kind:"Kind ab 11",eltern:"Eltern",betreuer:"Betreuer / Wohngruppe",mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in",monika:"Monika · ehrenamtliche Mitarbeiterin Nachhilfe",micha:"Micha · ehrenamtlicher Mitarbeiter Organisation & Büro",admin:"Leitung / Admin",ehrenamt:"Ehrenamtliche/r Mitarbeiter/in",praktikant:"Praktikant"};
 function roleName(r){return ROLE_NAMES[r]||r||"Nicht eingeloggt";}
 function role(){return profile&&profile.status==="approved"?profile.role:null;}
 function isStaff(){return["mitarbeiter","ehrenamt","monika","micha","admin"].indexOf(role())>=0;}
@@ -63,10 +63,10 @@ function isYvonne(){return (role()==="mitarbeiter"||role()==="ehrenamt")&&profil
 function uid(){return session&&session.user?session.user.id:null;}
 var TEAM_FALLBACK=[
 {display_name:"Felix",team_role:"Leitung",area:"Leitung & Geschenke",responsibilities:"Gesamtleitung; Geschenk bei 30 Stempeln aussuchen",permissions:"Admin/Leitung; Monatsbericht"},
-{display_name:"Sybilla",team_role:"2. Leitung",area:"Leitung",responsibilities:"Vertretung der Leitung; Freigaben",permissions:"Admin/Leitung; Monatsbericht"},
+{display_name:"Sybilla",team_role:"2. Leitung",area:"Leitung, Küche & Kreativbereich",responsibilities:"Vertretung der Leitung; Freigaben; kocht immer; macht viel im Kreativbereich (Malen, Basteln)",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Dustin",team_role:"Co-Leitung",area:"Co-Leitung & App",responsibilities:"Co-Leitung (ehrenamtlicher Mitarbeiter); App einrichten",permissions:"Admin-Rechte (Freigaben); Monatsbericht"},
 {display_name:"Monika",team_role:"Ehrenamtliche Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Ehrenamtliche Mitarbeiterin; Nachhilfe-Bereich zuständig"},
-{display_name:"Micha",team_role:"Ehrenamtlicher Mitarbeiter Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Ehrenamtlicher Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
+{display_name:"Micha",team_role:"Ehrenamtlicher Mitarbeiter Organisation & Büro",area:"Organisation & Büro",responsibilities:"Organisation, Termine und Aufgaben koordinieren; macht viel im Büro (Papierkram)",permissions:"Ehrenamtlicher Mitarbeiter; Organisation/Termine/Aufgaben/Büro zuständig"},
 {display_name:"Yvonne",team_role:"Ehrenamtliche Mitarbeiterin Mädchen-Tag",area:"Mädchen-Tag (Fr 16–18)",responsibilities:"Mädchen-Tag jeden Freitag 16–18 Uhr betreuen und organisieren",permissions:"Ehrenamtliche Mitarbeiterin; Mädchen-Tag zuständig"}];
 var TABLES=["profiles","children","events","registrations","messages","clubcard_stamps","attendance","gift_log","gift_requests","media","team_members","duty_roster","shopping_items","lost_found","documents","polls","poll_votes","staff_tasks","tutoring_bookings","creative_offers","creative_registrations","cooking_plans","lending_items","donations","emergency_alerts","weather_notes","trip_checklist_items","wish_box","consultation_days","consultation_slots","consultation_open_interests","friend_posts","tournaments","tournament_registrations","music_offers","music_registrations","parent_feedback","volunteer_requests","intern_requests","school_cooperations","sponsor_requests","help_badges","cleaning_tasks","repair_requests","first_aid_checks","festivals","child_care_info","reminders","child_private_info"];
 TABLES.forEach(function(t){data[t]=[];});
@@ -320,13 +320,13 @@ var AREA_SEARCH=[
  ["🌍 Sprache","settingsView","language","sprache deutsch englisch tuerkisch arabisch barrierefreiheit grosse schrift dunkel",0],
  ["🔔 Erinnerungen","settingsView","reminderList","erinnerung push benachrichtigung ruhezeit",0],
  ["📲 App installieren","settingsView","installCard","installieren app startbildschirm offline",0],
- ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybilla sybila dustin monika micha yvonne leitung co-leitung",0],
+ ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybilla sybila kreativ malen basteln kueche dustin monika micha buero papierkram organisation yvonne leitung co-leitung",0],
  ["⚙️ Einstellungen","settingsView","","einstellungen mein konto sprache push offline",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
  monika:["Hallo Monika","Nachhilfe-Anfragen stehen vorne. Zuständig: Monika."],
- micha:["Hallo Micha","Organisation, Termine und Aufgaben stehen vorne. Zuständig: Micha."],
+ micha:["Hallo Micha","Organisation, Termine, Aufgaben und Büro/Papierkram stehen vorne. Zuständig: Micha."],
  admin:["Leitung / Co-Leitung","Freigaben, Geschenke, Berichte und Team. Leitung: Felix und Sybilla. Co-Leitung: Dustin."]};
 GREET.mitarbeiter=["Ehrenamtliche/r Mitarbeiter/in","Alle Mitarbeiter im Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Moderation."];
 GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne. Zuständig: Yvonne."];
@@ -618,7 +618,7 @@ function render(){
  applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
  el("roleLabel").textContent=profile?(fixSybilla(profile.display_name)+" · "+(isYvonne()?"Ehrenamtliche Mitarbeiterin · Mädchen-Tag":displayRoleName(profile))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
- el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybilla, Co-Leitung Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
+ el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybilla, Co-Leitung Dustin · Monika Nachhilfe · Micha Organisation & Büro · Sybilla Küche & Kreativ · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
  var g=r?(isYvonne()?GREET.yvonne:isDustin()?["Co-Leitung / ehrenamtlicher Mitarbeiter","Du bist Co-Leitung und ehrenamtlicher Mitarbeiter (keine Leitung) mit Admin-Rechten zum Freigeben. Leitung: Felix und Sybilla."]:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybilla) und Co-Leitung Dustin das Konto frei."];
  el("roleGreeting").textContent=g[0];
  var _pendFriends=isStaff()?data.friend_posts.filter(function(p){return p.status==="pending";}).length:0;
@@ -1569,7 +1569,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=96").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=97").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -3800,7 +3800,7 @@ function helpHtml(){
   betreuer:["Für Betreuer","Du siehst nur zugeordnete Kinder, Abholung und Termine."],
   mitarbeiter:["Für Mitarbeiter","QR-Check-in, Anwesenheit heute, abgeholt/gegangen, Aufgaben und Moderation."],
   monika:["Für Monika","Nachhilfe-Anfragen stehen vorne, du bestätigst oder lehnst ab."],
-  micha:["Für Micha","Organisation, Termine, Aufgaben und Diensttausch-Bestätigung."],
+  micha:["Für Micha","Organisation, Termine, Aufgaben, Büro/Papierkram und Diensttausch-Bestätigung."],
   yvonne:["Für Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr: Termine, QR-Check-in, Mitglieder und Aufgaben stehen vorne."],
   admin:["Für Leitung","Freigaben auf Start, Excel-Export in Einstellungen, Monatsbericht drucken/PDF unter Angebote."],
   ehrenamt:["Für Ehrenamtliche","Aufgaben und Dienstplan nach Freigabe. Diensttausch über Mehr anfragen."],
