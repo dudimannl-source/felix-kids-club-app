@@ -2323,33 +2323,33 @@ function staffVcard(d){
   firstLower==="dustin"?"Co-Leitung/Mitarbeiter":
   (d.staffRole==="Ehrenamtliche/r Mitarbeiter/in"?"Mitarbeiter/in (ehrenamtlich)":
    d.staffRole||"Mitarbeiter/in (ehrenamtlich)");
- /* Nur ausgefuellte Felder in den QR, damit er nicht zu dicht
-    wird. Wichtigste Daten: Name, Organisation, Rolle/Bereich,
-    Telefon, E-Mail, Website, Adresse, kurze Notiz. */
+ /* v52: vCard bewusst schlank, damit der QR nicht zu dicht
+    wird und mit der Handy-Kamera sicher scannt. Zeiten und
+    Adresse stehen auf der Karten-Rueckseite; in den QR kommen
+    nur Name, Club, Rolle, Telefon, E-Mail und App-Link.
+    Sprachen/Erreichbarkeit/Notiz nur, wenn eingetragen. */
  var noteParts=[];
  if(d.languages)noteParts.push("Sprachen: "+d.languages);
  if(d.availability)noteParts.push("Erreichbar: "+d.availability);
  if(d.contactNote)noteParts.push(d.contactNote);
- noteParts.push("Offene Tür Mi/Do 15-18, Mädchen-Tag Fr 16-18");
  var lines=["BEGIN:VCARD","VERSION:3.0",
   "FN:"+vcardEscape(d.fullName||"Felix Kids Club Team"),
   "ORG:Felix Kids Club","TITLE:"+vcardEscape(title)];
- if(d.area)lines.push("ROLE:"+vcardEscape(d.area));
+ if(d.area&&d.area!==title)lines.push("ROLE:"+vcardEscape(d.area));
  if(d.contactMobile)lines.push("TEL;TYPE=CELL:"+vcardEscape(d.contactMobile));
- if(d.contactPhone)lines.push("TEL;TYPE=WORK:"+vcardEscape(d.contactPhone));
- if(d.contactEmail)lines.push("EMAIL;TYPE=PREF:"+vcardEscape(d.contactEmail));
+ if(d.contactPhone&&!samePhoneNumber(d.contactPhone,d.contactMobile))
+  lines.push("TEL;TYPE=WORK:"+vcardEscape(d.contactPhone));
+ if(d.contactEmail)lines.push("EMAIL:"+vcardEscape(d.contactEmail));
  if(d.contactEmail2&&d.contactEmail2!==d.contactEmail)
   lines.push("EMAIL;TYPE=WORK:"+vcardEscape(d.contactEmail2));
  lines.push("URL:"+vcardEscape(normalizeWebsite(d.contactWebsite)));
  var wa=whatsappLink(d.contactWhatsApp);
- if(wa){
-  /* WhatsApp als beschrifteter Link (iOS) plus X-Eintrag;
-     die Nummer selbst steht auch auf der Karten-Rueckseite. */
+ if(wa&&!samePhoneNumber(d.contactWhatsApp,d.contactMobile)){
   lines.push("item1.URL:"+wa,"item1.X-ABLabel:WhatsApp");
  }
- if(d.contactAddress)lines.push("ADR;TYPE=WORK:;;"+vcardEscape(d.contactAddress)+";;;;");
- else lines.push("ADR;TYPE=WORK:;;Breidbacher Tor 9;Solingen;;42651;");
- lines.push("NOTE:"+vcardEscape(noteParts.join(" · ")));
+ if(d.contactAddress)
+  lines.push("ADR;TYPE=WORK:;;"+vcardEscape(d.contactAddress)+";;;;");
+ if(noteParts.length)lines.push("NOTE:"+vcardEscape(noteParts.join(" · ")));
  lines.push("END:VCARD");
  return lines.map(vcardFold).join("\r\n");
 }
@@ -2452,6 +2452,24 @@ function clubcardData(child){
  }
  return d;
 }
+function showQrBig(matrix,d){
+ /* v52: QR gross anzeigen, damit er vom Bildschirm sicher
+    mit einer anderen Handy-Kamera gescannt werden kann. */
+ var old=el("qrBigOverlay");if(old)old.remove();
+ var ov=document.createElement("div");ov.id="qrBigOverlay";
+ ov.setAttribute("style","position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;box-sizing:border-box;text-align:center");
+ var n=matrix.length,quiet=4,cell=Math.max(3,Math.floor(Math.min(window.innerWidth,window.innerHeight)*0.86/(n+quiet*2)));
+ var size=cell*(n+quiet*2);
+ ov.innerHTML='<div style="font-weight:900;font-size:20px;color:#263238">'+esc(d.fullName||"Felix Kids Club")+" · "+esc(d.ownCode||d.childCode||"")+'</div>'+
+  '<canvas width="'+size+'" height="'+size+'" style="width:min(86vw,86vh);height:auto;image-rendering:pixelated;background:#fff" aria-label="QR-Code groß"></canvas>'+
+  '<div style="font-size:15px;color:#455a64">'+esc(d.qrLabel||"")+'<br>Zum Schließen antippen.</div>';
+ document.body.appendChild(ov);
+ var cv=ov.querySelector("canvas"),ctx=cv.getContext("2d");
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#000";
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++)
+  if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+ ov.onclick=function(){ov.remove();};
+}
 function drawQrAusweis(child,boxId,canvasId){
  var box=el(boxId||"ausweisBox");if(!box)return null;
  var d=clubcardData(child);
@@ -2470,8 +2488,8 @@ function drawQrAusweis(child,boxId,canvasId){
   var qrBytes=utf8ByteLen(d.qrPayload),qrVersion=(matrix.length-17)/4;
   d.qrBytes=qrBytes;d.qrVersion=qrVersion;
   if(el("cardContactQrInfo"))el("cardContactQrInfo").textContent=
-   qrVersion>=16?"⚠️ QR-Code ist sehr dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Bitte Angaben kürzen – zuerst Notiz, Sprachen, Erreichbarkeit oder zweite E-Mail – sonst scannt er schlecht, vor allem gedruckt.":
-   qrVersion>=13?"ℹ️ QR-Code ist dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Er geht, aber kürzer scannt besser – unwichtige Felder leer lassen.":
+   qrVersion>=13?"⚠️ QR-Code ist sehr dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Bitte Angaben kürzen – zuerst Notiz, Sprachen, Erreichbarkeit oder zweite E-Mail – sonst scannt er schlecht, vor allem gedruckt.":
+   qrVersion>=10?"ℹ️ QR-Code ist dicht ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Er geht, aber kürzer scannt besser – unwichtige Felder leer lassen.":
    "✅ QR-Code gut scanbar ("+qrBytes+" Zeichen, Stufe "+qrVersion+"). Nur ausgefüllte Felder sind im QR.";
  }
  var photoHtml=d.photo?'<img class="cc-photo" alt="Foto auf der Clubkarte" src="'+d.photo+'">'
@@ -2494,16 +2512,18 @@ function drawQrAusweis(child,boxId,canvasId){
   '<div class="clubcard-side cc-'+d.colorKey+'">'+headHtml(d.backTitle||"Anwesenheit & Stempel")+
   '<div class="cc-body cc-body-back'+((d.type==="mitarbeiter"||d.type==="leitung")?" cc-back-staff":"")+' cc-back-'+clubcardBackDensity(d)+'">'+
   '<div class="cc-qr-box"><canvas id="'+(canvasId||"ausweisCanvas")+'" width="348" height="348" aria-label="QR-Code '+esc(d.qrLabel)+'"></canvas>'+
-  '<div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode))+'</div></div>'+
+  '<div class="cc-qr-hint">QR antippen = groß zum Scannen</div><div class="clubcard-back-code">'+esc(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant"?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode))+'</div></div>'+
   '<div class="cc-back-lines">'+d.backLines.map(function(l){return '<span>'+esc(l)+'</span>';}).join("")+'</div>'+
   '</div></div></div></div>';
  var cv=el(canvasId||"ausweisCanvas"),ctx=cv.getContext("2d"),n=matrix.length,quiet=4;
- var cell=Math.floor(348/(n+quiet*2)),size=cell*(n+quiet*2);
+ var cell=Math.max(2,Math.floor(696/(n+quiet*2))),size=cell*(n+quiet*2);
  cv.width=size;cv.height=size;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111";
  for(var y=0;y<n;y++)for(var x=0;x<n;x++)
   if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
- window._lastClubcard=d;
+ window._lastClubcard=d;window._lastQrMatrix=matrix;window._lastQrLabel=d.qrLabel;
+ cv.style.cursor="zoom-in";cv.title="QR-Code antippen zum Vergrößern";
+ cv.onclick=function(){showQrBig(matrix,d);};
  return d;
 }
 
@@ -2908,8 +2928,8 @@ function bindFeatures(){
   /* Viele Kontaktangaben auf der Rueckseite: QR etwas kleiner,
      damit alles auf die 100x60-mm-Karte passt. */
   var backDensity=clubcardBackDensity(d),backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
-  var qrMm=backStaff?(backDensity==="xdense"?26:backDensity==="dense"?27:backDensity==="compact"?28:29)
-   :(d.backLines.length>7?19:d.backLines.length>5?21:d.backLines.length>3?23:27);
+  var qrMm=backStaff?(backDensity==="xdense"?31:backDensity==="dense"?32:33)
+   :(d.backLines.length>7?24:d.backLines.length>5?27:d.backLines.length>3?30:33);
   var backFontPt=backDensity==="xdense"?7.4:backDensity==="dense"?7.9:backDensity==="compact"?8.4:8.8;
   /* v48: Angaben immer als eine Zeilenliste rechts neben dem QR,
      keine zwei Spalten und keine großen Lücken. */

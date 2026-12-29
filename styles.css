@@ -536,3 +536,25 @@ body.role-kind .wa-chat-top b{font-size:19px}
  .clubcard-front-name{font-size:clamp(19px,5.6vw,25px);margin-bottom:4px}
  .cc-field b{font-size:clamp(12px,3.5vw,16px)}
 }
+
+/* v52 QR-Code größer + antippen zum Vergrößern:
+   Mitarbeiter-vCard war auf dem Handy nur 92-104px groß
+   und damit nicht scanbar. Jetzt deutlich größer. */
+.clubcard-side canvas{width:min(190px,46vw)}
+.cc-back-staff canvas{width:min(186px,44vw)}
+.cc-back-staff.cc-back-compact canvas{width:min(180px,43vw)}
+.cc-back-staff.cc-back-dense canvas{width:min(172px,42vw)}
+.cc-back-staff.cc-back-xdense canvas{width:min(164px,40vw)}
+.cc-qr-hint{font-size:11px;font-weight:700;color:#607d8b;line-height:1.15}
+@media(max-width:560px){
+ /* Kartenhoehe Handy ca. 216px, Rueckseite ca. 148px nutzbar:
+    QR + Hinweis + Code muessen hineinpassen, nichts abgeschnitten.
+    Zum Scannen QR antippen = fast Bildschirmgroesse. */
+ .clubcard-side canvas{width:min(118px,34vw)}
+ .cc-back-staff canvas{width:min(124px,35vw)}
+ .cc-back-staff.cc-back-compact canvas{width:min(122px,34vw)}
+ .cc-back-staff.cc-back-dense canvas{width:min(118px,33vw)}
+ .cc-back-staff.cc-back-xdense canvas{width:min(114px,32vw)}
+ .cc-qr-hint{font-size:9px}
+ .cc-back-staff .cc-back-lines{font-size:10px}
+}
