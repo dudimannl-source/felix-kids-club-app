@@ -284,6 +284,7 @@ var AREA_SEARCH=[
  ["🌈 Freunde & Spiele","discoverView","storyText","spiele geschichten entdecken quiz",0],
  ["📊 Excel-Export","settingsView","exportXlsx","excel export anmeldungen xlsx csv",1],
  ["❓ Hilfe","settingsView","helpGuide","hilfe anleitung erklaerung",0],
+ ["⚖️ Impressum & Datenschutz","settingsView","legalCard","impressum datenschutz dsgvo widerruf loeschung auskunft jugendschutz barrierefreiheit versicherung haftung foerderung sicherheit",0],
  ["📌 Mitteilung","home","pinnedCard","mitteilung wichtig ankuendigung geschlossen",0],
  ["🤒 Abwesenheit melden","membersView","absenceCard","abwesenheit krank verspaetung kommt nicht spaeter",0],
  ["🩹 Vorfallprotokoll","moreView","incidentCard","vorfall unfall protokoll verletzung konflikt",1],
