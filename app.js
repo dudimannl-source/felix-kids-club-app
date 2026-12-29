@@ -2893,7 +2893,7 @@ function renderMyCard(){
  if(el("myCardEditBtn"))el("myCardEditBtn").hidden=(NAV_BY_ROLE[role()]||[]).indexOf("membersView")<0;
 }
 function openMyCard(){showView("myCardView",true,"myCardBox");}
-/* --- Clubkarten drucken v81: nur Leitung/Mitarbeiter ---
+/* --- Clubkarten drucken v82: nur Leitung/Mitarbeiter ---
    Alle fertigen Karten einzeln, sortiert nach Zielgruppen
    (K/E/M/L/B/P) und Codes. Vorder-/Rueckseite je Karte,
    QR auf der Rueckseite, Farben wie in der App. */
@@ -3109,7 +3109,13 @@ function renderPrintCards(){
      '<button type="button" class="purple" data-print-card="'+esc(e.key)+'" data-side="back"'+
      (ready?"":" disabled")+">🖨️ Rückseite drucken</button>"+
      '<button type="button" class="secondary" data-print-card="'+esc(e.key)+'" data-side="both"'+
-     (ready?"":" disabled")+">🖨️ Beide Seiten drucken</button></div></article>";
+     (ready?"":" disabled")+">🖨️ Beide Seiten drucken</button>"+
+     '<button type="button" class="green" data-download-card="'+esc(e.key)+'" data-side="front"'+
+     (ready?"":" disabled")+">⬇️ Vorderseite herunterladen</button>"+
+     '<button type="button" class="purple" data-download-card="'+esc(e.key)+'" data-side="back"'+
+     (ready?"":" disabled")+">⬇️ Rückseite herunterladen</button>"+
+     '<button type="button" class="secondary" data-download-card="'+esc(e.key)+'" data-side="both"'+
+     (ready?"":" disabled")+">⬇️ Beide herunterladen</button></div></article>";
    }).join(""):empty("Noch keine fertige Karte in dieser Zielgruppe."))+"</details>";
  }).join("");
  setHtml(box,html);
@@ -3201,10 +3207,167 @@ function printSavedClubcard(key,side){
   "<script>window.onload=function(){window.print()}<\/script></body></html>");
  w.document.close();
 }
+
+/* Download CR80 85,6x54 mm (0,76-mm-Plastikkarte), 300 dpi PNG / PDF */
+function cardFileName(d,side,ext){
+ var base=((d.ownCode||d.childCode||"Clubkarte")+"-"+(d.fullName||"Felix-Kids-Club"))
+  .replace(/[äÄ]/g,"ae").replace(/[öÖ]/g,"oe").replace(/[üÜ]/g,"ue").replace(/ß/g,"ss")
+  .replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ return base+"-"+(side==="front"?"Vorderseite":side==="back"?"Rueckseite":"Vorder-und-Rueckseite")+"."+ext;
+}
+function loadCardImage(src){
+ return new Promise(function(resolve){
+  if(!src)return resolve(null);
+  var img=new Image();
+  if(/^https?:/.test(src))img.crossOrigin="anonymous";
+  img.onload=function(){resolve(img);};img.onerror=function(){resolve(null);};img.src=src;
+ });
+}
+function rr(ctx,x,y,w,h,r){
+ ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+ ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function fitText(ctx,text,maxW){
+ text=String(text||"");
+ if(ctx.measureText(text).width<=maxW)return text;
+ while(text.length>1&&ctx.measureText(text+"…").width>maxW)text=text.slice(0,-1);
+ return text+"…";
+}
+function wrapText(ctx,text,maxW,maxLines){
+ var words=String(text||"").split(/\s+/),lines=[],line="";
+ words.forEach(function(w){
+  var t=line?line+" "+w:w;
+  if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;
+ });
+ if(line)lines.push(line);
+ if(lines.length>maxLines){lines=lines.slice(0,maxLines);
+  lines[maxLines-1]=fitText(ctx,lines[maxLines-1]+" …",maxW);}
+ return lines;
+}
+async function renderCardCanvas(d,side){
+ var W=1011,H=638,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ var ctx=cv.getContext("2d"),col=d.color;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ ctx.save();rr(ctx,4,4,W-8,H-8,38);ctx.clip();
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ /* Kopf */
+ ctx.fillStyle=col.head;ctx.fillRect(0,0,W,152);
+ var logo=await loadCardImage("felix-logo.png");
+ ctx.fillStyle="#fff";rr(ctx,34,24,202,104,20);ctx.fill();
+ if(logo){var lw=186,lh=lw*logo.height/logo.width;
+  if(lh>92){lh=92;lw=lh*logo.width/logo.height;}
+  ctx.drawImage(logo,34+(202-lw)/2,24+(104-lh)/2,lw,lh);}
+ ctx.fillStyle=col.headFg;ctx.textBaseline="middle";
+ ctx.font="900 43px Arial";ctx.fillText("Felix Kids Club",262,58);
+ ctx.font="700 29px Arial";
+ ctx.fillText(fitText(ctx,side==="front"?d.cardSubtitle:d.backTitle,560),262,108);
+ if(d.ownCode){ctx.font="900 27px Arial";var cw=ctx.measureText(d.ownCode).width+38;
+  ctx.strokeStyle=col.headFg;ctx.lineWidth=5;rr(ctx,W-34-cw,48,cw,56,28);ctx.stroke();
+  ctx.textAlign="center";ctx.fillText(d.ownCode,W-34-cw/2,77);ctx.textAlign="left";}
+ if(side==="front"){
+  ctx.fillStyle="#263238";var y=205;
+  ctx.font="900 52px Arial";
+  wrapText(ctx,d.fullName||"Vorname Nachname",590,2).forEach(function(l){ctx.fillText(l,42,y);y+=58;});
+  if(d.type==="kind"){ctx.font="800 38px Arial";ctx.fillText(fitText(ctx,d.roleLabel,590),42,y+4);y+=54;}
+  (d.frontFields||[]).slice(0,3).forEach(function(f){
+   ctx.fillStyle="#607d8b";ctx.font="700 27px Arial";ctx.fillText(fitText(ctx,f[0],590),42,y+18);
+   ctx.fillStyle="#263238";ctx.font="800 39px Arial";
+   ctx.fillText(fitText(ctx,f[1],590),42,y+58);y+=92;});
+  var px=680,py=190,pw=289,ph=402;
+  ctx.save();rr(ctx,px,py,pw,ph,30);ctx.clip();
+  var photo=await loadCardImage(d.photo);
+  if(photo){var sc=Math.max(pw/photo.width,ph/photo.height),
+    dw=photo.width*sc,dh=photo.height*sc;
+   ctx.drawImage(photo,px+(pw-dw)/2,py+(ph-dh)*0.18,dw,dh);}
+  else{ctx.fillStyle="#eceff1";ctx.fillRect(px,py,pw,ph);
+   ctx.font="150px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":
+    d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋",px+pw/2,py+ph/2+8);
+   ctx.textAlign="left";}
+  ctx.restore();ctx.strokeStyle=col.border;ctx.lineWidth=8;rr(ctx,px,py,pw,ph,30);ctx.stroke();
+ }else{
+  var staff=(d.type==="mitarbeiter"||d.type==="leitung");
+  var matrix=qrMatrix(d.type==="kind"||d.type==="eltern"||d.type==="betreuer"?
+   d.qrPayload.toUpperCase():d.qrPayload,d.qrEc||"M");
+  var qrSize=staff?350:390,qx=staff?48:(W-qrSize)/2,qy=178;
+  ctx.fillStyle="#fff";ctx.fillRect(qx,qy,qrSize,qrSize);
+  if(matrix){var n=matrix.length,cell=qrSize/(n+8);ctx.fillStyle="#111";
+   for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++)
+    if(matrix[yy][xx])ctx.fillRect(qx+(xx+4)*cell,qy+(yy+4)*cell,Math.ceil(cell),Math.ceil(cell));}
+  var backCode=(staff||d.type==="praktikant")?(d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode);
+  ctx.fillStyle="#263238";ctx.font="900 42px Arial";ctx.textAlign="center";
+  ctx.fillText(fitText(ctx,backCode,staff?390:900),qx+qrSize/2,qy+qrSize+42);ctx.textAlign="left";
+  var lines=d.backLines||[],lx=staff?445:70,lw2=staff?525:W-140,
+   fs=lines.length>7?25:lines.length>5?28:32,lh2=fs*1.55,total=0,blocks=[];
+  ctx.font="700 "+fs+"px Arial";
+  lines.forEach(function(l){var b=wrapText(ctx,l,lw2,2);blocks.push(b);total+=b.length*lh2+10;});
+  var ly=staff?Math.max(190,152+(H-152-total)/2+fs/2):565;
+  if(!staff){ctx.textAlign="center";}
+  blocks.forEach(function(b){b.forEach(function(l){
+   ctx.fillText(l,staff?lx:W/2,ly);ly+=lh2;});ly+=10;});
+  ctx.textAlign="left";
+ }
+ ctx.restore();
+ ctx.strokeStyle=col.border;ctx.lineWidth=10;rr(ctx,5,5,W-10,H-10,38);ctx.stroke();
+ return cv;
+}
+function saveBlob(blob,name){
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+function canvasBlob(cv,type){return new Promise(function(r){cv.toBlob(r,type,0.95);});}
+function makeCardPdf(canvases){
+ var enc=new TextEncoder(),parts=[],offsets=[],len=0;
+ function add(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length;}
+ function obj(n,body){offsets[n]=len;add(n+" 0 obj\n");add(body);add("\nendobj\n");}
+ add("%PDF-1.4\n");
+ var n=canvases.length,pageW=242.65,pageH=153.07;
+ var kids=canvases.map(function(_,i){return (4+i*3)+" 0 R";}).join(" ");
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+n+" >>");
+ obj(3,"<< /Title (Felix Kids Club Clubkarte CR80 85.6x54 mm) >>");
+ canvases.forEach(function(cv,i){
+  var page=4+i*3,content=page+1,image=page+2;
+  obj(page,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW+" "+pageH+
+   "] /Resources << /XObject << /Im"+i+" "+image+" 0 R >> >> /Contents "+content+" 0 R >>");
+  var stream="q "+pageW+" 0 0 "+pageH+" 0 0 cm /Im"+i+" Do Q";
+  obj(content,"<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+  var b64=cv.toDataURL("image/jpeg",0.95).split(",")[1],bin=atob(b64),
+   bytes=new Uint8Array(bin.length);
+  for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+  offsets[image]=len;
+  add(image+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+cv.width+
+   " /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 "+
+   "/Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+  add(bytes);add("\nendstream\nendobj\n");
+ });
+ var xref=len,total=4+n*3;
+ add("xref\n0 "+total+"\n0000000000 65535 f \n");
+ for(var k=1;k<total;k++)add(String(offsets[k]).padStart(10,"0")+" 00000 n \n");
+ add("trailer\n<< /Size "+total+" /Root 1 0 R /Info 3 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+ return new Blob(parts,{type:"application/pdf"});
+}
+async function downloadSavedClubcard(key,side){
+ if(!isStaff())return;
+ var d=_printCardData[key];
+ if(!d){renderPrintCards();d=_printCardData[key];}
+ if(!d||!d.qrPayload)return;
+ var fmt=el("printCardsFormat")?el("printCardsFormat").value:"png";
+ var sides=side==="both"?["front","back"]:[side];
+ var canvases=[];
+ for(var i=0;i<sides.length;i++)canvases.push(await renderCardCanvas(d,sides[i]));
+ if(fmt==="pdf"){saveBlob(makeCardPdf(canvases),cardFileName(d,side,"pdf"));return;}
+ for(var j=0;j<canvases.length;j++){
+  saveBlob(await canvasBlob(canvases[j],"image/png"),cardFileName(d,sides[j],"png"));
+  if(j+1<canvases.length)await new Promise(function(r){setTimeout(r,700);});
+ }
+}
 document.addEventListener("click",function(ev){
- var b=ev.target&&ev.target.closest?ev.target.closest("[data-print-card]"):null;
+ var b=ev.target&&ev.target.closest?ev.target.closest("[data-print-card],[data-download-card]"):null;
  if(!b||b.disabled)return;
- printSavedClubcard(b.dataset.printCard,b.dataset.side||"both");
+ if(b.dataset.downloadCard)downloadSavedClubcard(b.dataset.downloadCard,b.dataset.side||"both");
+ else printSavedClubcard(b.dataset.printCard,b.dataset.side||"both");
 });
 
 /* --- Hilfe --- */
