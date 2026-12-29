@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=90"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=90"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=91"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=91"></head>
 <body>
 <a class="skip-link" href="#mainContent">Zum Inhalt springen</a>
 <header>
@@ -498,7 +498,7 @@
 <label>Fundstück</label><input id="lostText" placeholder="z. B. blaue Mütze">
 <label>Wo gefunden</label><input id="lostWhere" placeholder="z. B. Garderobe">
 <button type="button" id="addLost" class="pink">Fundstück eintragen</button></div>
-<div class="card" id="incidentCard"><h2>🩹 Vorfall- & Unfallprotokoll</h2><p class="small">Nur ehrenamtliche Mitarbeiter. Sachlich eintragen: was, wann, wer informiert, was getan. Bei Gefahr 112. Löschen kann nur Leitung/Co-Leitung mit Admin-Rechten.</p><label>Art</label><select id="incidentKind"><option>Unfall / Verletzung</option><option>Streit / Konflikt</option><option>Kinderschutz-Hinweis</option><option>Sachschaden</option><option>Sonstiges</option></select><label>Beschreibung</label><textarea id="incidentText" rows="3" placeholder="Was ist passiert? Wer wurde informiert?"></textarea><button type="button" id="incidentBtn" class="pink">Protokoll speichern</button><p id="incidentInfo" class="small" aria-live="polite"></p><div id="incidentList"></div></div>
+<div class="card" id="incidentCard" data-audience="staff"><h2>🩹 Vorfall- & Unfallprotokoll</h2><p class="small">Nur ehrenamtliche Mitarbeiter. Sachlich eintragen: was, wann, wer informiert, was getan. Bei Gefahr 112. Löschen kann nur Leitung/Co-Leitung mit Admin-Rechten.</p><label>Art</label><select id="incidentKind"><option>Unfall / Verletzung</option><option>Streit / Konflikt</option><option>Kinderschutz-Hinweis</option><option>Sachschaden</option><option>Sonstiges</option></select><label>Beschreibung</label><textarea id="incidentText" rows="3" placeholder="Was ist passiert? Wer wurde informiert?"></textarea><button type="button" id="incidentBtn" class="pink">Protokoll speichern</button><p id="incidentInfo" class="small" aria-live="polite"></p><div id="incidentList"></div></div>
 <div class="card" id="qualCard"><h2>🛡️ Team-Nachweise & Fristen</h2><p class="small">Nur ehrenamtliche Mitarbeiter/Leitung: Führungszeugnis, Erste Hilfe, Kinderschutz- und Hygieneschulung mit Ablaufdatum. Warnung 30 Tage vorher und bei Ablauf.</p><label>Person</label><input id="qualName" placeholder="z. B. Dustin"><label>Nachweis</label><select id="qualKind"><option>Erweitertes Führungszeugnis</option><option>Erste-Hilfe-Kurs</option><option>Kinderschutz-Schulung</option><option>Hygieneschulung</option><option>Sonstiger Nachweis</option></select><label>Gültig bis</label><input id="qualUntil" type="date"><button type="button" id="qualBtn" class="purple">Nachweis speichern</button><p id="qualInfo" class="small" aria-live="polite"></p><div id="qualList"></div></div>
 <div class="card" id="hoursCard"><h2>⏱️ Stunden ehrenamtliche Mitarbeiter & Team</h2><p class="small">Stunden eintragen (ehrenamtliche Mitarbeiter und Praktikanten). Leitung sieht die Summe pro Person, z. B. für Nachweise und Berichte.</p><label>Name</label><input id="hoursName" placeholder="Dein Name"><label>Datum</label><input id="hoursDate" type="date"><label>Stunden</label><input id="hoursAmount" type="number" min="0.25" step="0.25" placeholder="z. B. 3"><label>Tätigkeit</label><input id="hoursWhat" placeholder="z. B. Offene Tür, Mädchen-Tag, Nachhilfe"><button type="button" id="hoursBtn" class="green">Stunden speichern</button><button type="button" id="hoursDownloadBtn" class="purple">⬇️ Stunden-Nachweis herunterladen</button><p id="hoursInfo" class="small" aria-live="polite"></p><div id="hoursList"></div></div>
 <div class="card" id="closeCard"><h2>🌙 Tagesabschluss-Checkliste</h2><p class="small">Nur ehrenamtliche Mitarbeiter: am Ende des Clubtages abhaken und speichern. So geht kein Kind und kein Raum vergessen.</p><div id="closeChecks"></div><label>Notiz (optional)</label><input id="closeNote" placeholder="z. B. Fundstück in Küche gelegt"><button type="button" id="closeBtn" class="purple">Tagesabschluss speichern</button><p id="closeInfo" class="small" aria-live="polite"></p><div id="closeList"></div></div>
@@ -550,7 +550,7 @@
 <h3>Gegenstand hinzufügen (ehrenamtliche Mitarbeiter)</h3><label>Neuer Gegenstand</label><input id="newLendItem" placeholder="z. B. Fußball, Brettspiel, Kamera">
 <button type="button" id="addLendItem" class="secondary">Gegenstand hinzufügen</button></div>
 
-<div class="card"><h2>🗣️ Sprechtag</h2>
+<div class="card" data-audience="eltern betreuer staff"><h2>🗣️ Sprechtag</h2>
 <p class="small">Normaler Sprechtag für Eltern, Kinder und ehrenamtliche Mitarbeiter: entweder mit Terminvergabe in Zeitfenstern oder als offene Tür ohne Termin.</p>
 <label>Dein Name für Buchung / Interesse</label><input id="sprechtagName" placeholder="Name">
 <div id="sprechtagList"></div><p id="sprechtagInfo" class="small" aria-live="polite"></p>
@@ -562,7 +562,7 @@
 <label>Notiz</label><input id="sprechtagNote" placeholder="z. B. Ansprechpartner: Felix und Sybilla">
 <button type="button" id="addSprechtag" class="purple">Sprechtag anlegen</button></div>
 
-<div class="card"><h2>💝 Spenden – freiwillig</h2>
+<div class="card" data-audience="eltern staff"><h2>💝 Spenden – freiwillig</h2>
 <p class="gift">Alles im Felix Kids Club ist kostenlos. Wir bezahlen alles aus Spenden. Wer möchte, darf freiwillig spenden – niemand muss.</p>
 <p class="small">Keine Bezahlpflicht für Kinder oder Eltern. Geld- oder Sachspenden sind freiwillig und anonym möglich. In dieser App gibt es keine echte Zahlungsabwicklung – Einträge sind nur eine Übersicht, keine Zahlung.</p>
 <div class="event"><h3>🏦 Spendenkonto</h3>
@@ -602,7 +602,7 @@
 <h3>Freigegebene Wünsche</h3><div id="wishList"></div>
 <h3>Wunsch-Moderation</h3><div id="wishModeration"></div></div>
 
-<div class="card"><h2>📊 Monatsbericht für Felix, Sybilla & Dustin</h2>
+<div class="card" data-audience="admin"><h2>📊 Monatsbericht für Felix, Sybilla & Dustin</h2>
 <p class="small">Empfänger: <b>Felix (Leitung), Sybilla (2. Leitung) und Dustin (Co-Leitung, ehrenamtlicher Mitarbeiter)</b>. Nur Leitung und Co-Leitung. Bericht aus den Clubdaten.</p>
 <label>Monat</label><input id="reportMonth" type="month">
 <div id="monthlyReport"></div>
@@ -800,7 +800,7 @@
 <label class="sr">Bewertung</label><select id="feedbackRating" hidden><option>⭐⭐⭐⭐⭐ sehr gut</option><option>⭐⭐⭐⭐ gut</option><option>⭐⭐⭐ okay</option><option>⭐⭐ verbessern</option><option>⭐ nicht gut</option></select>
 <button type="button" id="feedbackBtn" class="green" style="width:100%;font-size:18px;padding:16px">💬 Feedback senden</button><p id="feedbackInfo" class="small" aria-live="polite"></p><h3 id="feedbackListTitle">Feedback lesen (nur Team)</h3><div id="feedbackList"></div></div>
 
-<div class="card"><h2>🙋 Ehrenamtliche Mitarbeiter suchen</h2>
+<div class="card" data-audience="eltern betreuer staff praktikant"><h2>🙋 Ehrenamtliche Mitarbeiter suchen</h2>
 <p>Wir suchen ehrenamtliche Mitarbeiterinnen und Mitarbeiter für Nachhilfe, Küche, Sport, Kreativangebote und Ausflüge. Alle Mitarbeiter im Club sind ehrenamtlich. Alles freiwillig und nach Kennenlernen.</p>
 <div id="volunteerTasks"></div>
 <h3>Interesse melden</h3><label>Name</label><input id="volunteerName" placeholder="Dein Name">
@@ -811,17 +811,17 @@
 <button type="button" id="volunteerBtn" class="purple">Interesse melden</button><p id="volunteerInfo" class="small"></p>
 <h3>Anfragen prüfen (nur Leitung/ehrenamtliche Mitarbeiter)</h3><div id="volunteerList"></div></div>
 
-<div class="card"><h2>🎓 Praktikanten-Bereich</h2><p>Infos für Praktikum in Kinderpflege/Erziehung: Kennenlernen, Aufgaben, Reflexion und Ansprechpartner Felix (Leitung), Sybilla (2. Leitung) und Dustin (Co-Leitung, ehrenamtlicher Mitarbeiter).</p>
+<div class="card" data-audience="staff praktikant"><h2>🎓 Praktikanten-Bereich</h2><p>Infos für Praktikum in Kinderpflege/Erziehung: Kennenlernen, Aufgaben, Reflexion und Ansprechpartner Felix (Leitung), Sybilla (2. Leitung) und Dustin (Co-Leitung, ehrenamtlicher Mitarbeiter).</p>
 <label>Name</label><input id="internName" placeholder="Dein Name"><label>Schule / Ausbildung</label><input id="internSchool" placeholder="Schule / Klasse">
 <label>Zeitraum</label><input id="internPeriod" placeholder="z. B. 2 Wochen im Januar">
 <button type="button" id="internBtn" class="green">Praktikum anfragen</button><p id="internInfo" class="small"></p><div id="internList"></div></div>
 
-<div class="card"><h2>🏫 Schulkooperationen</h2><div id="schoolList"></div>
+<div class="card" data-audience="staff"><h2>🏫 Schulkooperationen</h2><div id="schoolList"></div>
 <label>Schule / Einrichtung</label><input id="schoolName" placeholder="Name der Schule">
 <label>Anliegen</label><input id="schoolTopic" placeholder="z. B. Besuch, Projekt, Nachhilfe">
 <button type="button" id="schoolBtn" class="secondary">Kooperation anfragen</button><p id="schoolInfo" class="small"></p></div>
 
-<div class="card"><h2>🤝 Sponsoren</h2>
+<div class="card" data-audience="staff"><h2>🤝 Sponsoren</h2>
 <p class="gift">Alles im Felix Kids Club ist kostenlos. Wir bezahlen alles aus Spenden. Wer möchte, darf freiwillig spenden – niemand muss.</p>
 <p>Sponsoren können Essen, Material, Ausflüge, Geschenke für die Clubkarte und Feste unterstützen. Keine echte Zahlungsabwicklung in dieser App.</p>
 <div id="sponsorList"></div>
@@ -829,15 +829,15 @@
 <label>Unterstützung</label><select id="sponsorGoal"><option>Essen</option><option>Material</option><option>Ausflüge</option><option>Geschenke Clubkarte</option><option>Feste</option><option>Sonstiges</option></select>
 <button type="button" id="sponsorBtn" class="pink">Sponsor-Interesse melden</button><p id="sponsorInfo" class="small"></p></div>
 
-<div class="card"><h2>🏅 Belohnungs-Abzeichen für Helfen</h2><p class="small">Ehrenamtliche Mitarbeiter können Kindern für Helfen, Aufräumen, Fairness und Freundlichkeit Abzeichen geben.</p>
+<div class="card" data-audience="kind staff"><h2>🏅 Belohnungs-Abzeichen für Helfen</h2><p class="small">Ehrenamtliche Mitarbeiter können Kindern für Helfen, Aufräumen, Fairness und Freundlichkeit Abzeichen geben.</p>
 <label>Kind</label><select id="helpChild"></select><label>Abzeichen</label><select id="helpBadge"><option>🤝 Helfer</option><option>🧹 Aufräum-Star</option><option>💛 Freundlich</option><option>⚖️ Fair Play</option><option>🎨 Kreativ</option></select>
 <button type="button" id="helpBadgeBtn" class="green">Abzeichen geben</button><p id="helpInfo" class="small"></p><div id="helpBadgeList"></div></div>
 
-<div class="card"><h2>🧹 Putz- & Aufräumplan</h2><div id="cleaningList"></div><label>Neue Aufgabe</label><input id="cleaningText" placeholder="z. B. Küche aufräumen"><button type="button" id="addCleaning" class="secondary">Aufgabe hinzufügen</button></div>
+<div class="card" data-audience="staff praktikant"><h2>🧹 Putz- & Aufräumplan</h2><div id="cleaningList"></div><label>Neue Aufgabe</label><input id="cleaningText" placeholder="z. B. Küche aufräumen"><button type="button" id="addCleaning" class="secondary">Aufgabe hinzufügen</button></div>
 
-<div class="card"><h2>🔧 Reparaturliste</h2><div id="repairList"></div><label>Was ist kaputt?</label><input id="repairText" placeholder="z. B. Kicker-Griff locker"><button type="button" id="addRepair" class="pink">Reparatur melden</button><p id="repairInfo" class="small"></p></div>
+<div class="card" data-audience="staff praktikant"><h2>🔧 Reparaturliste</h2><div id="repairList"></div><label>Was ist kaputt?</label><input id="repairText" placeholder="z. B. Kicker-Griff locker"><button type="button" id="addRepair" class="pink">Reparatur melden</button><p id="repairInfo" class="small"></p></div>
 
-<div class="card"><h2>⛑️ Erste-Hilfe-Checkliste</h2><p><b>Bei Gefahr immer 112 anrufen.</b></p><div id="firstAidList"></div></div>
+<div class="card" data-audience="eltern betreuer staff praktikant"><h2>⛑️ Erste-Hilfe-Checkliste</h2><p><b>Bei Gefahr immer 112 anrufen.</b></p><div id="firstAidList"></div></div>
 
 <div class="card"><h2>🎉 Jahreskalender Feste</h2><div id="festivalList"></div>
 <h3>Fest hinzufügen (ehrenamtliche Mitarbeiter)</h3><label>Fest</label><input id="festivalTitle" placeholder="z. B. Sommerfest"><label>Datum</label><input id="festivalWhen" placeholder="z. B. 12.07.2027">
@@ -853,7 +853,7 @@
 <label class="check"><input type="checkbox" id="easyToggle"> Leichte Sprache (kurze Sätze, große Buttons)</label>
 <label>Ruhezeit für Erinnerungen (keine Benachrichtigung)</label><div class="row"><input id="quietFrom" type="time" value="21:00" aria-label="Ruhezeit von"><input id="quietTo" type="time" value="07:00" aria-label="Ruhezeit bis"></div>
 <p class="small">Haupttexte werden übersetzt. Arabisch wird rechts-nach-links angezeigt.</p></div>
-<div class="card"><h2>💾 Export (nur Leitung/ehrenamtliche Mitarbeiter)</h2><p class="small">Export der Clubdaten, die deine Rolle sehen darf.</p><div class="row"><button type="button" id="exportJson" class="purple">JSON exportieren (Leitung)</button><button type="button" id="exportCsv" class="secondary">Mitglieder CSV (ehrenamtliche Mitarbeiter)</button><button type="button" id="exportXlsx" class="green">📊 Anmeldungen als Excel (.xlsx, Leitung)</button><button type="button" id="exportCsvAll" class="secondary">Anmeldungen als CSV für Excel (Leitung)</button></div><p id="backupInfo" class="small" aria-live="polite"></p></div>
+<div class="card" data-audience="admin"><h2>💾 Export (nur Leitung/Co-Leitung)</h2><p class="small">Export der Clubdaten, die deine Rolle sehen darf.</p><div class="row"><button type="button" id="exportJson" class="purple">JSON exportieren (Leitung)</button><button type="button" id="exportCsv" class="secondary">Mitglieder CSV (ehrenamtliche Mitarbeiter)</button><button type="button" id="exportXlsx" class="green">📊 Anmeldungen als Excel (.xlsx, Leitung)</button><button type="button" id="exportCsvAll" class="secondary">Anmeldungen als CSV für Excel (Leitung)</button></div><p id="backupInfo" class="small" aria-live="polite"></p></div>
 <div class="card"><h2>🔔 Push-Benachrichtigungen</h2>
 <p class="small">Benachrichtigungen für wichtige Mitteilungen des Felix Kids Club erlauben.</p>
 <label class="check"><input type="checkbox" id="pushToggle"> Push gewünscht</label>
@@ -904,5 +904,5 @@
 <nav id="bottomNav" aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="nav-item nav-c-orange active" aria-label="Start öffnen"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Start</span></button><button type="button" data-view="eventsView" class="nav-item nav-c-blue" aria-label="Termine öffnen"><span class="nav-icon" aria-hidden="true">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="cardView" class="nav-item nav-c-yellow nav-center" aria-label="Stempel öffnen"><span class="nav-icon" aria-hidden="true">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-item nav-c-pink" aria-label="Chat öffnen"><span class="nav-icon" aria-hidden="true">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-item nav-c-grey" aria-label="Einstellungen öffnen"><span class="nav-icon" aria-hidden="true">⚙️</span><span class="nav-label">Einstellungen</span></button>
 </nav>
-<script src="config.js?v=90"></script><script src="app.js?v=90"></script>
+<script src="config.js?v=91"></script><script src="app.js?v=91"></script>
 </body></html>
