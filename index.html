@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=73"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=73"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=75"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=75"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -8,7 +8,7 @@
 <p><span data-i18n="role">Rolle</span>: <b id="roleLabel">Nicht eingeloggt</b> · Leitung: Felix, Sybilla · Co-Leitung: Dustin</p>
 <label class="search-label" for="globalSearch">🔎 <span data-i18n="search">Suche</span></label>
 <input id="globalSearch" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Suchen: Kind, Termin, Freigaben, Aufgabe …">
-<div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App installieren</button></p></div>
+<div id="searchChips" class="search-chips" aria-label="Schnell suchen"><button type="button" class="search-chip" data-search="essen">🍽️ Essen</button><button type="button" class="search-chip" data-search="clubkarte">🪪 Clubkarte</button><button type="button" class="search-chip" data-search="termine">📅 Termine</button><button type="button" class="search-chip" data-search="feedback">💬 Feedback</button><button type="button" class="search-chip" data-search="hilfe">❓ Hilfe</button></div><div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App installieren</button></p></div>
 </header>
 <div id="topNav" role="navigation" aria-label="Zurück und Start">
 <button type="button" id="backBtn" aria-label="Zurück zur vorigen Ansicht">⬅️ Zurück</button>
@@ -146,12 +146,46 @@
 <section id="home">
 <div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><details id="pinnedForm" class="more-tiles"><summary>➕ Neue Mitteilung (nur ehrenamtliche Mitarbeiter)</summary><label>Mitteilungstext</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></details></div>
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
-<details class="more-tiles"><summary>🧭 Alle Bereiche – Überblick</summary><div id="allAreas" class="area-grid"></div></details></div>
+<details class="more-tiles" open><summary>🧭 Alle Bereiche – Überblick (antippen öffnet)</summary><p class="small">Alles an einem Ort, in Gruppen sortiert. Unten in der Leiste sind nur die 5 wichtigsten Punkte.</p><div id="allAreas" class="area-grid"></div></details></div>
 <div class="card" id="myCardHomeCard" hidden><h2>🪪 Meine Clubkarte</h2><p class="small" id="myCardHomeInfo">Deine eigene Clubkarte – länglich, mit großem Logo und Foto rechts.</p><button type="button" id="myCardHomeBtn" class="purple my-card-btn">🪪 Meine Clubkarte anzeigen</button></div>
 <div class="card food-home" id="foodHomeCard"><h2>🍽️ Was gibt es zu essen?</h2><p class="kitchen-hours">👩‍🍳 <b>Sybilla kocht</b> · Küche meistens <b>15:00–17:00 Uhr</b> geöffnet</p><div id="homeFood"></div><button type="button" class="green" data-goto="clubView" data-anchor="cookingCard" style="width:100%;font-size:17px;padding:14px">🍽️ Essensplan ansehen</button></div>
 <div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
 <h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
 <h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
+<div class="card" id="targetCard"><h2>🎯 Für deine Zielgruppe</h2>
+<p class="small">Du siehst nur deinen eigenen Bereich. Nur das Team liest gesendete Nachrichten. Bitte keine Adresse, Telefonnummer, Schule, Links oder Passwörter schreiben.</p>
+<details class="target-group" data-target="kind"><summary>🧒 Kinder ab 11: Hilfe holen & Kummerkasten</summary>
+<p><b>Du bist nicht allein.</b> Wenn dir etwas Angst macht oder du dich nicht wohl fühlst:</p>
+<ul><li>Sprich mit einer Vertrauensperson im Club, z. B. Felix, Sybilla oder Dustin.</li>
+<li><b>Nummer gegen Kummer: 116 111</b> – kostenlos und anonym.</li>
+<li>Bei Gefahr: <b>110</b> Polizei oder <b>112</b> Notruf.</li></ul>
+<label>Wie fühlst du dich heute?</label><select id="moodSelect"><option>😊 Gut</option><option>😐 Geht so</option><option>😢 Nicht gut</option><option>😟 Ich brauche Hilfe</option></select>
+<label>Was möchtest du dem Team sagen?</label><textarea id="helpText" rows="3" maxlength="500" placeholder="Schreib es einfach so, wie du es sagen würdest."></textarea>
+<button type="button" class="green target-send" data-rating="Hilfe" data-text="helpText" data-extra="moodSelect" data-info="helpInfo74">💌 An das Team senden</button><p id="helpInfo74" class="small" aria-live="polite"></p></details>
+<details class="target-group" data-target="eltern"><summary>👨‍👩‍👧 Eltern: Tagesrückblick & Bringliste</summary>
+<p class="small">Kurz fragen, wie der Tag war, oder eine Änderung melden. Nur Ihr eigenes Kind angeben, keine fremden Kinder.</p>
+<label>Anliegen</label><select id="parentKind"><option>Tagesrückblick wünschen</option><option>Abholung ändert sich</option><option>Etwas mitbringen / vergessen</option><option>Allergie oder Medikament ändert sich</option></select>
+<label>Nachricht an das Team</label><textarea id="parentText" rows="3" maxlength="500" placeholder="z. B. Bitte kurz sagen, ob mein Kind gegessen hat."></textarea>
+<button type="button" class="green target-send" data-rating="Eltern" data-text="parentText" data-extra="parentKind" data-info="parentInfo">Senden</button><p id="parentInfo" class="small" aria-live="polite"></p>
+<p class="small">🎒 Bringliste: Clubkarte, wetterfeste Kleidung, Hausschuhe falls nötig. Keine eigenen Getränke, Essen oder Süßigkeiten – Essen gibt es kostenlos im Club.</p></details>
+<details class="target-group" data-target="betreuer"><summary>🏠 Betreuer / Wohngruppen: Übergabe</summary>
+<p class="small">Übergabe nur für zugeordnete Kinder. Keine Diagnosen oder geheimen Details schreiben.</p>
+<label>Art</label><select id="handoverKind"><option>Kind kommt / kommt nicht</option><option>Abholung / Begleitung</option><option>Stimmung / wichtiger Hinweis</option><option>Medikament / Allergie beachten</option></select>
+<label>Übergabe-Notiz</label><textarea id="handoverText" rows="3" maxlength="500" placeholder="Kurz und sachlich, nur was das Team heute wissen muss."></textarea>
+<button type="button" class="green target-send" data-rating="Übergabe" data-text="handoverText" data-extra="handoverKind" data-info="handoverInfo">Übergabe senden</button><p id="handoverInfo" class="small" aria-live="polite"></p></details>
+<details class="target-group" data-target="mitarbeiter"><summary>🙋 Mitarbeiter: Einarbeitung & Verfügbarkeit</summary>
+<p class="small">Einarbeitung: Ansprechperson kennen, Räume kennen, Kinderschutz, Datenschutz, Notfall, Allergien, QR/Stempel, Tagesabschluss. Bei Unsicherheit Leitung fragen.</p>
+<label>Ich kann helfen</label><select id="availKind"><option>Mittwoch 15–18 Uhr</option><option>Donnerstag 15–18 Uhr</option><option>Freitag 16–18 Uhr Mädchen-Tag</option><option>Offene Schicht übernehmen</option><option>Ich kann nicht / brauche Vertretung</option></select>
+<label>Notiz</label><textarea id="availText" rows="2" maxlength="400" placeholder="z. B. Küche, Nachhilfe, Sport oder Kreativ"></textarea>
+<button type="button" class="green target-send" data-rating="Verfügbarkeit" data-text="availText" data-extra="availKind" data-info="availInfo">Verfügbarkeit senden</button><p id="availInfo" class="small" aria-live="polite"></p></details>
+<details class="target-group" data-target="leitung"><summary>⭐ Leitung Felix, Sybilla & Co-Leitung Dustin</summary>
+<div id="leadershipOverview"></div>
+<p class="small">Offen klären: Vereinsregister, Löschfristen, Versicherung, Führungszeugnis-Regel, Backup/2FA, Fotoerlaubnis endgültig. Neue Registrierungen und Feedback werden stündlich geprüft.</p></details>
+<details class="target-group" data-target="praktikant"><summary>🎓 Praktikanten: Ziele & Lerntagebuch</summary>
+<p class="small">Ziele: beobachten, mithelfen, Kinderrechte achten, keine Kinderdaten privat speichern, Reflexion mit Anleitung besprechen.</p>
+<label>Heute gelernt / beobachtet</label><textarea id="diaryText" rows="3" maxlength="600" placeholder="Ohne Kindernamen schreiben: Was war gut? Was war schwer? Was frage ich meine Anleitung?"></textarea>
+<button type="button" class="green target-send" data-rating="Lerntagebuch" data-text="diaryText" data-info="diaryInfo">Lerntagebuch senden</button><p id="diaryInfo" class="small" aria-live="polite"></p></details>
+<div id="targetList"></div></div>
 <div class="card" id="feedbackHomeCard"><h2>💬 Feedback für alle</h2><p class="small" id="feedbackHomeText">Kinder ab 11, Eltern, Betreuer, ehrenamtliche Mitarbeiter, Leitung und Praktikanten können Feedback geben. Das Team liest es.</p><button type="button" class="green" data-goto="discoverView" data-anchor="feedbackCard" style="width:100%;font-size:18px;padding:16px">💬 Feedback geben</button></div>
 <div class="card" id="authCard"><h2 id="authTitle">👤 Mein Konto</h2><p id="supaStatus" class="small" aria-live="polite"></p>
 <p id="sessionInfo" aria-live="polite"></p>
@@ -689,5 +723,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR-Scan</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Fotos & Videos</button><button type="button" data-view="moreView" hidden>Aufgaben & Organisation</button><button type="button" data-view="clubView" hidden>Angebote & Hilfe</button><button type="button" data-view="discoverView" hidden>Freunde & Spiele</button>
 </nav>
-<script src="config.js?v=73"></script><script src="app.js?v=73"></script>
+<script src="config.js?v=75"></script><script src="app.js?v=75"></script>
 </body></html>

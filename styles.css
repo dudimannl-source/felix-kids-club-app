@@ -646,3 +646,14 @@ body.dark .food-part-main,body.dark .food-part-salad,body.dark .food-part-desser
    keine weisse Button-Schrift auf hellen Kartenflaechen bekommen
    (Ehrenamtliche Mitarbeiter = orange Karte war weiss auf hellorange). */
 button.guest-info,button.guest-info b,button.guest-info small,button.guest-info em{color:#263238!important}
+.target-group{border:1px solid #ddd;border-radius:14px;padding:12px;margin:10px 0;background:#fff}.target-group summary{font-weight:700;font-size:17px;cursor:pointer;padding:6px 0}.target-group button{width:100%;padding:13px;font-size:16px;margin-top:8px}
+
+/* v75 Sortierung: Suche, Gruppen, Überblick */
+.search-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.search-chip{min-height:44px;padding:10px 14px;border-radius:999px;font-size:16px}
+.area-group{margin:18px 0 8px;font-size:19px}
+.area-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.area-btn{min-height:64px;text-align:left;padding:12px}
+.area-btn small{display:block;margin-top:4px;opacity:.85}
+.target-group[hidden]{display:none}
+@media(max-width:420px){.area-grid{grid-template-columns:1fr 1fr}}
