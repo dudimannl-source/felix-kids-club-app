@@ -314,23 +314,31 @@ function scrollToAnchor(anchorId){
 /* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
    oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
    noetig, um wieder auf die Startseite zu kommen. */
-var VIEW_TITLES={home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🧑‍🤝‍🧑 Freunde / Entdecken",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
-var currentViewId="home",navStack=[];
+var VIEW_TITLES={welcomeView:"👋 Willkommen",loginView:"🔐 Einloggen",registerView:"✍️ Registrieren",waitingView:"⏳ Freigabe",home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🧑‍🤝‍🧑 Freunde / Entdecken",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
+var currentViewId="welcomeView",navStack=[],_justRegistered=false;
+function isApproved(){return !!(profile&&profile.status==="approved");}
+function guestHomeId(){return isApproved()?"home":(session||_justRegistered?"waitingView":"welcomeView");}
 function updateTopNav(){
  var t=el("currentViewTitle");if(t)t.textContent=VIEW_TITLES[currentViewId]||"Felix Kids Club";
- var hb=el("homeBtn");if(hb)hb.classList.toggle("active",currentViewId==="home");
+ var hb=el("homeBtn");if(hb)hb.classList.toggle("active",currentViewId===guestHomeId());
 }
 function goBack(){
  var prev=navStack.pop();
  if(prev&&prev!==currentViewId){showView(prev,true,null,{back:true});return;}
- if(currentViewId!=="home"){showView("home",true,null,{back:true});return;}
+ var h=guestHomeId();
+ if(currentViewId!==h){showView(h,true,null,{back:true});return;}
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
-function goHome(){showView("home",true,null,{back:true});navStack=[];updateTopNav();}
+function goHome(){showView(guestHomeId(),true,null,{back:true});navStack=[];updateTopNav();}
 function showView(id,scroll,anchorId,opts){
  opts=opts||{};
+ /* Klare Seiten: vor Login nur Willkommen/Login/Registrieren,
+    wartend nur Warteseite, freigegeben normale App. */
+ if(isApproved()){if(["welcomeView","loginView","registerView","waitingView"].indexOf(id)>=0)id="home";}
+ else if(session||_justRegistered){id="waitingView";}
+ else if(["welcomeView","loginView","registerView"].indexOf(id)<0)id="welcomeView";
  var allowed=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
- if(allowed.indexOf(id)<0)id="home";
+ if(isApproved()&&allowed.indexOf(id)<0)id="home";
  if(id!=="qrView"&&qrStream)stopQr();
  var cur=document.querySelector("main section.active");
  var changed=!cur||cur.id!==id;
@@ -413,40 +421,44 @@ function render(){
   var groups=[["⭐ Wichtig",["myCardView","eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView","discoverView"]],["🎨 Angebote",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
   setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
+ var _nav=document.querySelector("nav");if(_nav)_nav.hidden=!isApproved();
+ ["globalSearch","searchResults"].forEach(function(i){if(el(i))el(i).hidden=!isApproved();});
+ var _sl=document.querySelector(".search-label");if(_sl)_sl.hidden=!isApproved();
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Die App ist gerade nicht verfügbar.":
   (session?("☁️ Eingeloggt: "+(session.user&&session.user.email||"")+" · Profil: "+(profile?profile.status+" · "+displayRoleName(profile):"nicht gefunden – Leitung fragen")):"☁️ Felix Kids Club App bereit. Bitte einloggen oder registrieren.");
  setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+") · Status: <b>"+esc({approved:"freigegeben",pending:"wartet auf Freigabe",rejected:"abgelehnt/gesperrt"}[profile.status]||profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+(!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
- /* Vor Login/Freigabe: schoene Info-Startseite, keine internen Daten. */
- if(el("guestWelcome"))el("guestWelcome").hidden=approved;
+ /* Klare Seiten v55: Willkommen/Login/Registrieren/Warten getrennt,
+    normale Startseite erst nach Freigabe, keine Formulare auf Start. */
  if(el("roleHomeCard"))el("roleHomeCard").hidden=!approved;
+ if(el("pinnedCard"))el("pinnedCard").hidden=!approved;
+ if(el("feedbackHomeCard"))el("feedbackHomeCard").hidden=!approved;
  if(el("todayCard"))el("todayCard").hidden=!approved;
  document.querySelectorAll(".home-more").forEach(function(n){n.hidden=!approved;});
- el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
- el("authIntro").hidden=loggedIn;
+ el("authTitle").textContent="👤 Mein Konto";
  el("supaStatus").hidden=approved;
  el("authCard").classList.toggle("account-compact",approved);
  /* Mein Konto (inkl. Konten & Freigaben) steht in den Einstellungen.
     Nur solange nicht eingeloggt/nicht freigegeben bleibt die Karte auf
     Start, damit Login/Registrierung und Wartestatus sichtbar sind. */
- var authCardEl=el("authCard"),settingsSec=el("settingsView"),homeSec=el("home");
- if(authCardEl&&settingsSec&&homeSec){
-  if(approved){if(authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);}
-  else if(authCardEl.parentNode!==homeSec){var rh=el("roleHomeCard");homeSec.insertBefore(authCardEl,rh?rh.nextSibling:null);}
- }
+ var authCardEl=el("authCard"),settingsSec=el("settingsView");
+ if(authCardEl&&settingsSec&&authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);
  if(el("myCardHomeCard"))el("myCardHomeCard").hidden=!approved;
  if(el("myCardAccountRow"))el("myCardAccountRow").hidden=!approved;
  if(approved&&el("myCardHomeInfo"))el("myCardHomeInfo").innerHTML="Deine eigene Clubkarte"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+" – länglich, mit großem Logo und Foto rechts. Einfach antippen.";
- el("authForms").hidden=loggedIn;
  el("logoutRow").hidden=!loggedIn;
  el("accountsSection").hidden=!approved||!isStaff();
  var waiting=el("authWaiting");
- waiting.hidden=!loggedIn||approved;
- waiting.innerHTML=!loggedIn||approved?"":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren.");
+ waiting.innerHTML=approved?"":(_justRegistered&&!loggedIn?"<b>Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken</b> (auch Spam-Ordner prüfen). Danach einloggen – dein Konto wartet dann auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren."));
+ if(el("waitingSession"))el("waitingSession").innerHTML=profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+")"+(profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")):"";
+ if(el("waitingLoginBtn"))el("waitingLoginBtn").hidden=loggedIn;
+ if(el("logoutBtnWaiting"))el("logoutBtnWaiting").hidden=!loggedIn;
  if(loggedIn){el("loginPassword").value="";el("regPassword").value="";el("regPassword2").value="";}
+ var _want=approved?((["welcomeView","loginView","registerView","waitingView"].indexOf(currentViewId)>=0)?"home":currentViewId):((loggedIn||_justRegistered)?"waitingView":((["welcomeView","loginView","registerView"].indexOf(currentViewId)>=0)?currentViewId:"welcomeView"));
+ if(_want!==currentViewId){navStack=[];showView(_want,false,null,{back:true});}
  var active=document.querySelector("main section.active");
- renderSection(active?active.id:"home");
+ renderSection(active?active.id:"welcomeView");
  if(main)requestAnimationFrame(function(){main.style.minHeight="";});
  if(focusId){var n=el(focusId);if(n&&document.activeElement!==n){try{n.focus({preventScroll:true});if(selStart!=null&&n.setSelectionRange)n.setSelectionRange(selStart,selEnd);}catch(e){}}}
 }
@@ -864,8 +876,8 @@ function download(name,content,type){
  a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 function needApproved(infoId){
- if(!session){if(infoId)el(infoId).textContent="Bitte zuerst einloggen.";showView("home");return false;}
- if(!profile||profile.status!=="approved"){if(infoId)el(infoId).textContent="Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.";showView("home");return false;}
+ if(!session){if(infoId)el(infoId).textContent="Bitte zuerst einloggen.";goHome();return false;}
+ if(!profile||profile.status!=="approved"){if(infoId)el(infoId).textContent="Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.";goHome();return false;}
  return true;
 }
 function doInsert(table,row,infoId,okText){
@@ -881,7 +893,7 @@ function doUpdate(table,id,patch,infoId,okText,key){
 
 /* ---------- Supabase Auth: echtes Anmelden ---------- */
 function validEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||"");}
-function authInfo(t){el("authInfo").textContent=t;}
+function authInfo(t){document.querySelectorAll("[data-auth-info]").forEach(function(n){n.textContent=t;});}
 
 /* --- Clubkarten-Foto (freiwillig, v49) ---
    Erwachsene (Eltern, ehrenamtliche Mitarbeiter, Leitung, Betreuer,
@@ -1011,8 +1023,8 @@ function register(){
   card_photo_consent_at:regPhotoData&&photoConsent?new Date().toISOString():null}}})
  .then(function(res){
   if(regPhotoData&&photoConsent)saveLocalCardPhoto("profile:"+email.toLowerCase(),regPhotoData);
-  if(res&&res.access_token){setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.");return loadProfile();}
-  authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach hier einloggen. "+"Dein automatisch vergebener Clubkarten-Code steht dann unter „Mein Konto“. "+"Dein Konto wartet dann auf Freigabe durch die Leitung.");
+  if(res&&res.access_token){_justRegistered=true;setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.");return loadProfile();}
+  _justRegistered=true;render();authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach einloggen. Dein Konto wartet dann auf Freigabe durch die Leitung.");
  })
  .catch(function(e){authInfo(/already registered|already exists/i.test(e.message)?"Diese E-Mail ist schon registriert. Bitte einloggen oder Passwort zurücksetzen.":e.message);});
 }
@@ -1039,7 +1051,7 @@ function resetPassword(){
  .catch(function(e){authInfo(e.message);});
 }
 function logout(){
- var done=function(){setSession(null);profile=null;TABLES.forEach(function(t){data[t]=[];});render();authInfo("Abgemeldet.");showView("home");};
+ var done=function(){setSession(null);profile=null;_justRegistered=false;TABLES.forEach(function(t){data[t]=[];});navStack=[];render();authInfo("Abgemeldet.");showView("welcomeView",true,null,{back:true});};
  if(session&&session.access_token)api("/auth/v1/logout",{method:"POST",body:{}}).then(done).catch(done);else done();
 }
 function handleAuthRedirect(){
@@ -1139,8 +1151,8 @@ var _busyActions={};
 document.addEventListener("click",function(ev){
  var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
  if(!t||!t.closest)return;
- var gr=t.closest("[data-guest-role]");if(gr){var rv=gr.dataset.guestRole;if(rv!=="leitung"&&el("regRole")){el("regRole").value=rv;el("regRole").dispatchEvent(new Event("change",{bubbles:true}));}var ac=el("authCard");if(ac)ac.scrollIntoView({behavior:"smooth",block:"start"});return;}
- var gs=t.closest("[data-guest-scroll]");if(gs){var target=gs.dataset.guestScroll==="login"?el("loginId"):el("regName");if(target){target.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){try{target.focus({preventScroll:true});}catch(e){}},450);}return;}
+ var gp=t.closest("[data-guest-page]");if(gp){if(gp.dataset.guestPage==="loginView")_justRegistered=false;showView(gp.dataset.guestPage);return;}
+ var gr=t.closest("[data-guest-role]");if(gr){var rv=gr.dataset.guestRole;if(rv==="leitung"){if(el("guestInfo"))el("guestInfo").textContent="⭐ Leitung (Felix & Sybila) und Co-Leitung Dustin werden vergeben – bitte als ehrenamtliche/r Mitarbeiter/in registrieren, die Leitung gibt das Konto danach frei.";return;}if(el("regRole")){el("regRole").value=rv;el("regRole").dispatchEvent(new Event("change",{bubbles:true}));}showView("registerView");return;}
  var goto=t.closest("[data-goto]");if(goto){goToView(goto.dataset.goto,goto.dataset.anchor);return;}
  var qr=t.closest("[data-qr]");if(qr){el("qrCode").value=qr.dataset.qr;return;}
  var tpl=t.closest("[data-template]");
@@ -1246,7 +1258,7 @@ function bind(){
  on("backBtn","click",goBack);
  on("homeBtn","click",goHome);
  window.addEventListener("popstate",function(ev){
-  var id=(ev.state&&ev.state.felixView)||"home";
+  var id=(ev.state&&ev.state.felixView)||guestHomeId();
   if(navStack[navStack.length-1]===id)navStack.pop();
   showView(id,true,null,{fromHistory:true});
  });
@@ -1268,7 +1280,7 @@ function bind(){
    el("regPhotoRemove").hidden=!regPhotoData;
   });
  });
- on("regPhotoRemove","click",function(){regPhotoData="";el("regPhoto").value="";el("regPhotoPreview").innerHTML="";el("regPhotoConsent").checked=false;this.hidden=true;});on("forgotBtn","click",resetPassword);on("logoutBtn","click",logout);
+ on("regPhotoRemove","click",function(){regPhotoData="";el("regPhoto").value="";el("regPhotoPreview").innerHTML="";el("regPhotoConsent").checked=false;this.hidden=true;});on("forgotBtn","click",resetPassword);on("logoutBtn","click",logout);on("logoutBtnWaiting","click",logout);
  [["loginId",login],["loginPassword",login],["regName",register],["regId",register],["regPassword",register],["regPassword2",register]].forEach(function(p){
   on(p[0],"keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();p[1]();}});});
  on("msgText","keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();el("sendMsg").click();}});
@@ -3042,7 +3054,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=53").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=55").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
