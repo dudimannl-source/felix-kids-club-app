@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=59"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=59"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=60"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=60"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -548,34 +548,6 @@
 <button type="button" id="addFestival" class="purple">Fest hinzufügen</button><p id="festivalInfo" class="small"></p></div>
 </section>
 
-<section id="papierView">
-<div class="card papier-card"><h2 id="papierTitle">🗂️ Papierkram für die Leitung</h2>
-<p class="papier-big" id="papierIntro">Für <b>Felix (Leitung)</b>, <b>Sybila (2. Leitung)</b> und <b>Dustin (Co-Leitung)</b> – alles an einem Ort, auch die Organisations-Punkte von Micha.</p>
-<p class="papier-big">Hier steht alles Wichtige an einem Ort. Einfach abhaken: <b>✅ Erledigt</b> oder <b>⬜ Offen</b>. Frist eintragen, dann warnt die App rechtzeitig.</p>
-<p class="small" id="papierNote">Nur Leitung/Co-Leitung mit Admin-Rechten und Micha (Organisation, nur seine Punkte) sehen diesen Bereich. Das ist eine Vorlage und Checkliste – keine echten Dokumente. Häkchen, Fristen und Notizen bleiben auf diesem Gerät. Echte Dokumente bitte unter „Dokumente &amp; Vorlagen“ ablegen.</p>
-<div id="papierSummary" class="papier-summary" aria-live="polite"></div>
-<label class="papier-big" for="papierSearch">🔍 Suchen</label>
-<input id="papierSearch" class="papier-search" placeholder="z. B. Versicherung, Spende, Schlüssel, Dienstplan …">
-<div class="row papier-filters">
-<button type="button" class="green papier-filter" data-papier-filter="alle">Alle</button>
-<button type="button" class="secondary papier-filter" data-papier-filter="offen">⬜ Offen</button>
-<button type="button" class="secondary papier-filter" data-papier-filter="erledigt">✅ Erledigt</button>
-<button type="button" class="pink papier-filter" data-papier-filter="frist">⏰ Frist bald</button>
-</div>
-<div class="row">
-<button type="button" id="papierPrintBtn" class="purple papier-bigbtn">🖨️ Papierkram drucken</button>
-<button type="button" class="secondary papier-bigbtn" data-goto="moreView" data-anchor="documents">📄 Dokumente öffnen</button>
-</div>
-<p id="papierInfo" class="small" aria-live="polite"></p>
-<div id="papierList"></div>
-</div>
-<div class="card papier-card"><h2>➕ Eigenen Punkt hinzufügen</h2>
-<label class="papier-big">Was fehlt?</label><input id="papierNewTitle" placeholder="z. B. Brief an die Stadt">
-<label class="papier-big">Kategorie</label><select id="papierNewCat"><option>🏛️ Verein &amp; Amt</option><option>💶 Geld &amp; Spenden</option><option>🏠 Räume &amp; Verträge</option><option>🛡️ Kinder, Team &amp; Sicherheit</option><option>👨‍👩‍👧 Kinder &amp; Eltern</option><option>📋 Alltag &amp; Berichte</option><option>📌 Organisation (Micha)</option></select>
-<label class="papier-big">Frist (wenn nötig)</label><input id="papierNewDue" type="date">
-<button type="button" id="papierAddBtn" class="green papier-bigbtn">➕ Hinzufügen</button>
-</div>
-</section>
 
 <section id="settingsView">
 <div class="card"><h2>🌍 Sprache & Barrierefreiheit</h2>
@@ -620,7 +592,7 @@
 </section>
 </main>
 <nav aria-label="Hauptnavigation">
-<button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR-Scan</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Fotos & Videos</button><button type="button" data-view="moreView" hidden>Aufgaben & Organisation</button><button type="button" data-view="clubView" hidden>Angebote & Hilfe</button><button type="button" data-view="discoverView" hidden>Freunde & Spiele</button><button type="button" data-view="papierView" hidden>Papierkram</button>
+<button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR-Scan</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Fotos & Videos</button><button type="button" data-view="moreView" hidden>Aufgaben & Organisation</button><button type="button" data-view="clubView" hidden>Angebote & Hilfe</button><button type="button" data-view="discoverView" hidden>Freunde & Spiele</button>
 </nav>
-<script src="config.js?v=59"></script><script src="app.js?v=59"></script>
+<script src="config.js?v=60"></script><script src="app.js?v=60"></script>
 </body></html>
