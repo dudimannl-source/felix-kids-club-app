@@ -264,7 +264,7 @@ var AREA_SEARCH=[
  ["📊 Monatsbericht","clubView","monthlyReport","monatsbericht bericht pdf drucken",1],
  ["📚 Nachhilfe","clubView","tutorList","nachhilfe hausaufgaben monika",0],
  ["🗣️ Sprechtag","clubView","sprechtagList","sprechtag eltern gespraech termin",0],
- ["💝 Spenden","clubView","donationGoals","spenden spende freiwillig sponsor",0],
+ ["💝 Spenden","clubView","donationGoals","spenden spende freiwillig sponsor iban spendenkonto bank",0],
  ["🧑‍🏫 Dienstplan","moreView","dutyList","dienstplan dienst tausch micha",0],
  ["🛒 Einkaufsliste","moreView","shoppingList","einkauf material liste",0],
  ["🧦 Fundbüro","moreView","lostList","fundbuero fund verloren",0],
@@ -773,7 +773,7 @@ function renderMore(){
   ["Anmeldung","Fotoerlaubnis","Regeln"].map(function(t){return '<button class="secondary" data-template="'+t+'">'+t+"-Vorlage</button>";}).join("");
 }
 
-/* v64 Sybila kocht (Standard) · v63 Essensplan Hauptspeise/Salat/Nachtisch (v62 Küche 15-17 + Status): strukturierte Angaben im vorhandenen Kochplan
+/* v65 Spenden-IBAN offiziell · v64 Sybila kocht (Standard) · v63 Essensplan Hauptspeise/Salat/Nachtisch (v62 Küche 15-17 + Status): strukturierte Angaben im vorhandenen Kochplan
    gespeichert (kein neues SQL nötig, alte Einträge bleiben lesbar). */
 var ALLERGENS=["Gluten","Krebstiere","Eier","Fisch","Erdnüsse","Soja","Milch/Laktose","Schalenfrüchte/Nüsse","Sellerie","Senf","Sesam","Schwefeldioxid/Sulfite","Lupinen","Weichtiere"];
 function parseFood(c){
@@ -1633,6 +1633,12 @@ function bind(){
   })
   .then(function(){el("sprechtagInfo").textContent="Sprechtag angelegt.";return loadAll();})
   .catch(function(e){el("sprechtagInfo").textContent=e.message;});
+ });
+ on("copyDonationIban","click",function(){
+  var iban="DE07342500000000206706";
+  function done(){el("copyDonationInfo").textContent="✅ IBAN kopiert. Spende freiwillig – niemand muss spenden.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(iban).then(done).catch(function(){el("copyDonationInfo").textContent="IBAN: DE07 3425 0000 0000 2067 06";});}
+  else{var t=document.createElement("textarea");t.value=iban;document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){el("copyDonationInfo").textContent="IBAN: DE07 3425 0000 0000 2067 06";}t.remove();}
  });
  on("addDonation","click",function(){
   if(!val("donationWhat"))return el("donationInfo").textContent="Bitte Spende/Sache eintragen.";
