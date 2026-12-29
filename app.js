@@ -65,7 +65,7 @@ var TEAM_FALLBACK=[
 {display_name:"Monika",team_role:"Ehrenamtliche Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Ehrenamtliche Mitarbeiterin; Nachhilfe-Bereich zuständig"},
 {display_name:"Micha",team_role:"Ehrenamtlicher Mitarbeiter Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Ehrenamtlicher Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
 {display_name:"Yvonne",team_role:"Ehrenamtliche Mitarbeiterin Mädchen-Tag",area:"Mädchen-Tag (Fr 16–18)",responsibilities:"Mädchen-Tag jeden Freitag 16–18 Uhr betreuen und organisieren",permissions:"Ehrenamtliche Mitarbeiterin; Mädchen-Tag zuständig"}];
-var TABLES=["profiles","children","events","registrations","messages","clubcard_stamps","attendance","gift_log","gift_requests","media","team_members","duty_roster","shopping_items","lost_found","documents","polls","poll_votes","staff_tasks","tutoring_bookings","creative_offers","creative_registrations","cooking_plans","lending_items","donations","emergency_alerts","weather_notes","trip_checklist_items","wish_box","consultation_days","consultation_slots","consultation_open_interests","friend_posts","tournaments","tournament_registrations","music_offers","music_registrations","parent_feedback","volunteer_requests","intern_requests","school_cooperations","sponsor_requests","help_badges","cleaning_tasks","repair_requests","first_aid_checks","festivals","child_care_info","reminders"];
+var TABLES=["profiles","children","events","registrations","messages","clubcard_stamps","attendance","gift_log","gift_requests","media","team_members","duty_roster","shopping_items","lost_found","documents","polls","poll_votes","staff_tasks","tutoring_bookings","creative_offers","creative_registrations","cooking_plans","lending_items","donations","emergency_alerts","weather_notes","trip_checklist_items","wish_box","consultation_days","consultation_slots","consultation_open_interests","friend_posts","tournaments","tournament_registrations","music_offers","music_registrations","parent_feedback","volunteer_requests","intern_requests","school_cooperations","sponsor_requests","help_badges","cleaning_tasks","repair_requests","first_aid_checks","festivals","child_care_info","reminders","child_private_info"];
 TABLES.forEach(function(t){data[t]=[];});
 function errText(status,body){var msg=(body&&(body.message||body.msg||body.error_description||body.error))||"";
  if(status===401)return"Nicht eingeloggt oder Sitzung abgelaufen. Bitte erneut einloggen.";
@@ -272,7 +272,7 @@ var AREA_SEARCH=[
  ["🧦 Fundbüro","moreView","lostList","fundbuero fund verloren",0],
  ["✅ Aufgaben","moreView","tasks","aufgaben aufgabe todo",0],
  ["📷 QR-Check-in","qrView","qrCodes","qr checkin check-in anwesenheit scannen",1],
- ["👥 Mitglieder","membersView","members","mitglieder kinder anwesenheit abholung",0],
+ ["👥 Mitglieder","membersView","members","mitglieder kinder anwesenheit abholung anmeldung papierformular kind eintragen krankheiten allergien medikamente schule kita",0],
  ["📅 Termine","eventsView","events","termine termin ausflug ferien anmeldung",0],
  ["💬 Chat","chatView","messages","chat nachrichten moderation",0],
  ["🧑‍🤝‍🧑 Freunde","discoverView","friendsCard","freunde folgen nachrichten profilkarte kinder erwachsene mitarbeiter ehrenamtlich",0],
@@ -542,6 +542,8 @@ function renderAccounts(){
     else consentLine="<br>ℹ️ Ca. "+approxAge+" Jahre – ab 16 keine Elternzustimmung nötig.";
    }
    return '<div class="member account-row"><b>'+esc(p.display_name)+"</b> · "+esc(displayRoleName(p))+" · "+esc(statusLabel[p.status]||p.status)+(p.clubcard_code?"<br>⭐ Clubkarten-Code: <b>"+esc(displayClubCode(p))+"</b>":"")+consentLine+
+   (p.volunteer_interest?"<br>🙋 Interesse an ehrenamtlicher Mitarbeit – bei Felix melden":"")+
+   (p.donation_interest?"<br>💝 Freiwillige Spende gewünscht":"")+
    (actions?'<div class="account-actions">'+actions+"</div>":"")+"</div>";
   },"Noch keine Konten."));
 }
@@ -611,6 +613,11 @@ function fillProfileSelect(id,roleFilter){
   return '<option value="'+esc(p.id)+'">'+esc(p.display_name)+" ("+esc(displayRoleName(p))+")</option>";}).join("");
  if(cur)sel.value=cur;
 }
+function privateInfoLine(childId){
+ var x=(data.child_private_info||[]).filter(function(r){return r.child_id===childId;})[0];
+ if(!x||(!x.nationality&&!x.religion))return "";
+ return "<br>🔒 Nur Leitung: Nationalität: "+esc(x.nationality||"–")+" · Religion: "+esc(x.religion||"–");
+}
 function renderMembers(){
  el("memberHint").textContent=isStaff()?"ehrenamtliche Mitarbeiter/Leitung sehen alle eingetragenen Kinder. Allergien/Medikamente nur ehrenamtliche Mitarbeiter/Leitung.":
   role()==="eltern"?"Sie sehen nur Ihr eigenes Kind (Zuordnung durch die Leitung).":
@@ -636,6 +643,15 @@ function renderMembers(){
    (c.pickup_persons?"<br>Abholberechtigt: "+esc(c.pickup_persons):"")+
    (c.emergency_contact?"<br>Notfallkontakt: "+esc(c.emergency_contact):"")+
    (isStaff()&&c.allergies_medication?"<br>⚠️ Allergien/Medikamente: "+esc(c.allergies_medication):"")+
+   (isStaff()&&(c.street||c.postal_code||c.city)?"<br>🏠 "+esc([c.street,[c.postal_code,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")):"")+
+   (isStaff()&&c.school_kita?"<br>🏫 Schule/Kita: "+esc(c.school_kita):"")+
+   (isStaff()&&(c.father_first_name||c.mother_first_name)?"<br>👨‍👩‍👧 Vater: "+esc(c.father_first_name||"–")+" · Mutter: "+esc(c.mother_first_name||"–"):"")+
+   (isStaff()&&c.child_phone?"<br>📱 Handy Kind: "+esc(c.child_phone):"")+
+   (isStaff()&&c.parent_email?"<br>✉️ E-Mail Eltern: "+esc(c.parent_email):"")+
+   (isStaff()&&c.notes?"<br>📝 Bemerkungen: "+esc(c.notes):"")+
+   (isStaff()&&c.volunteer_interest?"<br>🙋 Interesse an ehrenamtlicher Mitarbeit – bei Felix melden":"")+
+   (isStaff()&&c.donation_interest?"<br>💝 Freiwillige Spende gewünscht":"")+
+   (isAdmin()?privateInfoLine(c.id):"")+
    (isStaff()?'<br>'+actionBtn("checkin-child",c.id,present?"Heute schon eingecheckt":(isStampDay(today())?"Anwesend + 1 Stempel":"Anwesend eintragen (heute kein Stempel)"),"green"):"")+"</div>";
  },"Noch keine Kinder eingetragen. Die Leitung/ehrenamtliche Mitarbeiter tragen Kinder nach der Anmeldung im Club ein.");
  ["careChild","cardChild","tutorChild","helpChild"].forEach(function(id){fillChildSelect(id);});
@@ -1110,7 +1126,21 @@ function register(){
      lastName=el("regLastName")?el("regLastName").value.trim():"",
      cardDesign=el("regCardDesign")?el("regCardDesign").value:"neutral",
      cardArea=el("regArea")?el("regArea").value.trim():"",
-     photoConsent=!!(el("regPhotoConsent")&&el("regPhotoConsent").checked);
+     photoConsent=!!(el("regPhotoConsent")&&el("regPhotoConsent").checked),
+     paper={child_first_name:r==="eltern"?val("regChildFirstName"):name,
+      child_last_name:r==="eltern"?val("regChildLastName"):lastName,
+      child_design:r==="eltern"?(el("regChildDesign")?el("regChildDesign").value:"neutral"):cardDesign,
+      child_birth_date:val("regChildBirthDate"),street:val("regChildStreet"),
+      postal_code:val("regChildPostalCode"),city:val("regChildCity"),
+      school_kita:val("regChildSchool"),parent_phone:val("regParentPhone"),
+      child_phone:val("regChildPhone"),father_first_name:val("regFatherName"),
+      mother_first_name:val("regMotherName"),nationality:val("regChildNationality"),
+      religion:val("regChildReligion"),illnesses_allergies:val("regChildIllnesses"),
+      medication:val("regChildMedication"),notes:val("regChildNotes"),
+      volunteer_interest:!!(el("regVolunteerInterest")&&el("regVolunteerInterest").checked),
+      donation_interest:!!(el("regDonationInterest")&&el("regDonationInterest").checked),
+      rules_consent:!!(el("regRulesConsent")&&el("regRulesConsent").checked),
+      photo_publication:!!(el("regPhotoPublication")&&el("regPhotoPublication").checked)};
  if(!name)return authInfo("Bitte Namen eintragen.");
  if(!validEmail(email))return authInfo("Bitte eine gültige E-Mail-Adresse eintragen (Anmeldung nur mit E-Mail + Passwort).");
  /* Altersregeln: unter 11 kein eigenes Konto (8-10 ueber Elternkonto),
@@ -1127,6 +1157,11 @@ function register(){
    if(!parentConsent)return authInfo("Bitte bestätigen, dass die Eltern/Sorgeberechtigten der Registrierung zustimmen (Häkchen bei der Elternzustimmung). Ohne Zustimmung geht es unter 16 nicht.");
   }
  }
+ if((r==="kind"||(r==="eltern"&&paper.child_first_name))&&!paper.rules_consent)
+  return authInfo("Bitte die Regeln der Anmeldung lesen und das Häkchen setzen (Besuch erlaubt, keine Haftung, Daten nur für die Club-Arbeit, Essen nur mit gültiger Clubkarte, keine eigenen Getränke/Essen/Süßigkeiten).");
+ if(paper.postal_code&&!/^\d{5}$/.test(paper.postal_code))return authInfo("Bitte eine gültige PLZ mit 5 Zahlen eintragen – oder das Feld leer lassen.");
+ if(r==="kind"&&paper.child_birth_date){var bdAge=ageFromBirthDate(paper.child_birth_date);
+  if(bdAge!==null&&Math.abs(bdAge-age)>1)return authInfo("Alter und Geburtsdatum passen nicht zusammen. Bitte beides prüfen.");}
  if(regPhotoData&&!photoConsent)return authInfo("Foto ist freiwillig: Bitte das Häkchen für die Clubkarten-Foto-Verwendung setzen – oder das Foto entfernen. Bei Kindern unter 16 müssen die Eltern/Sorgeberechtigten zustimmen.");
  if(pw.length<8)return authInfo("Passwort muss mindestens 8 Zeichen haben.");
  if(pw!==pw2)return authInfo("Passwörter stimmen nicht überein.");
@@ -1142,7 +1177,9 @@ function register(){
   card_design:r==="kind"?cardDesign:null,
   card_area:(r==="mitarbeiter"||r==="praktikant")?cardArea||null:null,
   card_photo_consent:regPhotoData?photoConsent:null,
-  card_photo_consent_at:regPhotoData&&photoConsent?new Date().toISOString():null}}})
+  card_photo_consent_at:regPhotoData&&photoConsent?new Date().toISOString():null,
+  child_registration:(r==="kind"||r==="eltern")?paper:null,
+  child_registration_at:(r==="kind"||r==="eltern")?new Date().toISOString():null}}})
  .then(function(res){
   if(regPhotoData&&photoConsent)saveLocalCardPhoto("profile:"+email.toLowerCase(),regPhotoData);
   if(res&&res.access_token){_justRegistered=true;setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.");return loadProfile();}
@@ -1426,6 +1463,8 @@ function bind(){
   var r=el("regRole").value,isKind=r==="kind",age=Number(el("regAge").value||0);
   el("regRoleInfo").textContent=roleInfo[r]||"";
   if(el("regKindFields"))el("regKindFields").hidden=!isKind;
+  if(el("regPaperFields"))el("regPaperFields").hidden=!(isKind||r==="eltern");
+  if(el("regChildNameFields"))el("regChildNameFields").hidden=r!=="eltern";
   if(el("regAreaWrap"))el("regAreaWrap").hidden=!(r==="mitarbeiter"||r==="praktikant");
   var box=el("regParentConsentBox");
   if(box)box.hidden=!(isKind&&age>=11&&age<=15);
@@ -1839,10 +1878,35 @@ function addStaffForms(){
    '<label>Kartenfarbe Kind</label><select id="newChildDesign"><option value="neutral">🌈 Neutral (türkis)</option><option value="junge">👦 Junge – unter 12 hellblau, ab 12 dunkelblau</option><option value="maedchen">👧 Mädchen – unter 12 pink, ab 12 rot</option></select>'+
    '<label>Geburtsdatum (für Clubkarte vorne)</label><input id="newChildBirthDate" type="date">'+
    '<label>Telefonnummer der Eltern (für Clubkarte vorne)</label><input id="newChildParentPhone" type="tel" placeholder="z. B. 0170 1234567">'+
+   '<details class="event" open><summary><b>📝 Anmeldung wie Papierformular</b> (Junge blau / Mädchen rot)</summary>'+
+   '<label>Straße und Hausnummer</label><input id="newChildStreet" placeholder="Straße Nr.">'+
+   '<label>PLZ</label><input id="newChildPostalCode" inputmode="numeric" placeholder="z. B. 42651">'+
+   '<label>Ort</label><input id="newChildCity" placeholder="z. B. Solingen">'+
+   '<label>Schule / Kita</label><input id="newChildSchool" placeholder="In welche Schule / Kita geht das Kind?">'+
+   '<label>Handy Kind (freiwillig)</label><input id="newChildPhone" type="tel" placeholder="Handy des Kindes – oder leer">'+
+   '<label>E-Mail Eltern</label><input id="newChildParentEmail" type="email" placeholder="E-Mail der Eltern">'+
+   '<label>Vorname Vater (freiwillig)</label><input id="newChildFatherName" placeholder="Vorname Vater">'+
+   '<label>Vorname Mutter (freiwillig)</label><input id="newChildMotherName" placeholder="Vorname Mutter">'+
+   '<label>Nationalität (freiwillig – nur Leitung trägt ein und sieht das)</label><input id="newChildNationality" placeholder="Freiwillig – darf leer bleiben"'+(isAdmin()?"":" disabled")+'>'+
+   '<label>Religion (freiwillig – nur Leitung trägt ein und sieht das)</label><input id="newChildReligion" placeholder="Freiwillig – darf leer bleiben"'+(isAdmin()?"":" disabled")+'>'+
+   (isAdmin()?"":'<p class="small">🔒 Nationalität/Religion sind freiwillig und nur für die Leitung sichtbar – diese Felder kann nur die Leitung ausfüllen.</p>')+
+   '<label>Krankheiten / Allergien</label><textarea id="newChildIllnesses" rows="2" placeholder="Wichtig für Essen und Notfall"></textarea>'+
+   '<label>Medikamente</label><textarea id="newChildMedication" rows="2" placeholder="Medikamente, falls nötig"></textarea>'+
+   '<label>Bemerkungen / Anregungen</label><textarea id="newChildNotes" rows="2" placeholder="Was das Team wissen sollte"></textarea>'+
+   '<label class="check"><input type="checkbox" id="newChildVolunteerInterest"> Interesse an ehrenamtlicher Mitarbeit (Eltern) – bei Felix melden</label>'+
+   '<label class="check"><input type="checkbox" id="newChildDonationInterest"> Freiwillige Spende gewünscht (niemand muss spenden)</label>'+
+   '<div class="event"><h3>Bitte lesen – Regeln und Einwilligung (Papierformular)</h3><ul class="small">'+
+   '<li>Eltern erlauben dem Kind, den Felix Kids Club zu besuchen. Der Felix Kids Club übernimmt keinerlei Haftung.</li>'+
+   '<li>Bilder dürfen ggf. veröffentlicht werden (TV, Film, Presse, Internet, Flyer) – nur mit extra Zustimmung unten.</li>'+
+   '<li>Daten nur im Rahmen der Felix-Kids-Club-Arbeit, nicht an Dritte.</li>'+
+   '<li>Keinerlei Kosten. Kostenlose Essensausgabe nur mit mitgebrachter, gültiger Clubkarte.</li>'+
+   '<li>Keine eigenen Getränke, kein eigenes Essen, keine Süßigkeiten mitbringen.</li></ul>'+
+   '<label class="check"><input type="checkbox" id="newChildRulesConsent"> Unterschriebene Anmeldung liegt vor / Regeln wurden von den Eltern bestätigt</label>'+
+   '<label class="check"><input type="checkbox" id="newChildPhotoPublication"> Bilder dürfen ggf. veröffentlicht werden (TV, Film, Presse, Internet, Flyer)</label></div></details>'+
    '<p class="event">⭐ <b>Clubkarten-Code wird automatisch vergeben</b> (K01, K02 …). Ist ein Eltern-/Kind-Konto verknüpft, übernimmt die App den Kind-Code des Kind-Kontos; sonst vergibt sie den nächsten freien Kind-Code. Die Leitung trägt keinen Code ein.</p>'+
    '<label>Eltern-Konto verknüpfen (freigegeben)</label><select id="newChildParent"><option value="">Nicht verknüpft</option></select>'+
    '<label>Kind-Konto ab 11 verknüpfen (freigegeben)</label><select id="newChildProfile"><option value="">Nicht verknüpft</option></select>'+
-   '<label class="check"><input type="checkbox" id="newChildPhoto"> Fotoerlaubnis liegt vor</label>'+
+   '<label class="check"><input type="checkbox" id="newChildPhoto"> Fotoerlaubnis intern liegt vor</label>'+
    '<label>📷 Foto für Clubkarte (freiwillig, nur auf diesem Gerät)</label><input id="newChildCardPhoto" type="file" accept="image/*"><div id="newChildCardPhotoPreview"></div>'+
    '<label class="check"><input type="checkbox" id="newChildCardPhotoConsent"> Eltern/Sorgeberechtigte sind mit dem Foto nur für die Clubkarte einverstanden</label>'+
    '<button type="button" id="addChildBtn" class="green">Kind eintragen</button><p id="childInfo" class="small"></p>';
@@ -1858,23 +1922,41 @@ function addStaffForms(){
   d.querySelector("#addChildBtn").addEventListener("click",function(){
    if(!isStaff())return el("childInfo").textContent="Nur ehrenamtliche Mitarbeiter/Leitung dürfen Kinder eintragen.";
    if(!val("newChildName"))return el("childInfo").textContent="Bitte Vornamen eintragen.";
+   if(el("newChildRulesConsent")&&!el("newChildRulesConsent").checked)return el("childInfo").textContent="Bitte bestätigen: Unterschriebene Anmeldung liegt vor / Regeln wurden von den Eltern bestätigt (Besuch erlaubt, keine Haftung, Essen nur mit gültiger Clubkarte, nichts Eigenes mitbringen).";
+   if(val("newChildPostalCode")&&!/^\d{5}$/.test(val("newChildPostalCode")))return el("childInfo").textContent="Bitte eine gültige PLZ mit 5 Zahlen eintragen – oder leer lassen.";
    var bd=parseBirthDate(val("newChildBirthDate"));
    if(ncPhotoData&&!el("newChildCardPhotoConsent").checked)return el("childInfo").textContent="Foto ist freiwillig: Bitte Einwilligung der Eltern/Sorgeberechtigten für das Clubkarten-Foto bestätigen oder Foto entfernen.";
    var row={first_name:val("newChildName"),last_name:val("newChildLastName")||null,card_design:el("newChildDesign").value,
     birth_year:bd?bd.year:null,birthday_month:bd?bd.month:null,birthday_day:bd?bd.day:null,
     parent_phone:val("newChildParentPhone")||null,emergency_contact:val("newChildParentPhone")||null,
     photo_permission:el("newChildPhoto").checked,
+    street:val("newChildStreet")||null,postal_code:val("newChildPostalCode")||null,
+    city:val("newChildCity")||null,school_kita:val("newChildSchool")||null,
+    child_phone:val("newChildPhone")||null,parent_email:val("newChildParentEmail")||null,
+    father_first_name:val("newChildFatherName")||null,mother_first_name:val("newChildMotherName")||null,
+    illnesses_allergies:val("newChildIllnesses")||null,medication:val("newChildMedication")||null,
+    allergies_medication:[val("newChildIllnesses"),val("newChildMedication")].filter(Boolean).join(" · ")||null,
+    notes:val("newChildNotes")||null,
+    volunteer_interest:!!(el("newChildVolunteerInterest")&&el("newChildVolunteerInterest").checked),
+    donation_interest:!!(el("newChildDonationInterest")&&el("newChildDonationInterest").checked),
+    photo_publication_permission:!!(el("newChildPhotoPublication")&&el("newChildPhotoPublication").checked),
+    registration_rules_consent_at:new Date().toISOString(),
     parent_id:el("newChildParent").value||null,child_profile_id:el("newChildProfile").value||null};
    if(!needApproved("childInfo"))return;
    (function tryInsert(){
      return insert("children",row).catch(function(e){
       /* Falls neue Spalten in der Datenbank noch fehlen: ohne sie speichern. */
-      var col=["parent_phone","last_name","card_design"].filter(function(c){return String(e.message||"").indexOf(c)>=0&&row[c]!==undefined;})[0];
+      var col=Object.keys(row).filter(function(c){return String(e.message||"").indexOf(c)>=0&&row[c]!==undefined&&c!=="first_name";})[0];
       if(!col)throw e;
       delete row[col];return tryInsert();
      });
    })().then(function(created){
-    if(ncPhotoData&&created&&created.id)saveLocalCardPhoto("child:"+created.id,ncPhotoData);el("childInfo").textContent="Kind eingetragen. Clubkarten-Code + QR-Code werden automatisch vergeben (Clubkarte unter Mitglieder drucken).";return loadAll();})
+    if(ncPhotoData&&created&&created.id)saveLocalCardPhoto("child:"+created.id,ncPhotoData);
+    var priv=(isAdmin()&&created&&created.id&&(val("newChildNationality")||val("newChildReligion")))
+      ?insert("child_private_info",{child_id:created.id,nationality:val("newChildNationality")||null,religion:val("newChildReligion")||null,updated_by:uid()})
+        .then(function(){return "";}).catch(function(){return " Nationalität/Religion konnten nicht gespeichert werden (Datenbank-Erweiterung v70 noch nicht ausgeführt) – bitte Leitung informieren.";})
+      :Promise.resolve("");
+    return priv.then(function(warn){el("childInfo").textContent="Kind eingetragen. Clubkarten-Code + QR-Code werden automatisch vergeben (Clubkarte unter Mitglieder drucken)."+warn;return loadAll();});})
    .catch(function(e){el("childInfo").textContent=e.message;});
   });
  }
@@ -2329,6 +2411,7 @@ function parseBirthDate(v){
  if(!m)return null;
  return {year:+m[1],month:+m[2],day:+m[3]};
 }
+function ageFromBirthDate(v){var b=parseBirthDate(v);if(!b)return null;var t=new Date(),a=t.getFullYear()-b.year;if(t.getMonth()+1<b.month||(t.getMonth()+1===b.month&&t.getDate()<b.day))a--;return a;}
 function birthDateOf(child){
  if(!child||!child.birth_year)return "";
  var mo=child.birthday_month?String(child.birthday_month).padStart(2,"0"):"01";
@@ -3242,7 +3325,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=69").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=70").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
