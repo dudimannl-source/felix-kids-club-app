@@ -639,3 +639,5 @@ button.orange{background:#fb8c00;color:#fff}button.red{background:#e53935;color:
 .food-part-form h3{margin:2px 0 8px;font-size:20px}
 .food-allergens{margin:8px 0}.food-allergens summary{cursor:pointer;font-weight:700;padding:8px 0}
 body.dark .food-part-main,body.dark .food-part-salad,body.dark .food-part-dessert{background:#2a2a2a;color:#fff}
+
+.feedback-quick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.feedback-chip{background:#e8f6ec;color:#14532d;border:2px solid #22c55e;border-radius:999px;padding:10px 14px;font-size:16px;min-height:48px}.feedback-chip:active{background:#bbf7d0}

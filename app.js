@@ -254,7 +254,9 @@ var TILES={
  admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Spiele","discoverView","friendsCard"]]};
 TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Spiele","discoverView","friendsCard"]];
 TILES.yvonne=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
-TILES.ehrenamt=TILES.mitarbeiter;TILES.praktikant=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
+TILES.ehrenamt=TILES.mitarbeiter;
+/* Feedback leicht finden: Kachel bei jeder Zielgruppe */
+["kind","eltern","betreuer","monika","micha","admin","mitarbeiter","yvonne","ehrenamt","praktikant"].forEach(function(k){if(TILES[k])TILES[k].push(["💬","Feedback geben","discoverView","feedbackCard"]);});TILES.praktikant=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
 var AREA_SEARCH=[
  ["🪪 Meine Clubkarte","myCardView","myCardBox","meine clubkarte ausweis karte drucken qr code leitung01 mitarbeiter01 kind01 eltern01",0],
@@ -296,7 +298,7 @@ var AREA_SEARCH=[
  ["🎵 Musik & Tanz","discoverView","musicList","musik tanzen",0],
  ["📖 Geschichten","discoverView","storyText","geschichte vorlesen bilderbuch malvorlage",0],
  ["➕ Lernspiele","discoverView","mathQuestion","mathe lernen sprache deutsch kinderrechte quiz",0],
- ["💬 Feedback","discoverView","feedbackCard","feedback rueckmeldung meinung verbessern",0],
+ ["💬 Feedback für alle","discoverView","feedbackCard","feedback rueckmeldung meinung verbessern kinder eltern betreuer mitarbeiter leitung praktikanten idee problem essen app",0],
  ["🗳️ Umfragen","moreView","polls","umfrage abstimmung",0],
  ["📄 Dokumente","moreView","documents","dokumente vorlagen dateien",0],
  ["🎂 Geburtstage","membersView","","geburtstag geburtstagskalender",0],
@@ -941,9 +943,11 @@ function renderDiscover(){
  if(!mathA)newMath();
  var fbRows=data.parent_feedback.filter(function(f){return /⭐/.test(String(f.rating||""));});
  var fbAvg=fbRows.length?(fbRows.reduce(function(a,f){return a+((String(f.rating||"").match(/⭐/g)||[]).length);},0)/fbRows.length):0;
- simpleList("feedbackList",isStaff()?data.parent_feedback:[],function(f){
-  return '<div class="event">'+esc(f.rating||"")+"<br>"+esc(f.body)+"</div>";
- },isStaff()?"Noch kein Eltern-Feedback.":"Feedback sehen nur ehrenamtliche Mitarbeiter/Leitung.");
+ if(typeof renderFeedbackIntro==="function")renderFeedbackIntro();
+ simpleList("feedbackList",isStaff()?fbRows:[],function(f){
+  var who=profileName(f.author_id);
+  return '<div class="event">'+esc(f.rating||"")+"<br>"+esc(f.body)+'<br><span class="small">'+esc(fmtDate(f.created_at))+(who?" · "+esc(who):"")+"</span></div>";
+ },isStaff()?"Noch kein Feedback.":"Danke! Dein Feedback liest nur das Team. Andere sehen es nicht.");
  if(isStaff()&&fbRows.length&&el("feedbackList"))el("feedbackList").innerHTML='<p class="event">⭐ Durchschnitt: '+fbAvg.toFixed(1)+" von 5 Sternen ("+fbRows.length+" Bewertungen)</p>"+el("feedbackList").innerHTML;
  el("volunteerTasks").innerHTML=["📚 Nachhilfe","🍳 Küche","⚽ Sport","🎨 Kreativ","🚌 Ausflüge"].map(function(t){return '<span class="badge">'+esc(t)+"</span>";}).join("");
  simpleList("volunteerList",isStaff()?data.volunteer_requests:[],function(v){
@@ -1680,8 +1684,15 @@ function bind(){
  on("rightsNext","click",function(){rightsIdx++;el("rightsInfo").textContent="";renderDiscover();});
  on("mathNext","click",newMath);
  on("mathCheck","click",function(){el("mathInfo").textContent=Number(el("mathAnswer").value)===mathA+mathB?"✅ Richtig!":"Nicht ganz, versuch es noch einmal.";});
- on("feedbackBtn","click",function(){if(!val("feedbackText"))return el("feedbackInfo").textContent="Bitte Feedback schreiben.";
-  doInsert("parent_feedback",{author_id:uid(),rating:el("feedbackRating").value,body:val("feedbackText")},"feedbackInfo","Danke für dein Feedback!");el("feedbackText").value="";});
+ on("feedbackBtn","click",function(){
+  var txt=val("feedbackText");
+  if(!txt)return el("feedbackInfo").textContent=role()==="kind"?"Bitte schreib kurz, was du sagen möchtest. Du kannst auch oben einen Satz antippen.":"Bitte Feedback schreiben.";
+  if(/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(?:\+?\d[\s\/-]*){7,}|passwort/i.test(txt))
+   return el("feedbackInfo").textContent="🔒 Bitte keine Links, E-Mail, Telefonnummer oder Passwörter schreiben. Ändere den Text und sende dann noch einmal.";
+  var cat=el("feedbackCategory")?el("feedbackCategory").value:"Allgemein";
+  var who=profile?displayRoleName(profile):"Unbekannt";
+  doInsert("parent_feedback",{author_id:uid(),rating:el("feedbackRating").value,body:"[Feedback · "+who+" · "+cat+"] "+txt},"feedbackInfo","Danke für dein Feedback! Das Team liest es.");
+  el("feedbackText").value="";});
  on("volunteerBtn","click",function(){
   if(!val("volunteerName")||!val("volunteerTimes"))return el("volunteerInfo").textContent="Bitte Name und Zeiten eintragen.";
   insert("volunteer_requests",{display_name:val("volunteerName"),task:el("volunteerTask").value,
@@ -2803,6 +2814,33 @@ function renderOffline(){
  b.textContent=navigator.onLine?"🟢 Online – Daten werden aktuell geladen."
   :"🔴 Offline – App-Oberfläche aus dem Geräte-Cache, Club-Daten erst wieder mit Internet.";
 }
+
+function renderFeedbackIntro(){
+ var r=role(),intro=el("feedbackIntro"),home=el("feedbackHomeText"),quick=el("feedbackQuick"),ta=el("feedbackText");
+ var texts={
+  kind:["🌈 Sag uns deine Meinung! Was macht Spaß? Was wünschst du dir? Tippe einen Satz an oder schreib selbst. Das Team liest es. Andere Kinder sehen es nicht.","🌈 Kinder ab 11 können hier Feedback geben. Sag, was Spaß macht oder was du dir wünschst."],
+  eltern:["👨‍👩‍👧 Eltern-Feedback: Was läuft gut für Ihr Kind? Was können wir verbessern? Nur das Team liest es.","👨‍👩‍👧 Eltern können Feedback geben. Nur das Team liest es."],
+  betreuer:["🏠 Betreuer / Wohngruppen: Rückmeldung zu Terminen, Abholung, Angeboten oder Ihrem zugeordneten Kind. Nur das Team liest es.","🏠 Betreuer und Wohngruppen können Feedback geben. Nur das Team liest es."],
+  mitarbeiter:["🧑‍🤝‍🧑 Mitarbeiter-Feedback: Was läuft gut? Wo brauchst du Hilfe oder eine Änderung? Das Team liest alle Rückmeldungen hier.","🧑‍🤝‍🧑 Ehrenamtliche Mitarbeiter können Feedback geben und hier alle Rückmeldungen lesen."],
+  admin:["🛡️ Leitung: Feedback geben und unten alle Rückmeldungen von Kindern, Eltern, Betreuern, Mitarbeitern und Praktikanten lesen.","🛡️ Leitung kann Feedback geben und alle Rückmeldungen lesen."],
+  praktikant:["🎓 Praktikanten-Feedback: Was hast du gelernt? Was läuft gut? Wo brauchst du Hilfe? Nur das Team liest es.","🎓 Praktikanten können Feedback geben. Nur das Team liest es."]};
+ if(r==="monika"||r==="micha"||r==="ehrenamt")r="mitarbeiter";
+ var t=texts[r]||texts.mitarbeiter;
+ if(intro)intro.textContent=t[0];
+ if(home)home.textContent=t[1]+" Alle Zielgruppen können Feedback geben.";
+ if(ta)ta.placeholder=role()==="kind"?"Zum Beispiel: Das Essen war lecker. Ich wünsche mir mehr Fußball.":"Was läuft gut? Was können wir verbessern?";
+ if(el("feedbackTextLabel"))el("feedbackTextLabel").textContent=role()==="kind"?"Was möchtest du sagen?":"Dein Feedback";
+ if(el("feedbackListTitle"))el("feedbackListTitle").hidden=!isStaff();
+ if(quick){
+  var chips=role()==="kind"?["😊 Es macht Spaß","🍽️ Essen war lecker","⚽ Ich wünsche mir mehr Sport","🎨 Ich wünsche mir mehr Basteln","💡 Ich habe eine Idee","😕 Etwas war nicht gut"]:
+   ["😊 Läuft gut","💡 Idee / Wunsch","🍽️ Rückmeldung zum Essen","📅 Rückmeldung zu Terminen","📱 Rückmeldung zur App","⚠️ Problem melden"];
+  setHtml(quick,chips.map(function(c){return '<button type="button" class="feedback-chip" data-feedback-quick="'+esc(c)+'">'+esc(c)+'</button>';}).join(""));
+  quick.querySelectorAll("[data-feedback-quick]").forEach(function(b){b.onclick=function(){
+   var clean=b.dataset.feedbackQuick.replace(/^[^A-Za-zÄÖÜäöüß]+/,"");
+   if(ta){ta.value=ta.value.trim()?ta.value.trim()+" "+clean+".":clean+".";ta.focus();}
+  };});
+ }
+}
 function renderFeedbackStars(){
  var box=el("feedbackStars");if(!box)return;
  var cur=el("feedbackRating").value;
@@ -2865,7 +2903,7 @@ function renderFeatures(section){
  if(section==="home"){checkDueReminders();renderPinned();renderTodayPresence();renderUpcomingBirthdays();renderMyStamps();}
  if(section==="membersView"){renderRsvp();renderAbsence();renderConsent();renderPresenceToday();renderEmergencyQuick();fillChildSelect("ausweisChild");prefillClubcard(selectedChild("ausweisChild"),false);}
  if(section==="moreView"){renderIncidents();renderShoppingPhotoOptions();renderQual();renderHours();renderClose();}
- if(section==="discoverView"){renderFeedbackStars();}
+ if(section==="discoverView"){renderFeedbackIntro();renderFeedbackStars();}
  if(section==="settingsView"){renderHelp();renderOffline();renderEasyPrefs();renderPrivacy();}
 }
 /* --- Chat Auto-Refresh ohne Scroll-Sprung --- */
@@ -3201,7 +3239,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=56").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=68").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
