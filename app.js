@@ -25,6 +25,15 @@ function roleName(r){return ROLE_NAMES[r]||r||"Nicht eingeloggt";}
 function role(){return profile&&profile.status==="approved"?profile.role:null;}
 function isStaff(){return["mitarbeiter","ehrenamt","monika","micha","admin"].indexOf(role())>=0;}
 function isAdmin(){return role()==="admin";}
+function isMichaOrganisation(){
+ if(!profile||profile.status!=="approved")return false;
+ if(profile.role==="micha")return true;
+ if(["mitarbeiter","ehrenamt"].indexOf(profile.role)<0)return false;
+ var name=String(profile.display_name||"").trim().toLowerCase();
+ var area=String(profile.card_area||profile.area||"").toLowerCase();
+ return name==="micha"||area.indexOf("organisation")>=0;
+}
+function canPapier(){return isAdmin()||isMichaOrganisation();}
 function isDustinProfile(p){return !!(p&&String(p.display_name||"").trim().toLowerCase()==="dustin");}
 function isDustin(){return isDustinProfile(profile);}
 /* Dustin ist KEINE Leitung: Co-Leitung / ehrenamtlicher Mitarbeiter.
@@ -241,7 +250,7 @@ var NAV_BY_ROLE={
  betreuer:["home","myCardView","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
  mitarbeiter:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  monika:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- micha:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ micha:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","papierView","settingsView"],
  admin:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","papierView","settingsView"],
  ehrenamt:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","myCardView","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
@@ -250,7 +259,7 @@ var TILES={
  eltern:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  betreuer:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  monika:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
- micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
+ micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["🗂️","Papierkram Organisation","papierView","papierList"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
  admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["🗂️","Papierkram","papierView","papierList"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Spiele","discoverView","friendsCard"]]};
 TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Spiele","discoverView","friendsCard"]];
 TILES.yvonne=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
@@ -298,7 +307,7 @@ var AREA_SEARCH=[
  ["💬 Feedback","discoverView","feedbackCard","feedback rueckmeldung meinung verbessern",0],
  ["🗳️ Umfragen","moreView","polls","umfrage abstimmung",0],
  ["📄 Dokumente","moreView","documents","dokumente vorlagen dateien",0],
- ["🗂️ Papierkram Leitung","papierView","papierList","papierkram leitung felix sybila satzung vereinsregister gemeinnuetzigkeit finanzamt versicherung mietvertrag foerdermittel verwendungsnachweis spendenquittung rechnung kontoauszug vertrag genehmigung kinderschutz fuehrungszeugnis einwilligung foto mitgliederliste protokoll jahresbericht datenschutz erste hilfe hygiene schluessel inventar",1],
+ ["🗂️ Papierkram","papierView","papierList","papierkram organisation micha termine dienstplan einkauf material reparaturen schluessel inventar veranstaltungen ausfluege presse kontakte leitung felix sybila satzung vereinsregister gemeinnuetzigkeit finanzamt versicherung mietvertrag foerdermittel verwendungsnachweis spendenquittung rechnung kontoauszug vertrag genehmigung kinderschutz fuehrungszeugnis einwilligung foto mitgliederliste protokoll jahresbericht datenschutz erste hilfe hygiene schluessel inventar",1],
  ["🎂 Geburtstage","membersView","","geburtstag geburtstagskalender",0],
  ["🪪 Clubkarte drucken","membersView","clubcardDesigner","clubkarte drucken karte erstellen foto",0],
  ["🏖️ Ferienprogramm","eventsView","","ferien ferienprogramm anmeldung",0],
@@ -356,7 +365,8 @@ function showView(id,scroll,anchorId,opts){
  if(isApproved()){if(["welcomeView","loginView","registerView","waitingView"].indexOf(id)>=0)id="home";}
  else if(session||_justRegistered){id="waitingView";}
  else if(["welcomeView","loginView","registerView"].indexOf(id)<0)id="welcomeView";
- var allowed=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
+ var allowed=role()?(NAV_BY_ROLE[role()]||[]).slice():["home","teamView","settingsView"];
+ if(canPapier()&&allowed.indexOf("papierView")<0)allowed.push("papierView");
  if(isApproved()&&allowed.indexOf(id)<0)id="home";
  if(id!=="qrView"&&qrStream)stopQr();
  var cur=document.querySelector("main section.active");
@@ -458,6 +468,8 @@ function render(){
  el("roleIntro").textContent=g[1]+(_pendFriends?" 🛡️ "+_pendFriends+" Freunde-Eintrag/Einträge warten auf Moderation (Freunde & Entdecken).":"");
  var tileBtn=function(t,cls){return '<button type="button" class="tile'+(cls||"")+'" data-goto="'+t[2]+'"'+(t[3]?' data-anchor="'+t[3]+'"':"")+' aria-label="'+esc(t[1])+' öffnen"><span class="tile-icon">'+t[0]+"</span>"+esc(t[1])+"</button>";};
  var myTiles=r?((isYvonne()?TILES.yvonne:TILES[r])||[]):[];
+ if(isMichaOrganisation()&&!isAdmin()&&!myTiles.some(function(t){return t[2]==="papierView";}))
+  myTiles=myTiles.slice(0,3).concat([["🗂️","Papierkram Organisation","papierView","papierList"]]).concat(myTiles.slice(3));
  setHtml(el("roleTiles"),r?('<div class="tiles tiles-main">'+myTiles.slice(0,4).map(function(t){return tileBtn(t);}).join("")+"</div>"+
   (myTiles.length>4?'<details class="more-tiles"><summary>➕ Weitere Bereiche ('+(myTiles.length-4)+')</summary><div class="tiles tiles-more">'+myTiles.slice(4).map(function(t){return tileBtn(t," tile-small");}).join("")+"</div></details>":""))
   :empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
@@ -465,8 +477,10 @@ function render(){
  var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
  allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
  var allBox=el("allAreas");if(allBox)allBox.className="";
- if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"],papierView:["🗂️ Papierkram","Nur Leitung: Checkliste & Fristen"]};
-  var views=(r?NAV_BY_ROLE[r]:["teamView","settingsView"]).filter(function(v){return v!=="home";});
+ if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"],papierView:["🗂️ Papierkram",isAdmin()?"Leitung: alles · Checkliste & Fristen":"Organisation: Checkliste & Fristen"]};
+  var views=(r?(NAV_BY_ROLE[r]||[]):["teamView","settingsView"]).slice();
+  if(canPapier()&&views.indexOf("papierView")<0)views.push("papierView");
+  views=views.filter(function(v){return v!=="home";});
   var groups=[["⭐ Für dich",["myCardView","cardView","qrView"]],["📅 Club & Termine",["eventsView","chatView","teamView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","discoverView"]],["🎨 Angebote & Hilfe",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView","papierView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
   setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'"><b>'+labels[v][0]+'</b><small>'+labels[v][1]+'</small></button>';}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
@@ -1364,7 +1378,7 @@ function bind(){
  on("globalSearch","input",function(){
   var q=this.value.trim().toLowerCase(),box=el("searchResults");
   if(!q){box.innerHTML="";return;}
-  var hits=[],allowedViews=role()?NAV_BY_ROLE[role()]:["home","teamView","settingsView"];
+  var hits=[],allowedViews=role()?(NAV_BY_ROLE[role()]||[]).slice():["home","teamView","settingsView"];if(canPapier()&&allowedViews.indexOf("papierView")<0)allowedViews.push("papierView");
   AREA_SEARCH.forEach(function(a){
    if(allowedViews.indexOf(a[1])<0)return;
    if(a[4]&&!isStaff())return;
@@ -3842,9 +3856,10 @@ document.addEventListener("keydown",function(ev){
  }
 });
 
-/* v58 Papierkram fuer Leitung Felix/Sybila + Co-Leitung Dustin:
-   einfache Checkliste, grosse Schrift, nur Admin. Vorlage, keine
-   echten Dokumente. Stand bleibt lokal auf dem Geraet. */
+/* v59 Papierkram: Leitung Felix/Sybila + Co-Leitung Dustin sieht alles,
+   Micha (Organisation) nur seine Organisations-Punkte. Einfache
+   Checkliste, grosse Schrift. Vorlage, keine echten Dokumente.
+   Stand bleibt lokal auf dem Geraet. */
 var PAPIER_ITEMS=[
  ["🏛️ Verein & Amt","Satzung","Die Regeln vom Verein. Aktuelle Fassung ablegen."],
  ["🏛️ Verein & Amt","Vereinsregister-Auszug","Nachweis vom Amtsgericht, wer den Verein vertreten darf."],
@@ -3882,13 +3897,26 @@ var PAPIER_ITEMS=[
  ["📋 Alltag & Berichte","Dienstplan & Stunden","Wer arbeitet wann? Stunden der Ehrenamtlichen sammeln."],
  ["📋 Alltag & Berichte","Monatsbericht","Zahlen und kurze Notizen für Felix, Sybila und Dustin."],
  ["📋 Alltag & Berichte","Presse & Öffentlichkeitsarbeit","Flyer, Plakate, Webseite, Social Media. Fotoerlaubnis prüfen."],
- ["📋 Alltag & Berichte","Wichtige Kontakte","Stadt, Jugendamt, Vermieter, Versicherung, Bank, Handwerker."]
+ ["📋 Alltag & Berichte","Wichtige Kontakte","Stadt, Jugendamt, Vermieter, Versicherung, Bank, Handwerker."],
+ ["📌 Organisation (Micha)","Termine & Jahresplanung","Alle Termine eintragen: Offene Tür, Mädchen-Tag, Feste, Ferien, Schließzeiten."],
+ ["📌 Organisation (Micha)","Dienstplan","Wer ist wann da? Vertretung bei Krankheit klären und Team informieren."],
+ ["📌 Organisation (Micha)","Einkauf & Material","Einkaufsliste führen, Material prüfen und rechtzeitig nachkaufen. Belege an die Leitung geben."],
+ ["📌 Organisation (Micha)","Reparaturen","Schäden aufschreiben, Leitung informieren, Handwerker-Termin und Erledigung eintragen."],
+ ["📌 Organisation (Micha)","Schlüssel","Wer hat welchen Schlüssel? Ausgabe und Rückgabe aufschreiben."],
+ ["📌 Organisation (Micha)","Inventar","Geräte, Möbel und Spiele zählen. Kaputt oder fehlt etwas? Aufschreiben."],
+ ["📌 Organisation (Micha)","Veranstaltungen & Feste","Planen: Datum, Helfer, Essen, Aufbau, Flyer und Anmeldung."],
+ ["📌 Organisation (Micha)","Ausflüge","Ziel, Termin, Anmeldung, Einwilligungen, Begleitpersonen und Fahrt klären."],
+ ["📌 Organisation (Micha)","Presse & Flyer","Flyer verteilen, Plakate aufhängen, Termine bekannt machen. Fotoerlaubnis prüfen."],
+ ["📌 Organisation (Micha)","Wichtige Kontakte Organisation","Handwerker, Vermieter, Stadt, Lieferanten und Team-Nummern griffbereit ablegen."]
 ];
 var _papierFilter="alle";
 function papierState(){try{return JSON.parse(localStorage.getItem("felix-papierkram-v1")||"{}");}catch(e){return{};}}
 function papierSave(s){try{localStorage.setItem("felix-papierkram-v1",JSON.stringify(s));}catch(e){}}
 function papierAll(){var s=papierState();var items=PAPIER_ITEMS.map(function(x,i){return{id:"p"+i,cat:x[0],title:x[1],hint:x[2]};});
- (s.custom||[]).forEach(function(c){items.push(c);});return items;}
+ (s.custom||[]).forEach(function(c){items.push(c);});
+ if(isAdmin())return items;
+ /* Micha sieht nur Organisation, keine Leitungs-/Finanz-/Kinderakten. */
+ return items.filter(function(it){return it.cat==="📌 Organisation (Micha)";});}
 function papierDueInfo(due,done){
  if(!due)return"";
  var d=new Date(due+"T12:00:00"),now=new Date();now.setHours(12,0,0,0);
@@ -3902,7 +3930,17 @@ function papierDueInfo(due,done){
 }
 function renderPapier(){
  var box=el("papierList");if(!box)return;
- if(!isAdmin()){box.innerHTML=empty("Papierkram sieht nur die Leitung (Felix/Sybila) und Co-Leitung Dustin mit Admin-Rechten.");return;}
+ if(!canPapier()){box.innerHTML=empty("Papierkram sehen nur die Leitung (Felix/Sybila), Co-Leitung Dustin und Micha (Organisation).");return;}
+ var _pt=el("papierTitle"),_pi=el("papierIntro"),_pn=el("papierNote");
+ if(isAdmin()){
+  if(_pt)_pt.textContent="🗂️ Papierkram für die Leitung";
+  if(_pi)_pi.innerHTML="Für <b>Felix (Leitung)</b>, <b>Sybila (2. Leitung)</b> und <b>Dustin (Co-Leitung)</b> – alles an einem Ort, auch die Organisations-Punkte von Micha.";
+  if(_pn)_pn.textContent="Nur Leitung/Co-Leitung mit Admin-Rechten und Micha (Organisation, nur seine Punkte) sehen diesen Bereich. Vorlage und Checkliste – keine echten Dokumente. Häkchen, Fristen und Notizen bleiben auf diesem Gerät.";
+ }else{
+  if(_pt)_pt.textContent="🗂️ Papierkram Organisation";
+  if(_pi)_pi.innerHTML="Für <b>Micha (Organisation)</b>: Termine, Dienstplan, Einkauf, Reparaturen, Schlüssel, Inventar, Veranstaltungen, Ausflüge, Presse und Kontakte.";
+  if(_pn)_pn.textContent="Du siehst nur deine Organisations-Punkte. Leitungs-Papierkram bleibt bei Felix, Sybila und Dustin. Vorlage und Checkliste – Häkchen, Fristen und Notizen bleiben auf diesem Gerät.";
+ }
  var s=papierState(),q=(el("papierSearch")?el("papierSearch").value:"").trim().toLowerCase();
  var items=papierAll();
  var doneCount=items.filter(function(it){return s[it.id]&&s[it.id].done;}).length;
@@ -3963,7 +4001,7 @@ document.addEventListener("click",function(ev){
   var title=val("papierNewTitle").trim();if(!title){el("papierInfo").textContent="Bitte erst aufschreiben, was fehlt.";return;}
   var s=papierState();s.custom=s.custom||[];
   var id="custom"+Date.now();
-  s.custom.push({id:id,cat:val("papierNewCat"),title:title,hint:"Eigener Punkt der Leitung."});
+  s.custom.push({id:id,cat:isAdmin()?val("papierNewCat"):"📌 Organisation (Micha)",title:title,hint:isAdmin()?"Eigener Punkt der Leitung.":"Eigener Organisations-Punkt von Micha."});
   if(val("papierNewDue")){s[id]={due:val("papierNewDue")};}
   papierSave(s);el("papierNewTitle").value="";el("papierNewDue").value="";
   el("papierInfo").textContent="✅ Punkt hinzugefügt: "+title;renderPapier();}
