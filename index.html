@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=93"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=93"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=94"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=94"></head>
 <body>
 <a class="skip-link" href="#mainContent">Zum Inhalt springen</a>
 <header>
@@ -9,7 +9,7 @@
 <p><span data-i18n="role">Rolle</span>: <b id="roleLabel">Nicht eingeloggt</b> · Leitung: Felix, Sybilla · Co-Leitung: Dustin</p>
 <label class="search-label" for="globalSearch">🔎 <span data-i18n="search">Suche</span></label>
 <input id="globalSearch" type="search" enterkeyhint="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Suchen: Kind, Termin, Freigaben, Aufgabe …">
-<div id="searchChips" class="search-chips" aria-label="Schnell suchen"><button type="button" class="search-chip chip-essen" data-search="essen">🍽️ Essen</button><button type="button" class="search-chip chip-clubkarte" data-search="clubkarte">🪪 Clubkarte</button><button type="button" class="search-chip chip-termine" data-search="termine">📅 Termine</button><button type="button" class="search-chip chip-feedback" data-search="feedback">💬 Feedback</button><button type="button" class="search-chip chip-hilfe" data-search="hilfe">❓ Hilfe</button></div><div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App installieren</button></p></div>
+<div id="searchChips" class="search-chips" aria-label="Schnell suchen"><button type="button" class="search-chip chip-essen" data-search="essen">🍽️ Essen</button><button type="button" class="search-chip chip-clubkarte" data-search="clubkarte">🪪 Clubkarte</button><button type="button" class="search-chip chip-termine" data-search="termine">📅 Termine</button><button type="button" class="search-chip chip-feedback" data-search="feedback">💬 Feedback</button><button type="button" class="search-chip chip-hilfe" data-search="hilfe">❓ Hilfe</button></div><div id="searchResults" aria-live="polite"></div><p class="install-row"><span id="onlineBadge" class="badge green">🟢 Online</span> <button id="installBtn" class="purple" type="button">📲 App installieren</button></p><p id="guestInstallInfo" class="small" aria-live="polite"></p></div>
 </header>
 <div id="topNav" role="navigation" aria-label="Zurück und Start">
 <button type="button" id="backBtn" aria-label="Zurück zur vorigen Ansicht">⬅️ Zurück</button>
@@ -58,8 +58,8 @@
 <h2>🔐 Einloggen</h2><p class="small">Mit E-Mail und Passwort einloggen. Nach der Freigabe durch die Leitung siehst du deine Bereiche.</p>
 <p class="small" data-auth-info aria-live="polite"></p>
 
-<label>E-Mail-Adresse</label><input id="loginId" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
-<label>Passwort</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Passwort">
+<label>E-Mail-Adresse</label><input id="loginId" type="email" required autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse">
+<label>Passwort</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Passwort">
 <label class="check"><input type="checkbox" id="showLoginPassword"> Passwort anzeigen</label>
 <button type="button" id="loginBtn" class="green">Einloggen</button>
 <button type="button" id="forgotBtn" class="secondary">Passwort vergessen</button>
@@ -904,5 +904,5 @@
 <nav id="bottomNav" aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="nav-item nav-c-orange active" aria-label="Start öffnen"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Start</span></button><button type="button" data-view="eventsView" class="nav-item nav-c-blue" aria-label="Termine öffnen"><span class="nav-icon" aria-hidden="true">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="cardView" class="nav-item nav-c-yellow nav-center" aria-label="Stempel öffnen"><span class="nav-icon" aria-hidden="true">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-item nav-c-pink" aria-label="Chat öffnen"><span class="nav-icon" aria-hidden="true">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-item nav-c-grey" aria-label="Einstellungen öffnen"><span class="nav-icon" aria-hidden="true">⚙️</span><span class="nav-label">Einstellungen</span></button>
 </nav>
-<script src="config.js?v=93"></script><script src="app.js?v=93"></script>
+<script src="config.js?v=94"></script><script src="app.js?v=94"></script>
 </body></html>

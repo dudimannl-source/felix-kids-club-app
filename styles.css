@@ -922,3 +922,12 @@ body.role-praktikant #incidentCard,body.role-praktikant #qualCard,body.role-prak
 .clubcard-back{flex:1;display:flex;gap:16px;align-items:center;padding:14px}
 .clubcard-qr{width:min(210px,42vw);height:auto;image-rendering:pixelated;background:#fff}
 @media(max-width:520px){.clubcard-head img{width:76px;height:48px}.clubcard-head b{font-size:19px}.clubcard-name{font-size:24px}.clubcard-role{font-size:16px}}
+
+/* v94: deutsche Fotoauswahl, Gast-Installationshinweis */
+.de-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.de-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important}
+.de-file-btn{min-height:48px}
+.de-file-name{font-size:14px;color:#455a64;overflow-wrap:anywhere}
+body.dark .de-file-name{color:#cfd8dc}
+#guestInstallInfo{font-weight:700;line-height:1.45}
+#guestInfo{font-weight:700;line-height:1.45}
