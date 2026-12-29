@@ -1277,10 +1277,10 @@ function bind(){
    if(data===null){el("regPhotoPreview").innerHTML='<p class="small">⚠️ Dieses Foto konnte nicht gelesen werden. Bitte ein anderes Bild wählen oder ohne Foto registrieren.</p>';return;}
    regPhotoData=data||"";
    el("regPhotoPreview").innerHTML=regPhotoData?'<img class="photo-preview-img" alt="Vorschau deines Clubkarten-Fotos" src="'+regPhotoData+'"><p class="small">Foto nur für die Clubkarte, nicht öffentlich. Bitte unten das Einwilligungs-Häkchen setzen.</p>':"";
-   el("regPhotoRemove").hidden=!regPhotoData;
+   el("regPhotoRemove").hidden=!regPhotoData;if(el("regPhotoConsentWrap"))el("regPhotoConsentWrap").hidden=!regPhotoData;
   });
  });
- on("regPhotoRemove","click",function(){regPhotoData="";el("regPhoto").value="";el("regPhotoPreview").innerHTML="";el("regPhotoConsent").checked=false;this.hidden=true;});on("forgotBtn","click",resetPassword);on("logoutBtn","click",logout);on("logoutBtnWaiting","click",logout);
+ on("regPhotoRemove","click",function(){regPhotoData="";el("regPhoto").value="";el("regPhotoPreview").innerHTML="";el("regPhotoConsent").checked=false;if(el("regPhotoConsentWrap"))el("regPhotoConsentWrap").hidden=true;this.hidden=true;});on("forgotBtn","click",resetPassword);on("logoutBtn","click",logout);on("logoutBtnWaiting","click",logout);
  [["loginId",login],["loginPassword",login],["regName",register],["regId",register],["regPassword",register],["regPassword2",register]].forEach(function(p){
   on(p[0],"keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();p[1]();}});});
  on("msgText","keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();el("sendMsg").click();}});
@@ -1288,22 +1288,25 @@ function bind(){
  on("showRegPassword","change",function(){el("regPassword").type=el("regPassword2").type=this.checked?"text":"password";});
  on("regPassword","input",function(){var v=this.value;var s=v.length>=12?"stark":v.length>=8?"okay":"zu kurz (mind. 8 Zeichen)";
   el("passwordStrength").textContent="Passwortstärke: "+s;});
- var roleInfo={kind:"Kind ab 11: kindgerecht, Spiele, Clubkarte, moderierter Chat. Unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten (unten eintragen), ab 16 ohne. Kinder 8–10 Jahre nutzen die App über das Elternkonto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. K01, E01, M01). Die Leitung prüft die Elternzustimmung und gibt das Konto frei.",
-  eltern:"Eltern: nur eigenes Kind, Termine, Anmeldung, Sprechtag. Kinder unter 11 (auch 8–10 Jahre) nutzen die App über dieses Elternkonto und bekommen kein eigenes Konto. Du erhältst automatisch einen fortlaufenden Clubkarten-Code (z. B. K01, E01, M01). Zuordnung durch die Leitung.",
-  betreuer:"Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
-  mitarbeiter:"Ehrenamtliche/r Mitarbeiter/in: Alle Mitarbeiter im Felix Kids Club sind ehrenamtlich und registrieren sich selbst. Die Leitung gibt dein Konto danach nur frei. Anwesenheit, Aufgaben, Angebote und Dienstplan erst nach der Freigabe.",
-  praktikant:"Praktikant: Aufgaben/Dienstplan erst nach Freigabe durch die Leitung."};
+ var roleInfo={kind:"🧒 Kind ab 11: Clubkarte, Stempel, Termine und moderierter Chat.",
+  eltern:"👨‍👩‍👧 Eltern: nur das eigene Kind sehen. Kinder unter 11 nutzen die App über dieses Konto.",
+  betreuer:"🏠 Betreuer/Wohngruppe: nur zugeordnete Kinder, Abholung und Termine.",
+  mitarbeiter:"🙋 Alle Mitarbeiter sind ehrenamtlich und registrieren sich selbst. Die Leitung gibt das Konto danach frei.",
+  praktikant:"🎓 Praktikant: Aufgaben und Dienstplan nach Freigabe durch die Leitung."};
  function updRoleInfo(){
-  el("regRoleInfo").textContent=roleInfo[el("regRole").value]||"";
-  var isKind=el("regRole").value==="kind",age=Number(el("regAge").value||0),box=el("regParentConsentBox");
-  if(box)box.hidden=!isKind||age>=16;
-  if(el("regAge"))el("regAge").closest("label")&&(el("regAge").disabled=!isKind);
+  var r=el("regRole").value,isKind=r==="kind",age=Number(el("regAge").value||0);
+  el("regRoleInfo").textContent=roleInfo[r]||"";
+  if(el("regKindFields"))el("regKindFields").hidden=!isKind;
+  if(el("regAreaWrap"))el("regAreaWrap").hidden=!(r==="mitarbeiter"||r==="praktikant");
+  var box=el("regParentConsentBox");
+  if(box)box.hidden=!(isKind&&age>=11&&age<=15);
   var info=el("regAgeInfo");
   if(info&&isKind){
-   info.innerHTML=age&&age<8?"<b>Unter 8 Jahren:</b> kein eigenes Kinderkonto. Bitte als Elternteil registrieren – die App läuft über das Elternkonto."
-    :age&&age<=10?"<b>8–10 Jahre:</b> kein eigenes Konto. Bitte oben „Elternteil“ wählen – das Kind nutzt die App über das Elternkonto."
-    :age>=16?"<b>Ab 16 Jahren:</b> keine Elternzustimmung nötig."
-    :"<b>Elternzustimmung (11–15 Jahre Pflicht):</b> In Deutschland dürfen Kinder unter 16 nicht allein in die Datenverarbeitung einwilligen. Bitte Elternname und Eltern-E-Mail eintragen und die Zustimmung bestätigen. Die Leitung prüft sie vor der Freigabe.";
+   info.innerHTML=!age?"Eigenes Konto ab 11 Jahren. 11–15 nur mit Elternzustimmung, ab 16 ohne."
+    :age<11?"<b>Unter 11:</b> kein eigenes Konto. Bitte oben „Elternteil“ wählen – das Kind nutzt die App über das Elternkonto."
+    :age<=15?"<b>11–15 Jahre:</b> Elternzustimmung unten ausfüllen."
+    :age<=18?"<b>Ab 16:</b> keine Elternzustimmung nötig."
+    :"<b>Über 18:</b> Bitte eine andere Zielgruppe wählen.";
   }
  }
  on("regRole","change",updRoleInfo);on("regAge","input",updRoleInfo);updRoleInfo();
@@ -3054,7 +3057,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=55").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=56").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }

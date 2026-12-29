@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=55"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=55"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=56"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=56"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -59,35 +59,43 @@
 <p class="auth-switch">Noch kein Konto? <button type="button" class="purple" data-guest-page="registerView">✍️ Jetzt registrieren</button></p></div>
 </section>
 <section id="registerView">
-<div class="card auth-page"><button type="button" class="secondary auth-back" data-guest-page="welcomeView">⬅️ Zurück zur Willkommen-Seite</button>
+<div class="card auth-page"><button type="button" class="secondary auth-back" data-guest-page="welcomeView">⬅️ Zurück</button>
 <h2>✍️ Registrieren</h2>
-<p class="small" id="authIntro"><b>Anmeldung mit E-Mail und Passwort.</b> Nach der Registrierung kommt eine <b>Bestätigungs-E-Mail</b> – bitte Link anklicken (auch Spam prüfen). Danach gibt die Leitung (Felix/Sybila) und Co-Leitung Dustin dein Konto frei; bis dahin siehst du keine Daten. <b>Alter:</b> Kinder 8–10 Jahre nutzen die App nur über das Elternkonto (kein eigenes Konto), jüngere Kinder ebenfalls nur über Eltern. Eigenes Kinderkonto ab 11 Jahren – <b>unter 16 Jahren nur mit Zustimmung der Eltern/Sorgeberechtigten</b> (DSGVO). Ab 16 ist keine Elternzustimmung nötig.</p>
+<p class="small" id="authIntro">In 3 Schritten. Danach: Bestätigungs-E-Mail anklicken und Freigabe durch die Leitung abwarten.</p>
 <p class="small" data-auth-info aria-live="polite"></p>
-
-<label>Vorname</label><input id="regName" autocomplete="given-name" placeholder="Vorname"><label>Nachname (für die Clubkarte)</label><input id="regLastName" autocomplete="family-name" placeholder="Nachname">
+<div class="reg-step"><h3><span>1</span> Wer bist du?</h3>
+<label>Zielgruppe</label><select id="regRole">
+<option value="kind">🧒 Kind ab 11</option>
+<option value="eltern">👨‍👩‍👧 Elternteil</option>
+<option value="betreuer">🏠 Betreuer / Wohngruppe</option>
+<option value="mitarbeiter">🙋 Ehrenamtliche/r Mitarbeiter/in</option>
+<option value="praktikant">🎓 Praktikant</option>
+</select><p id="regRoleInfo" class="reg-hint" aria-live="polite"></p></div>
+<div class="reg-step"><h3><span>2</span> Deine Angaben</h3>
+<label>Vorname</label><input id="regName" autocomplete="given-name" placeholder="Vorname">
+<label>Nachname (für die Clubkarte)</label><input id="regLastName" autocomplete="family-name" placeholder="Nachname">
 <label>E-Mail-Adresse</label><input id="regId" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
-<label>Wer bist du? Zielgruppe wählen</label><select id="regRole">
-<option value="kind">🧒 Kind ab 11 – unter 16 nur mit Elternzustimmung</option>
-<option value="eltern">👨‍👩‍👧 Elternteil – eigenes Kind, Termine & Anmeldung</option>
-<option value="betreuer">🏠 Betreuer / Wohngruppe – zugeordnete Kinder & Abholung</option>
-<option value="mitarbeiter">🙋 Ehrenamtliche/r Mitarbeiter/in – Anwesenheit, Aufgaben & Angebote</option>
-<option value="praktikant">🎓 Praktikant – Aufgaben & Dienstplan nach Freigabe</option>
-</select><p id="regRoleInfo" class="event" aria-live="polite"></p>
-<p class="small"><b>Alle Mitarbeiterinnen und Mitarbeiter im Felix Kids Club sind ehrenamtlich</b> – es gibt keine bezahlten Mitarbeiter und keine getrennte Ehrenamt-Rolle. <b>Alle ehrenamtlichen Mitarbeiterinnen und Mitarbeiter registrieren sich selbst</b> (auch Monika, Micha und Yvonne) – die Leitung (Felix, Sybila) und Co-Leitung Dustin gibt die Konten danach nur frei. Niemand kann sich selbst als Leitung registrieren.</p>
-<label>Kartenfarbe Kind (nur bei Kind-Konto)</label><select id="regCardDesign"><option value="neutral">🌈 Neutral (türkis) – für alle</option><option value="junge">👦 Junge – unter 12 hellblau, ab 12 dunkelblau</option><option value="maedchen">👧 Mädchen – unter 12 pink, ab 12 rot</option></select><p class="small">Farbe ist freiwillig wählbar: <b>unter 12</b> helle Farbe, <b>ab 12</b> (auch genau 12) dunklere Farbe. Neutral geht immer.</p><label>Bereich (nur ehrenamtliche Mitarbeiter, optional)</label><input id="regArea" placeholder="z. B. Nachhilfe, Organisation, Mädchen-Tag"><label>Alter des Kindes (nur bei Kind-Konto, Pflicht)</label><input id="regAge" type="number" min="0" max="18" inputmode="numeric" placeholder="z. B. 12">
-<div id="regParentConsentBox" class="event">
-<p class="small" id="regAgeInfo"><b>Elternzustimmung (unter 16 Pflicht):</b> In Deutschland dürfen Kinder unter 16 nicht allein in die Datenverarbeitung einwilligen. Kinder 8–10 Jahre bekommen kein eigenes Konto – bitte als Elternteil registrieren. Ab 11 ist ein eigenes Konto mit Elternzustimmung möglich, ab 16 ohne.</p>
-<label>Name eines Elternteils / Sorgeberechtigten</label><input id="regParentName" autocomplete="name" placeholder="Name der Eltern / Sorgeberechtigten">
+<div id="regKindFields" hidden>
+<label>Alter des Kindes (Pflicht)</label><input id="regAge" type="number" min="0" max="18" inputmode="numeric" placeholder="z. B. 12">
+<p class="reg-hint" id="regAgeInfo">Eigenes Konto ab 11 Jahren. 11–15 nur mit Elternzustimmung, ab 16 ohne.</p>
+<label>Kartenfarbe (freiwillig)</label><select id="regCardDesign"><option value="neutral">🌈 Neutral (türkis)</option><option value="junge">👦 Junge – unter 12 hellblau, ab 12 dunkelblau</option><option value="maedchen">👧 Mädchen – unter 12 pink, ab 12 rot</option></select>
+<div id="regParentConsentBox" class="event" hidden>
+<p class="small"><b>Elternzustimmung (11–15 Jahre Pflicht)</b></p>
+<label>Name eines Elternteils / Sorgeberechtigten</label><input id="regParentName" autocomplete="name" placeholder="Name der Eltern">
 <label>E-Mail der Eltern / Sorgeberechtigten</label><input id="regParentEmail" type="email" autocomplete="email" placeholder="E-Mail der Eltern">
-<label class="check"><input type="checkbox" id="regParentConsent"> Die Eltern / Sorgeberechtigten stimmen der Registrierung und Datenverarbeitung in der Felix-App zu. Die Leitung prüft die Zustimmung vor der Freigabe.</label>
-</div>
-<div class="event"><p class="small"><b>📷 Foto für die Clubkarte (freiwillig)</b> – für Kinder, Eltern, ehrenamtliche Mitarbeiter, Betreuer und Praktikanten. Ohne Foto geht die Registrierung genauso. Das Foto wird <b>nicht öffentlich</b> gezeigt und <b>nicht im Freunde-Profil</b> verwendet. Es bleibt komprimiert nur auf diesem Gerät für den Kartendruck gespeichert und wird nicht hochgeladen.</p><label>Foto auswählen (freiwillig)</label><input id="regPhoto" type="file" accept="image/*"><div id="regPhotoPreview"></div><button type="button" id="regPhotoRemove" class="secondary" hidden>Foto entfernen</button><label class="check"><input type="checkbox" id="regPhotoConsent"> Ich bin mit der Verwendung dieses Fotos nur für meine Clubkarte einverstanden. Bei Kindern unter 16 stimmen die Eltern/Sorgeberechtigten zu.</label></div><label>Passwort</label><input id="regPassword" type="password" autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
+<label class="check"><input type="checkbox" id="regParentConsent"> Die Eltern / Sorgeberechtigten stimmen der Registrierung zu. Die Leitung prüft das vor der Freigabe.</label>
+</div></div>
+<div id="regAreaWrap" hidden><label>Bereich (optional)</label><input id="regArea" placeholder="z. B. Nachhilfe, Organisation, Mädchen-Tag"></div>
+<label>Passwort</label><input id="regPassword" type="password" autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
 <label>Passwort wiederholen</label><input id="regPassword2" type="password" autocomplete="new-password" placeholder="Passwort wiederholen">
 <label class="check"><input type="checkbox" id="showRegPassword"> Passwörter anzeigen</label>
-<p id="passwordStrength" class="small" aria-live="polite">Passwortstärke: –</p>
-<button type="button" id="registerBtn" class="purple">Registrieren</button>
-<p class="small">Nach der Registrierung muss die Leitung (Felix/Sybila) und Co-Leitung Dustin das Konto freigeben. Kinder 8–10 Jahre nur über das Elternkonto, eigenes Kinderkonto ab 11 Jahren und unter 16 nur mit Elternzustimmung; die Leitung prüft sie vor der Freigabe. <b>Jede Zielgruppe erhält automatisch einen eigenen fortlaufenden Clubkarten-Code</b>: Kinder K01, K02 …, Eltern E01, E02 …, ehrenamtliche Mitarbeiter M01 …, Betreuer B01 …, Praktikanten P01 …. Die Leitung muss keinen Code ausdenken oder eintragen.</p>
-
+<p id="passwordStrength" class="small" aria-live="polite">Passwortstärke: –</p></div>
+<div class="reg-step"><h3><span>3</span> Foto für die Clubkarte <small>(freiwillig)</small></h3>
+<p class="reg-hint">Ohne Foto geht es genauso. Das Foto ist nicht öffentlich und bleibt nur auf diesem Gerät für den Kartendruck.</p>
+<label>Foto auswählen (freiwillig)</label><input id="regPhoto" type="file" accept="image/*"><div id="regPhotoPreview"></div><button type="button" id="regPhotoRemove" class="secondary" hidden>Foto entfernen</button>
+<label class="check" id="regPhotoConsentWrap" hidden><input type="checkbox" id="regPhotoConsent"> Ich bin mit der Verwendung dieses Fotos nur für meine Clubkarte einverstanden. Bei Kindern unter 16 stimmen die Eltern zu.</label></div>
+<button type="button" id="registerBtn" class="purple reg-submit">✅ Registrieren</button>
+<p class="reg-hint">Dein Clubkarten-Code (z. B. K01, E01, M01) wird automatisch vergeben. Niemand kann sich selbst als Leitung registrieren.</p>
 <p class="auth-switch">Schon registriert? <button type="button" class="green" data-guest-page="loginView">🔐 Einloggen</button></p></div>
 </section>
 <section id="waitingView">
@@ -585,5 +593,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Karte</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Medien</button><button type="button" data-view="moreView" hidden>Mehr</button><button type="button" data-view="clubView" hidden>Angebote</button><button type="button" data-view="discoverView" hidden>Entdecken</button>
 </nav>
-<script src="config.js?v=55"></script><script src="app.js?v=55"></script>
+<script src="config.js?v=56"></script><script src="app.js?v=56"></script>
 </body></html>
