@@ -343,6 +343,46 @@ function scrollToAnchor(anchorId){
 /* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
    oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
    noetig, um wieder auf die Startseite zu kommen. */
+/* v86: Untere Leiste je Zielgruppe – immer genau 5 Punkte, große
+   Symbole, Mitte hervorgehoben, aktiver Punkt farbig.
+   Start steht immer links (Wiederfinden), der Rest ist das Wichtigste
+   der Zielgruppe. Alles andere bleibt über Start-Ordner + Suche erreichbar. */
+var BOTTOM_NAV={
+ kind:[["🏠","Start","home","","orange"],["📅","Termine","eventsView","","blue"],["⭐","Stempel","cardView","","yellow"],["🌈","Freunde","discoverView","friendsCard","pink"],["⚙️","Einstellungen","settingsView","","grey"]],
+ eltern:[["🏠","Start","home","","orange"],["📅","Termine","eventsView","","blue"],["👨‍👩‍👧","Mein Kind","membersView","members","green"],["🍽️","Essen","clubView","cookingCard","teal"],["⚙️","Einstellungen","settingsView","","grey"]],
+ betreuer:[["🏠","Start","home","","orange"],["👥","Kinder","membersView","members","teal"],["📅","Termine","eventsView","","blue"],["🧑‍🤝‍🧑","Team","teamView","teamList","purple"],["⚙️","Einstellungen","settingsView","","grey"]],
+ mitarbeiter:[["🏠","Start","home","","orange"],["👥","Mitglieder","membersView","members","teal"],["📷","QR-Scan","qrView","qrScan","red"],["✅","Aufgaben","moreView","tasks","green"],["⚙️","Einstellungen","settingsView","","grey"]],
+ monika:[["🏠","Start","home","","orange"],["📚","Nachhilfe","clubView","tutorList","purple"],["📷","QR-Scan","qrView","qrScan","red"],["👥","Mitglieder","membersView","members","teal"],["⚙️","Einstellungen","settingsView","","grey"]],
+ micha:[["🏠","Start","home","","orange"],["📌","Aufgaben","moreView","tasks","green"],["📷","QR-Scan","qrView","qrScan","red"],["📅","Termine","eventsView","","blue"],["⚙️","Einstellungen","settingsView","","grey"]],
+ yvonne:[["🏠","Start","home","","orange"],["👧","Mädchen-Tag","eventsView","events","pink"],["📷","QR-Scan","qrView","qrScan","red"],["👥","Mitglieder","membersView","members","teal"],["⚙️","Einstellungen","settingsView","","grey"]],
+ admin:[["🏠","Start","home","","orange"],["🛡️","Freigaben","settingsView","accountsSection","purple"],["📷","QR-Scan","qrView","qrScan","red"],["👥","Mitglieder","membersView","members","teal"],["📝","Anmeldungen","paperRegsView","paperRegsCard","green"]],
+ praktikant:[["🏠","Start","home","","orange"],["📅","Termine","eventsView","","blue"],["✅","Aufgaben","moreView","tasks","green"],["🧑‍🤝‍🧑","Team","teamView","teamList","purple"],["⚙️","Einstellungen","settingsView","","grey"]]};
+BOTTOM_NAV.ehrenamt=BOTTOM_NAV.mitarbeiter;
+function bottomNavKey(){
+ var r=role();if(!r)return "";
+ if(isYvonne())return "yvonne";
+ return BOTTOM_NAV[r]?r:"mitarbeiter";
+}
+var _bottomNavKey=null;
+function renderBottomNav(){
+ var nav=el("bottomNav")||document.querySelector("nav");if(!nav)return;
+ nav.hidden=!isApproved();
+ var key=bottomNavKey();
+ if(key&&key!==_bottomNavKey){
+  _bottomNavKey=key;
+  nav.setAttribute("aria-label","Hauptnavigation "+key);
+  nav.innerHTML=BOTTOM_NAV[key].map(function(n,i){
+   return '<button type="button" data-view="'+n[2]+'"'+(n[3]?' data-anchor="'+n[3]+'"':"")+
+    ' class="nav-item nav-c-'+n[4]+(i===2?" nav-center":"")+'" aria-label="'+esc(n[1])+' öffnen">'+
+    '<span class="nav-icon" aria-hidden="true">'+n[0]+'</span><span class="nav-label">'+esc(n[1])+"</span></button>";
+  }).join("");
+ }
+ nav.querySelectorAll("button[data-view]").forEach(function(b){
+  var on=b.dataset.view===currentViewId;
+  b.classList.toggle("active",on);
+  if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ });
+}
 var VIEW_TITLES={welcomeView:"👋 Willkommen",loginView:"🔐 Einloggen",registerView:"✍️ Registrieren",waitingView:"⏳ Freigabe",home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte & Stempel",mediaView:"📷 Fotos & Videos",moreView:"✅ Aufgaben & Organisation",clubView:"🎨 Angebote & Hilfe",discoverView:"🌈 Freunde & Spiele",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte",printCardsView:"🖨️ Clubkarten drucken",paperFormView:"📝 Anmeldung A4",paperRegsView:"📝 Ausgefüllte Anmeldungen"};
 var currentViewId="welcomeView",navStack=[],_justRegistered=false;
 function isApproved(){return !!(profile&&profile.status==="approved");}
@@ -378,7 +418,7 @@ function showView(id,scroll,anchorId,opts){
   }
   currentViewId=id;
   document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("active",s.id===id);});
-  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===id);});
+  renderBottomNav();
   if(!opts.fromHistory&&window.history&&history.pushState){
    try{history.pushState({felixView:id},"","#"+id);}catch(e){}
   }
@@ -473,17 +513,14 @@ function render(){
  setHtml(el("roleTiles"),r?('<div class="tiles tiles-main">'+myTiles.slice(0,4).map(function(t){return tileBtn(t);}).join("")+"</div>"+
   (myTiles.length>4?'<details class="more-tiles"><summary>➕ Weitere Bereiche ('+(myTiles.length-4)+')</summary><div class="tiles tiles-more">'+myTiles.slice(4).map(function(t){return tileBtn(t," tile-small");}).join("")+"</div></details>":""))
   :empty("Nach Login und Freigabe erscheinen hier deine Bereiche."));
- var allowed=r?NAV_BY_ROLE[r]:["home","teamView","settingsView"];
- var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
- allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
+
  var allBox=el("allAreas");if(allBox)allBox.className="";
  if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"],printCardsView:["🖨️ Clubkarten drucken","Alle Karten · Vorder-/Rückseite · nur Team"],paperRegsView:["📝 Ausgefüllte Anmeldungen","Jungen/Mädchen · A–Z · einscannen · nur Team"],paperFormView:["📝 Anmeldung A4","Blatt drucken oder direkt abschicken"]};
   var views=(r?(NAV_BY_ROLE[r]||[]):["teamView","settingsView"]).slice();
   views=views.filter(function(v){return v!=="home";});
   var groups=[["⭐","Für dich","Deine Karte, Stempel und QR",["myCardView","cardView","qrView"],"folder-yellow"],["📅","Heute & Club","Termine, Chat und Team",["eventsView","chatView","teamView"],"folder-blue"],["👨‍👩‍👧","Kinder & Familie","Kinder, Anmeldung A4, Fotos, Freunde",["membersView","paperFormView","mediaView","discoverView"],"folder-green"],["🎨","Angebote & Hilfe","Essen, Nachhilfe, Kreativ und Hilfe",["clubView"],"folder-pink"],["🧑‍🏫","Team & Organisation","Aufgaben, Dienstplan, Clubkarten, Anmeldungen",["moreView","printCardsView","paperRegsView"],"folder-orange"],["⚙️","Konto & Hilfe","Mein Konto, Einstellungen und Hilfe",["settingsView"],"folder-grey"]];
   setHtml(allBox,'<div class="folder-grid">'+groups.map(function(g,gi){var vs=g[3].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<details class="folder-card '+g[4]+'"'+(gi===0?" open":"")+'><summary aria-label="Ordner '+g[1]+' öffnen, '+vs.length+' Bereiche"><span class="folder-icon" aria-hidden="true">'+g[0]+'</span><span class="folder-text"><b>'+g[1]+'</b><small>'+g[2]+'</small></span><span class="folder-count" aria-hidden="true">'+vs.length+'</span><span class="folder-arrow" aria-hidden="true">⌄</span></summary><div class="area-grid folder-items">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'"><b>'+labels[v][0]+'</b><small>'+labels[v][1]+'</small></button>';}).join("")+"</div></details>":"";}).join("")+"</div>"); }
- document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
- var _nav=document.querySelector("nav");if(_nav)_nav.hidden=!isApproved();
+ renderBottomNav();
  ["globalSearch","searchResults","searchChips"].forEach(function(i){if(el(i))el(i).hidden=!isApproved();});
  var _sl=document.querySelector(".search-label");if(_sl)_sl.hidden=!isApproved();
  el("supaStatus").textContent=!SUPA_URL||!SUPA_KEY?"⚠️ Die App ist gerade nicht verfügbar.":
@@ -1446,7 +1483,7 @@ document.addEventListener("click",function(ev){
 function on(id,event,fn){var n=el(id);if(n)n.addEventListener(event,fn);}
 function val(id){return el(id)?el(id).value.trim():"";}
 function bind(){
- document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){showView(b.dataset.view);});});
+ var _bn=el("bottomNav")||document.querySelector("nav");if(_bn)_bn.addEventListener("click",function(ev){var b=ev.target&&ev.target.closest?ev.target.closest("button[data-view]"):null;if(!b)return;showView(b.dataset.view,true,b.dataset.anchor||null);});
  on("backBtn","click",goBack);
  on("homeBtn","click",goHome);
  window.addEventListener("popstate",function(ev){
