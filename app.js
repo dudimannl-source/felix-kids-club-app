@@ -496,11 +496,13 @@ function showView(id,scroll,anchorId,opts){
  opts=opts||{};
  /* Klare Seiten: vor Login nur Willkommen/Login/Registrieren,
     wartend nur Warteseite, freigegeben normale App. */
- if(isApproved()){if(["welcomeView","loginView","registerView","waitingView"].indexOf(id)>=0)id="home";}
- else if(session||_justRegistered){id="waitingView";}
- else if(["welcomeView","loginView","registerView","paperFormView"].indexOf(id)<0)id="welcomeView";
- var allowed=role()?(NAV_BY_ROLE[role()]||[]).slice():["home","teamView","settingsView"];
- if(isApproved()&&allowed.indexOf(id)<0)id="home";
+ if(id!=="paperFormView"){
+  if(isApproved()){if(["welcomeView","loginView","registerView","waitingView"].indexOf(id)>=0)id="home";}
+  else if(session||_justRegistered){id="waitingView";}
+  else if(["welcomeView","loginView","registerView","paperFormView"].indexOf(id)<0)id="welcomeView";
+  var allowed=role()?(NAV_BY_ROLE[role()]||[]).slice():["home","teamView","settingsView"];
+  if(isApproved()&&allowed.indexOf(id)<0)id="home";
+ }
  if(id!=="qrView"&&qrStream)stopQr();
  var cur=document.querySelector("main section.active");
  var changed=!cur||cur.id!==id;
@@ -672,7 +674,7 @@ function render(){
  if(el("waitingLoginBtn"))el("waitingLoginBtn").hidden=loggedIn;
  if(el("logoutBtnWaiting"))el("logoutBtnWaiting").hidden=!loggedIn;
  if(loggedIn){el("loginPassword").value="";el("regPassword").value="";el("regPassword2").value="";}
- var _want=approved?((["welcomeView","loginView","registerView","waitingView"].indexOf(currentViewId)>=0)?"home":currentViewId):((loggedIn||_justRegistered)?"waitingView":((["welcomeView","loginView","registerView","paperFormView"].indexOf(currentViewId)>=0)?currentViewId:"welcomeView"));
+ var _want=currentViewId==="paperFormView"?"paperFormView":(approved?((["welcomeView","loginView","registerView","waitingView"].indexOf(currentViewId)>=0)?"home":currentViewId):((loggedIn||_justRegistered)?"waitingView":((["welcomeView","loginView","registerView","paperFormView"].indexOf(currentViewId)>=0)?currentViewId:"welcomeView")));
  if(_want!==currentViewId){navStack=[];showView(_want,false,null,{back:true});}
  var active=document.querySelector("main section.active");
  renderSection(active?active.id:"welcomeView");
@@ -1567,7 +1569,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=95").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=96").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -2741,6 +2743,10 @@ function saveScan(btn){
  });
 }
 document.addEventListener("click",function(ev){
+ /* v96: Startseiten-Buttons Anmeldung Junge/Maedchen (data-paper-gender)
+    hatten keinen Handler - openPaperForm wurde nie aufgerufen. */
+ var pg=ev.target&&ev.target.closest?ev.target.closest("[data-paper-gender]"):null;
+ if(pg&&!pg.disabled){ev.preventDefault();openPaperForm(pg.dataset.paperGender);return;}
  var b=ev.target&&ev.target.closest?ev.target.closest(
   "#pfDownloadBtn,#pfPrintBtn,#pfSubmitBtn,#pfSignatureClear,#scanSaveBtn,[data-paper-delete],[data-pf-gender]"):null;
  if(!b||b.disabled)return;
