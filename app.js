@@ -27,13 +27,16 @@ function isStaff(){return["mitarbeiter","ehrenamt","monika","micha","admin"].ind
 function isAdmin(){return role()==="admin";}
 function isDustinProfile(p){return !!(p&&String(p.display_name||"").trim().toLowerCase()==="dustin");}
 function isDustin(){return isDustinProfile(profile);}
+/* Schreibweise: Sybilla (mit Doppel-l). Alte Eintraege mit Sybila werden erkannt und als Sybilla angezeigt. */
+function isSybillaName(n){var s=String(n||"").trim().toLowerCase();return s==="sybilla"||s==="sybila";}
+function fixSybilla(n){return isSybillaName(n)?"Sybilla":n;}
 /* Dustin ist KEINE Leitung: Co-Leitung / ehrenamtlicher Mitarbeiter.
-   Nur Felix (Leitung) und Sybila (2. Leitung) sind Leitung.
+   Nur Felix (Leitung) und Sybilla (2. Leitung) sind Leitung.
    Dustins Admin-Rechte zum Freigeben bleiben bestehen. */
 function displayRoleFor(name,r){
  var dn=String(name||"").trim().toLowerCase();
  if(dn==="dustin")return "Co-Leitung / ehrenamtlicher Mitarbeiter (Admin-Rechte)";
- if(r==="admin"&&dn==="sybila")return "2. Leitung / Admin";
+ if(r==="admin"&&isSybillaName(dn))return "2. Leitung / Admin";
  if(r==="admin"&&dn==="felix")return "Leitung / Admin";
  return roleName(r);
 }
@@ -41,7 +44,7 @@ function displayRoleName(p){
  if(!p)return "Nicht eingeloggt";
  if(isDustinProfile(p))return "Co-Leitung / ehrenamtlicher Mitarbeiter (Admin-Rechte)";
  var dn=String(p.display_name||"").trim().toLowerCase();
- if(p.role==="admin"&&dn==="sybila")return "2. Leitung / Admin";
+ if(p.role==="admin"&&isSybillaName(dn))return "2. Leitung / Admin";
  if(p.role==="admin"&&dn==="felix")return "Leitung / Admin";
  return roleName(p.role);
 }
@@ -60,7 +63,7 @@ function isYvonne(){return (role()==="mitarbeiter"||role()==="ehrenamt")&&profil
 function uid(){return session&&session.user?session.user.id:null;}
 var TEAM_FALLBACK=[
 {display_name:"Felix",team_role:"Leitung",area:"Leitung & Geschenke",responsibilities:"Gesamtleitung; Geschenk bei 30 Stempeln aussuchen",permissions:"Admin/Leitung; Monatsbericht"},
-{display_name:"Sybila",team_role:"2. Leitung",area:"Leitung",responsibilities:"Vertretung der Leitung; Freigaben",permissions:"Admin/Leitung; Monatsbericht"},
+{display_name:"Sybilla",team_role:"2. Leitung",area:"Leitung",responsibilities:"Vertretung der Leitung; Freigaben",permissions:"Admin/Leitung; Monatsbericht"},
 {display_name:"Dustin",team_role:"Co-Leitung",area:"Co-Leitung & App",responsibilities:"Co-Leitung (ehrenamtlicher Mitarbeiter); App einrichten",permissions:"Admin-Rechte (Freigaben); Monatsbericht"},
 {display_name:"Monika",team_role:"Ehrenamtliche Mitarbeiterin Nachhilfe",area:"Nachhilfe",responsibilities:"Hausaufgabenhilfe und Nachhilfe-Anfragen bearbeiten",permissions:"Ehrenamtliche Mitarbeiterin; Nachhilfe-Bereich zuständig"},
 {display_name:"Micha",team_role:"Ehrenamtlicher Mitarbeiter Organisation",area:"Organisation",responsibilities:"Organisation, Termine und Aufgaben koordinieren",permissions:"Ehrenamtlicher Mitarbeiter; Organisation/Termine/Aufgaben zuständig"},
@@ -69,7 +72,7 @@ var TABLES=["profiles","children","events","registrations","messages","clubcard_
 TABLES.forEach(function(t){data[t]=[];});
 function errText(status,body){var msg=(body&&(body.message||body.msg||body.error_description||body.error))||"";
  if(status===401)return"Nicht eingeloggt oder Sitzung abgelaufen. Bitte erneut einloggen.";
- if(status===403||/row-level security|permission denied/i.test(msg))return"Keine Berechtigung: Für deine Rolle nicht freigegeben. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen.";
+ if(status===403||/row-level security|permission denied/i.test(msg))return"Keine Berechtigung: Für deine Rolle nicht freigegeben. Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin fragen.";
  if(status===409||/duplicate|unique/i.test(msg))return"Dieser Eintrag existiert bereits (z. B. schon angemeldet oder heute schon gestempelt).";
  if(status===404)return"Nicht gefunden.";
  return msg?("Fehler: "+msg):("Fehler (HTTP "+status+").");}
@@ -291,7 +294,7 @@ var AREA_SEARCH=[
  ["🌙 Tagesabschluss","moreView","closeCard","tagesabschluss checkliste ende raeume licht tueren",1],
  ["🎨 Kreativangebote","clubView","creativeList","kreativ basteln malen angebot",0],
  ["🎒 Bitte mitbringen","clubView","cookingCard","mitbringen bring schuerze dose essen",0],
- ["🍽️ Was gibt es zu essen?","clubView","cookingCard","essen essensplan hauptspeise salat nachtisch sybila kocht kochen backen allergene vegetarisch vegan halal mitbringen snack",0],
+ ["🍽️ Was gibt es zu essen?","clubView","cookingCard","essen essensplan hauptspeise salat nachtisch sybilla sybila kocht kochen backen allergene vegetarisch vegan halal mitbringen snack",0],
  ["🎲 Ausleihliste","clubView","lendingList","ausleihen spiel geraet liste",0],
  ["💡 Kinderwunschbox","clubView","wishList","wunsch wunschbox idee",0],
  ["🏆 Turniere","discoverView","tournamentList","turnier wettkampf",0],
@@ -311,14 +314,14 @@ var AREA_SEARCH=[
  ["🔔 Erinnerungen","settingsView","reminderList","erinnerung push benachrichtigung ruhezeit",0],
  ["📲 App installieren","settingsView","installCard","installieren app startbildschirm offline",0],
  ["🔐 Datenschutz","settingsView","","datenschutz meine daten loeschung auskunft foto widerruf",0],
- ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybila dustin monika micha yvonne leitung co-leitung",0],
+ ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybilla sybila dustin monika micha yvonne leitung co-leitung",0],
  ["⚙️ Einstellungen","settingsView","","einstellungen mein konto sprache push offline",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
  monika:["Hallo Monika","Nachhilfe-Anfragen stehen vorne. Zuständig: Monika."],
  micha:["Hallo Micha","Organisation, Termine und Aufgaben stehen vorne. Zuständig: Micha."],
- admin:["Leitung / Co-Leitung","Freigaben, Geschenke, Berichte und Team. Leitung: Felix und Sybila. Co-Leitung: Dustin."]};
+ admin:["Leitung / Co-Leitung","Freigaben, Geschenke, Berichte und Team. Leitung: Felix und Sybilla. Co-Leitung: Dustin."]};
 GREET.mitarbeiter=["Ehrenamtliche/r Mitarbeiter/in","Alle Mitarbeiter im Club sind ehrenamtlich. Anwesenheit, Aufgaben, Angebote und Moderation."];
 GREET.yvonne=["Hallo Yvonne","Mädchen-Tag jeden Freitag 16–18 Uhr steht vorne. Zuständig: Yvonne."];
 GREET.ehrenamt=GREET.mitarbeiter;GREET.praktikant=["Willkommen im Team","Aufgaben und Dienstplan nach Freigabe durch die Leitung."];
@@ -455,9 +458,9 @@ function render(){
  document.body.className=(prefs.dark?"dark ":"")+(prefs.large?"large ":"")+(prefs.easy?"easy ":"")+(r?"role-"+r:"");
  applyI18n();
  document.documentElement.lang=prefs.language;document.documentElement.dir=prefs.language==="ar"?"rtl":"ltr";
- el("roleLabel").textContent=profile?(profile.display_name+" · "+(isYvonne()?"Ehrenamtliche Mitarbeiterin · Mädchen-Tag":displayRoleName(profile))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
- el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybila, Co-Leitung Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
- var g=r?(isYvonne()?GREET.yvonne:isDustin()?["Co-Leitung / ehrenamtlicher Mitarbeiter","Du bist Co-Leitung und ehrenamtlicher Mitarbeiter (keine Leitung) mit Admin-Rechten zum Freigeben. Leitung: Felix und Sybila."]:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybila) und Co-Leitung Dustin das Konto frei."];
+ el("roleLabel").textContent=profile?(fixSybilla(profile.display_name)+" · "+(isYvonne()?"Ehrenamtliche Mitarbeiterin · Mädchen-Tag":displayRoleName(profile))+(profile.status!=="approved"?" ("+profile.status+")":"")):"Nicht eingeloggt";
+ el("roleSubtitle").textContent=r==="kind"?"Deine Felix-App 🌈":(r==="eltern"||r==="betreuer"?"Eltern & Betreuer · Termine · eigenes Kind":(isStaff()?"Team · Leitung Felix/Sybilla, Co-Leitung Dustin · Monika Nachhilfe · Micha Organisation · Yvonne Mädchen-Tag":"Eltern · Kinder ab 11 · Ehrenamtliche Mitarbeiter"));
+ var g=r?(isYvonne()?GREET.yvonne:isDustin()?["Co-Leitung / ehrenamtlicher Mitarbeiter","Du bist Co-Leitung und ehrenamtlicher Mitarbeiter (keine Leitung) mit Admin-Rechten zum Freigeben. Leitung: Felix und Sybilla."]:GREET[r]):["Willkommen im Felix Kids Club","Bitte einloggen oder registrieren. Nach der Registrierung gibt die Leitung (Felix/Sybilla) und Co-Leitung Dustin das Konto frei."];
  el("roleGreeting").textContent=g[0];
  var _pendFriends=isStaff()?data.friend_posts.filter(function(p){return p.status==="pending";}).length:0;
  el("roleIntro").textContent=g[1]+(_pendFriends?" 🛡️ "+_pendFriends+" Freunde-Eintrag/Einträge warten auf Moderation (Freunde & Entdecken).":"");
@@ -507,7 +510,7 @@ function render(){
  el("logoutRow").hidden=!loggedIn;
  el("accountsSection").hidden=!approved||!isStaff();
  var waiting=el("authWaiting");
- waiting.innerHTML=approved?"":(_justRegistered&&!loggedIn?"<b>Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken</b> (auch Spam-Ordner prüfen). Danach einloggen – dein Konto wartet dann auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren."));
+ waiting.innerHTML=approved?"":(_justRegistered&&!loggedIn?"<b>Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken</b> (auch Spam-Ordner prüfen). Danach einloggen – dein Konto wartet dann auf Freigabe durch die Leitung (Felix/Sybilla) und Co-Leitung Dustin.":(profile?(profile.status==="rejected"?"<b>Dein Konto ist gesperrt/abgelehnt.</b><br>Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin kontaktieren.":"<b>Dein Konto wartet auf Freigabe durch die Leitung (Felix/Sybilla) und Co-Leitung Dustin.</b><br>Du bist eingeloggt, siehst aber noch keine Daten. Bitte später erneut öffnen."):"<b>Eingeloggt, aber kein Profil gefunden.</b><br>Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin informieren."));
  if(el("waitingSession"))el("waitingSession").innerHTML=profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+")"+(profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")):"";
  if(el("waitingLoginBtn"))el("waitingLoginBtn").hidden=loggedIn;
  if(el("logoutBtnWaiting"))el("logoutBtnWaiting").hidden=!loggedIn;
@@ -583,8 +586,8 @@ function renderStats(){
 }
 function renderTeam(){
  var team=data.team_members.length?data.team_members:TEAM_FALLBACK;
- el("teamList").innerHTML=team.map(function(m){return '<div class="stat"><b>'+esc(m.display_name)+"</b>"+esc(m.team_role)+"<br><span class=\"small\">"+esc(m.area)+"</span></div>";}).join("");
- el("teamResponsibilities").innerHTML=(data.team_members.length?"":'<p class="small">Team-Übersicht (Konten legt die Leitung an).</p>')+team.map(function(m){return '<div class="event"><b>'+esc(m.display_name)+" – "+esc(m.team_role)+"</b><br>"+esc(m.responsibilities)+"<br><span class=\"small\">"+esc(m.permissions)+"</span></div>";}).join("");
+ el("teamList").innerHTML=team.map(function(m){return '<div class="stat"><b>'+esc(fixSybilla(m.display_name))+"</b>"+esc(m.team_role)+"<br><span class=\"small\">"+esc(m.area)+"</span></div>";}).join("");
+ el("teamResponsibilities").innerHTML=(data.team_members.length?"":'<p class="small">Team-Übersicht (Konten legt die Leitung an).</p>')+team.map(function(m){return '<div class="event"><b>'+esc(fixSybilla(m.display_name))+" – "+esc(m.team_role)+"</b><br>"+esc(m.responsibilities)+"<br><span class=\"small\">"+esc(m.permissions)+"</span></div>";}).join("");
 }
 
 function renderEvents(){
@@ -794,17 +797,17 @@ function renderMore(){
   ["Anmeldung","Fotoerlaubnis","Regeln"].map(function(t){return '<button class="secondary" data-template="'+t+'">'+t+"-Vorlage</button>";}).join("");
 }
 
-/* v65 Spenden-IBAN offiziell · v64 Sybila kocht (Standard) · v63 Essensplan Hauptspeise/Salat/Nachtisch (v62 Küche 15-17 + Status): strukturierte Angaben im vorhandenen Kochplan
+/* v65 Spenden-IBAN offiziell · v64 Sybilla kocht (Standard) · v63 Essensplan Hauptspeise/Salat/Nachtisch (v62 Küche 15-17 + Status): strukturierte Angaben im vorhandenen Kochplan
    gespeichert (kein neues SQL nötig, alte Einträge bleiben lesbar). */
 var ALLERGENS=["Gluten","Krebstiere","Eier","Fisch","Erdnüsse","Soja","Milch/Laktose","Schalenfrüchte/Nüsse","Sellerie","Senf","Sesam","Schwefeldioxid/Sulfite","Lupinen","Weichtiere"];
 function parseFood(c){
- var d={kind:"🍽️ Essen",date:"",time:"",timeFrom:"15:00",timeTo:"17:00",status:"da",statusAt:"",who:"Sybila",diet:[],allergens:[],ingredients:"",parts:null,bring:"",signup:"",photo:""};
+ var d={kind:"🍽️ Essen",date:"",time:"",timeFrom:"15:00",timeTo:"17:00",status:"da",statusAt:"",who:"Sybilla",diet:[],allergens:[],ingredients:"",parts:null,bring:"",signup:"",photo:""};
  try{if(String(c.ingredients||"").indexOf("ESSEN1:")===0){var j=JSON.parse(String(c.ingredients).slice(7));Object.keys(d).forEach(function(k){if(j[k]!=null)d[k]=j[k];});}else d.ingredients=c.ingredients||"";}catch(e){d.ingredients=c.ingredients||"";}
  if(!d.allergens.length&&c.allergy_warning)d.allergens=[String(c.allergy_warning).replace(/^Allergene prüfen:\s*/,"")];
  if(!d.parts||typeof d.parts!=="object")d.parts={main:{name:c.title||"",diet:d.diet||[],allergens:d.allergens||[],ingredients:d.ingredients||""},salad:{name:"",diet:[],allergens:[],ingredients:""},dessert:{name:"",diet:[],allergens:[],ingredients:""}};
  ["main","salad","dessert"].forEach(function(k){var p=d.parts[k]||{};d.parts[k]={name:p.name||(k==="main"?(c.title||""):""),diet:p.diet||[],allergens:p.allergens||[],ingredients:p.ingredients||""};});
  if(!d.date&&/^\d{4}-\d{2}-\d{2}/.test(String(c.planned_at||"")))d.date=String(c.planned_at).slice(0,10);
- if(!String(d.who||"").trim())d.who="Sybila";
+ if(!String(d.who||"").trim()||isSybillaName(d.who))d.who="Sybilla";
  return d;
 }
 function foodWhen(c,d){
@@ -837,7 +840,7 @@ function foodPartsHtml(d,compact){
 function foodHtml(c,compact){
  var d=parseFood(c);
  return '<div class="event food-item">'+foodStatusHtml(d)+(d.photo?'<img class="food-photo" src="'+esc(d.photo)+'" alt="Foto vom Essen">':"")+
-  '<b>'+esc(d.kind)+" Menü</b><br>📅 "+esc(foodWhen(c,d))+" · 👩‍🍳 <b>"+esc(d.who||"Sybila")+" kocht</b>"+(String(d.who||"Sybila").trim().toLowerCase()!=="sybila"?" (Vertretung)":"")+
+  '<b>'+esc(d.kind)+" Menü</b><br>📅 "+esc(foodWhen(c,d))+" · 👩‍🍳 <b>"+esc(d.who||"Sybilla")+" kocht</b>"+(!isSybillaName(d.who||"Sybilla")?" (Vertretung)":"")+
   foodPartsHtml(d,compact)+
   (d.bring?"<br>🎒 Bitte mitbringen: <b>"+esc(d.bring)+"</b>":"<br>🎒 Mitbringen: nichts nötig")+
   (d.signup?"<br>✍️ Anmeldung: "+esc(d.signup):"")+
@@ -853,7 +856,7 @@ function renderHomeFood(){
  var box=el("homeFood");if(!box)return;
  var t=today();
  var rows=sortedFood().filter(function(c){var d=parseFood(c);return !d.date||d.date>=t;});
- setHtml(box,rows.length?foodHtml(rows[0],true):empty("Noch kein Essen eingetragen. Sybila kocht – das Team trägt hier ein, was es gibt."));
+ setHtml(box,rows.length?foodHtml(rows[0],true):empty("Noch kein Essen eingetragen. Sybilla kocht – das Team trägt hier ein, was es gibt."));
  var card=el("foodHomeCard");if(card)card.hidden=!isApproved();
 }
 var _cookPhotoData="";
@@ -895,7 +898,7 @@ function renderClub(){
    '<span class="small">Freiwillig – niemand muss spenden.</span></div>';}).join("");
  simpleList("donationList",isAdmin()?data.donations:[],function(d){
   return '<div class="event">💝 <b>'+esc(d.anonymous?"Anonym":d.donor_name)+"</b> · "+esc(d.description)+" · "+esc(d.goal||"")+(Number(d.amount)?" · "+Number(d.amount).toFixed(2)+" €":"")+"</div>";
- },isAdmin()?"Noch keine Spenden eingetragen.":"Spenden-Details sieht nur die Leitung (Felix/Sybila) und Co-Leitung Dustin.");
+ },isAdmin()?"Noch keine Spenden eingetragen.":"Spenden-Details sieht nur die Leitung (Felix/Sybilla) und Co-Leitung Dustin.");
  el("donationAdmin").innerHTML=isAdmin()?'<p class="event">Gesamt eingetragen: <b>'+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €</b> · "+data.donations.length+" Einträge. Keine Zahlungsabwicklung in der App.</p>":empty("Nur Leitung.");
  simpleList("emergencyList",isStaff()?data.emergency_alerts:[],function(e){
   return '<div class="event">🚨 '+esc(fmtDate(e.created_at))+" · "+esc(e.note||"Notfall gemeldet")+" · "+(e.done?"erledigt":"offen")+
@@ -917,13 +920,13 @@ function renderClub(){
 function reportText(){
  var month=el("reportMonth").value||today().slice(0,7);
  var att=data.attendance.filter(function(a){return String(a.visit_date).indexOf(month)===0;});
- return "Monatsbericht Felix Kids Club – "+month+"\nEmpfänger: Felix (Leitung), Sybila (2. Leitung), Dustin (Co-Leitung, ehrenamtlicher Mitarbeiter)\n"+
+ return "Monatsbericht Felix Kids Club – "+month+"\nEmpfänger: Felix (Leitung), Sybilla (2. Leitung), Dustin (Co-Leitung, ehrenamtlicher Mitarbeiter)\n"+
  "Kinder eingetragen: "+data.children.length+"\nAnwesenheiten im Monat: "+att.length+"\nTermine: "+data.events.length+
  "\nNachhilfe-Anfragen: "+data.tutoring_bookings.length+" (zuständig: Monika)\nAufgaben offen: "+data.staff_tasks.filter(function(t){return!t.done;}).length+" (Organisation: Micha)"+
  "\nSpenden eingetragen: "+data.donations.length+" ("+data.donations.reduce(function(a,d){return a+(Number(d.amount)||0);},0).toFixed(2)+" €)\nGeschenke übergeben: "+data.gift_log.length;
 }
 function renderReport(){
- setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung (Felix, Sybila) und Co-Leitung Dustin."));
+ setHtml(el("monthlyReport"),isAdmin()?'<div class="report">'+esc(reportText())+"</div>":empty("Monatsbericht nur für Leitung (Felix, Sybilla) und Co-Leitung Dustin."));
  el("reportDownload").disabled=!isAdmin();
 }
 
@@ -1015,7 +1018,7 @@ function download(name,content,type){
 }
 function needApproved(infoId){
  if(!session){if(infoId)el(infoId).textContent="Bitte zuerst einloggen.";goHome();return false;}
- if(!profile||profile.status!=="approved"){if(infoId)el(infoId).textContent="Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.";goHome();return false;}
+ if(!profile||profile.status!=="approved"){if(infoId)el(infoId).textContent="Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybilla) und Co-Leitung Dustin.";goHome();return false;}
  return true;
 }
 function doInsert(table,row,infoId,okText){
@@ -1182,7 +1185,7 @@ function register(){
   child_registration_at:(r==="kind"||r==="eltern")?new Date().toISOString():null}}})
  .then(function(res){
   if(regPhotoData&&photoConsent)saveLocalCardPhoto("profile:"+email.toLowerCase(),regPhotoData);
-  if(res&&res.access_token){_justRegistered=true;setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin.");return loadProfile();}
+  if(res&&res.access_token){_justRegistered=true;setSession(res);authInfo("Registriert. "+(r==="kind"&&age<16?"Die Leitung prüft jetzt die Elternzustimmung und gibt das Konto danach frei. ":"")+"Dein Clubkarten-Code wurde automatisch vergeben und steht gleich unter „Mein Konto“. "+"Dein Konto wartet jetzt auf Freigabe durch die Leitung (Felix/Sybilla) und Co-Leitung Dustin.");return loadProfile();}
   _justRegistered=true;render();authInfo("Fast fertig: Bitte die Bestätigungs-E-Mail öffnen und den Link anklicken (auch Spam-Ordner prüfen). Danach einloggen. Dein Konto wartet dann auf Freigabe durch die Leitung.");
  })
  .catch(function(e){authInfo(/already registered|already exists/i.test(e.message)?"Diese E-Mail ist schon registriert. Bitte einloggen oder Passwort zurücksetzen.":e.message);});
@@ -1195,9 +1198,9 @@ function login(){
  api("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:pw}})
  .then(function(s){setSession(s);return loadProfile();})
  .then(function(){
-  if(!profile)authInfo("Eingeloggt, aber kein Profil gefunden. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin informieren.");
-  else if(profile.status==="pending")authInfo("Eingeloggt. Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybila) und Co-Leitung Dustin. Du siehst noch keine Daten.");
-  else if(profile.status==="rejected")authInfo("Dein Konto ist gesperrt/abgelehnt. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin kontaktieren.");
+  if(!profile)authInfo("Eingeloggt, aber kein Profil gefunden. Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin informieren.");
+  else if(profile.status==="pending")authInfo("Eingeloggt. Dein Konto wartet noch auf Freigabe durch die Leitung (Felix/Sybilla) und Co-Leitung Dustin. Du siehst noch keine Daten.");
+  else if(profile.status==="rejected")authInfo("Dein Konto ist gesperrt/abgelehnt. Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin kontaktieren.");
   else authInfo("Willkommen, "+profile.display_name+"! Rolle: "+displayRoleName(profile)+".");
  })
  .catch(function(e){authInfo(/invalid login|invalid credentials/i.test(e.message)?"E-Mail oder Passwort falsch – oder E-Mail noch nicht bestätigt. Bitte Bestätigungs-Link in der E-Mail anklicken.":e.message);});
@@ -1311,7 +1314,7 @@ document.addEventListener("click",function(ev){
  var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
  if(!t||!t.closest)return;
  var gp=t.closest("[data-guest-page]");if(gp){if(gp.dataset.guestPage==="loginView")_justRegistered=false;showView(gp.dataset.guestPage);return;}
- var gr=t.closest("[data-guest-role]");if(gr){var rv=gr.dataset.guestRole;if(rv==="leitung"){if(el("guestInfo"))el("guestInfo").textContent="⭐ Leitung (Felix & Sybila) und Co-Leitung Dustin werden vergeben – bitte als ehrenamtliche/r Mitarbeiter/in registrieren, die Leitung gibt das Konto danach frei.";return;}if(el("regRole")){el("regRole").value=rv;el("regRole").dispatchEvent(new Event("change",{bubbles:true}));}showView("registerView");return;}
+ var gr=t.closest("[data-guest-role]");if(gr){var rv=gr.dataset.guestRole;if(rv==="leitung"){if(el("guestInfo"))el("guestInfo").textContent="⭐ Leitung (Felix & Sybilla) und Co-Leitung Dustin werden vergeben – bitte als ehrenamtliche/r Mitarbeiter/in registrieren, die Leitung gibt das Konto danach frei.";return;}if(el("regRole")){el("regRole").value=rv;el("regRole").dispatchEvent(new Event("change",{bubbles:true}));}showView("registerView");return;}
  var goto=t.closest("[data-goto]");if(goto){goToView(goto.dataset.goto,goto.dataset.anchor);return;}
  var qr=t.closest("[data-qr]");if(qr){el("qrCode").value=qr.dataset.qr;return;}
  var tpl=t.closest("[data-template]");
@@ -1324,7 +1327,7 @@ document.addEventListener("click",function(ev){
  if(a==="approve-profile"||a==="reject-profile"){
   var busyKey=a+":"+id;
   if(_busyActions[busyKey]||b.disabled)return;
-  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung (Felix, Sybila) und Co-Leitung Dustin können Konten freigeben.";return;}
+  if(!isAdmin()){if(el("accountInfo"))el("accountInfo").textContent="⚠️ Nur Leitung (Felix, Sybilla) und Co-Leitung Dustin können Konten freigeben.";return;}
   if(a==="approve-profile"){
    var prof=data.profiles.filter(function(x){return x.id===id;})[0];
    if(prof&&prof.role==="kind"&&!prof.parent_consent_at){
@@ -1663,7 +1666,7 @@ function bind(){
    ingredients:val("cook"+label+"Ingredients")};}
   var parts={main:part("main","Hauptspeise"),salad:part("salad","Salat"),dessert:part("dessert","Nachtisch")};
   var allergens=[];["main","salad","dessert"].forEach(function(k){parts[k].allergens.forEach(function(a){if(allergens.indexOf(a)<0)allergens.push(a);});});
-  var payload={kind:el("cookKind").value,date:val("cookDate"),timeFrom:val("cookTimeFrom")||"15:00",timeTo:val("cookTimeTo")||"17:00",status:el("cookStatus").value,statusAt:el("cookStatus").value==="leer"?new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()):"",who:val("cookWho")||"Sybila",parts:parts,
+  var payload={kind:el("cookKind").value,date:val("cookDate"),timeFrom:val("cookTimeFrom")||"15:00",timeTo:val("cookTimeTo")||"17:00",status:el("cookStatus").value,statusAt:el("cookStatus").value==="leer"?new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()):"",who:val("cookWho")||"Sybilla",parts:parts,
    diet:parts.main.diet,allergens:allergens,ingredients:parts.main.ingredients,bring:val("cookBring"),signup:el("cookSignup").value,photo:_cookPhotoData};
   doInsert("cooking_plans",{title:parts.main.name||parts.salad.name||parts.dessert.name,planned_at:payload.date+" "+payload.timeFrom+"-"+payload.timeTo,
    ingredients:"ESSEN1:"+JSON.stringify(payload),
@@ -1773,7 +1776,7 @@ function bind(){
  on("darkToggle","change",function(){prefs.dark=this.checked;savePrefs();render();});
  on("largeToggle","change",function(){prefs.large=this.checked;savePrefs();render();});
  on("exportJson","click",function(){
-  if(!isAdmin())return el("backupInfo").textContent="Export nur für Leitung (Felix/Sybila) und Co-Leitung Dustin.";
+  if(!isAdmin())return el("backupInfo").textContent="Export nur für Leitung (Felix/Sybilla) und Co-Leitung Dustin.";
   download("felix-export.json",JSON.stringify(data,null,2),"application/json");
   el("backupInfo").textContent="Export erstellt (nur Daten, die deine Rolle sehen darf).";});
  on("exportCsv","click",function(){
@@ -2080,7 +2083,7 @@ function renderMyStamps(){
   return '<div class="event"><b>'+esc(c.first_name)+"</b>: "+n+" von 30 Stempeln"+
    (n>=30?" · 🎁 Geschenk wird vorbereitet":" · noch "+(30-n)+" bis zum Geschenk")+
    '<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="30"><i style="width:'+pct+'%"></i></div>'+stampRow(n,c.id)+'</div>';
- },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen.":"Noch keine Kinder eingetragen."));
+ },role()==="eltern"?"Noch kein Kind mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin fragen.":"Noch keine Kinder eingetragen."));
 }
 /* --- Kalender ICS + Termin-Erinnerung --- */
 function icsEscape(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
@@ -2508,7 +2511,7 @@ function prefillClubcard(child,force){
   el("cardLastName").value=(src2&&src2.last_name)||nm2.last;
   if(el("cardArea"))el("cardArea").value=(src2&&src2.card_area)||(isYvonne()?"Mädchen-Tag":profile&&profile.role==="monika"?"Nachhilfe":profile&&profile.role==="micha"?"Organisation":"");
   if(el("cardStaffRole")){
-   el("cardStaffRole").value=type==="leitung"?(profile&&String(profile.display_name).toLowerCase()==="sybila"?"2. Leitung":"Leitung")
+   el("cardStaffRole").value=type==="leitung"?(profile&&isSybillaName(profile.display_name)?"2. Leitung":"Leitung")
     :isDustin()?"Co-Leitung"
     :type==="praktikant"?"Praktikant/in":"Ehrenamtliche/r Mitarbeiter/in";
   }
@@ -2582,7 +2585,7 @@ function whatsappLink(v){
 function staffVcard(d){
  var firstLower=String(d.firstName||"").trim().toLowerCase();
  var title=firstLower==="felix"?"Leitung":
-  firstLower==="sybila"?"2. Leitung":
+  isSybillaName(firstLower)?"2. Leitung":
   firstLower==="dustin"?"Co-Leitung/Mitarbeiter":
   (d.staffRole==="Ehrenamtliche/r Mitarbeiter/in"?"Mitarbeiter/in (ehrenamtlich)":
    d.staffRole||"Mitarbeiter/in (ehrenamtlich)");
@@ -2835,8 +2838,8 @@ function setupOwnClubcard(){
    el("cardStaffRole").value="Co-Leitung";
    if(el("cardArea")&&!el("cardArea").value)el("cardArea").value=profile.card_area||"Co-Leitung · App";
   }else if(type==="leitung"){
-   el("cardStaffRole").value=dn==="sybila"?"2. Leitung":"Leitung";
-   if(el("cardArea")&&!el("cardArea").value)el("cardArea").value=dn==="sybila"?"2. Leitung":"Leitung & Geschenke";
+   el("cardStaffRole").value=isSybillaName(dn)?"2. Leitung":"Leitung";
+   if(el("cardArea")&&!el("cardArea").value)el("cardArea").value=isSybillaName(dn)?"2. Leitung":"Leitung & Geschenke";
   }
  }
  if(!cardPhotoData&&type!=="kind")cardPhotoData=validCardPhoto(profile.photo_url);
@@ -2857,12 +2860,12 @@ function renderMyCard(){
  var child=setupOwnClubcard();
  if(el("myCardInfo"))el("myCardInfo").innerHTML="Das ist deine eigene Clubkarte, <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+")"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+". Länglich, großes Logo vorne und hinten, Foto rechts.";
  if((ownCardType()==="eltern"||ownCardType()==="betreuer")&&!child){
-  box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen – danach steht hier deine Clubkarte mit Kindname und Kind-Code.");
+  box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin fragen – danach steht hier deine Clubkarte mit Kindname und Kind-Code.");
   return;
  }
  var d=drawQrAusweis(child,"myCardBox","myAusweisCanvas");
  if(!d&&box.innerHTML.indexOf("Bitte zuerst ein Kind")>=0)
-  box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybila) und Co-Leitung Dustin fragen – danach steht hier deine Eltern-Clubkarte mit Kindname und Kind-Code.");
+  box.innerHTML=empty("Dein Kind ist noch nicht mit deinem Konto verknüpft. Bitte Leitung (Felix/Sybilla) und Co-Leitung Dustin fragen – danach steht hier deine Eltern-Clubkarte mit Kindname und Kind-Code.");
  if(el("myCardEditBtn"))el("myCardEditBtn").hidden=(NAV_BY_ROLE[role()]||[]).indexOf("membersView")<0;
 }
 function openMyCard(){showView("myCardView",true,"myCardBox");}
@@ -2870,7 +2873,7 @@ function openMyCard(){showView("myCardView",true,"myCardBox");}
 function helpHtml(){
  var r=role()||"gast";
  var common=[
-  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybila) und Co-Leitung Dustin gibt das Konto frei. Alter: Kinder 8–10 Jahre nutzen die App über das Elternkonto, eigenes Kinderkonto ab 11 Jahren und unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten, ab 16 ohne."],
+  ["Anmelden","Mit E-Mail und Passwort einloggen. Nach Registrierung Bestätigungs-E-Mail anklicken. Die Leitung (Felix/Sybilla) und Co-Leitung Dustin gibt das Konto frei. Alter: Kinder 8–10 Jahre nutzen die App über das Elternkonto, eigenes Kinderkonto ab 11 Jahren und unter 16 nur mit Zustimmung der Eltern/Sorgeberechtigten, ab 16 ohne."],
   ["Termine","Unter Termine anmelden, Kalender-Datei (.ics) herunterladen oder Erinnerung speichern. Bei vollen Terminen gibt es eine Warteliste."],
   ["Chat","Gruppen-Chat, keine privaten Kinderchats. Kindernachrichten werden moderiert. Vorlesen und Basis-Übersetzung stehen an jeder Nachricht."],
   ["Freunde","Chats wie ein Messenger (Chatliste und Sprechblasen), aber altersgerecht und moderiert: Kinder ab 11 sehen nur Kinder und das Team und schreiben nur bei gegenseitigem Folgen, Erwachsene sehen keine Kinderprofile. Profilkarte, Folgen, Nachrichten und Beiträge geben erst ehrenamtliche Mitarbeiter frei. Keine privaten Nachrichten, keine persönlichen Daten."],
@@ -3295,7 +3298,7 @@ function bindFeatures(){
  });
  on("weatherFetchBtn","click",loadWeather);
  on("reportPrint","click",function(){
-  if(!isAdmin())return alert("Monatsbericht nur für Leitung (Felix, Sybila) und Co-Leitung Dustin.");
+  if(!isAdmin())return alert("Monatsbericht nur für Leitung (Felix, Sybilla) und Co-Leitung Dustin.");
   var w=window.open("","_blank");
   if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
   w.document.write("<html><head><title>Felix Monatsbericht</title><style>body{font-family:sans-serif;margin:40px}pre{white-space:pre-wrap;font-size:16px;line-height:1.6}</style></head><body>"+
@@ -3325,7 +3328,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=71").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=72").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -3368,7 +3371,7 @@ function exportSheets(){
 }
 function csvCell(v){var t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}
 function exportCsvAll(){
- if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung (Felix/Sybila) und Co-Leitung Dustin.";
+ if(!isAdmin())return el("backupInfo").textContent="Excel/CSV-Export nur für Leitung (Felix/Sybilla) und Co-Leitung Dustin.";
  var out=[];
  exportSheets().forEach(function(sh){out.push(csvCell(sh.name));
   sh.rows.forEach(function(r){out.push(r.map(csvCell).join(";"));});out.push("");});
@@ -3413,7 +3416,7 @@ function sheetXml(rows){
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData></worksheet>";
 }
 function exportXlsx(){
- if(!isAdmin())return el("backupInfo").textContent="Excel-Export nur für Leitung (Felix/Sybila) und Co-Leitung Dustin.";
+ if(!isAdmin())return el("backupInfo").textContent="Excel-Export nur für Leitung (Felix/Sybilla) und Co-Leitung Dustin.";
  var sheets=exportSheets(),files=[];
  files.push({name:"[Content_Types].xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
   sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+"</Types>"});
