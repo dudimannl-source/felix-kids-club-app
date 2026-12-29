@@ -296,7 +296,10 @@ var AREA_SEARCH=[
  ["💡 Kinderwunschbox","clubView","wishList","wunsch wunschbox idee",0],
  ["🏆 Turniere","discoverView","tournamentList","turnier wettkampf",0],
  ["🎵 Musik & Tanz","discoverView","musicList","musik tanzen",0],
- ["📖 Geschichten","discoverView","storyText","geschichte vorlesen bilderbuch malvorlage",0],
+ ["📖 Geschichten","discoverView","storyText","geschichte vorlesen hoeren",0],
+ ["🖼️ Bilderbuch & Malvorlagen","discoverView","pictureCard","bilderbuch malvorlage ausmalen drucken einfach vorlesen amira kostenlos lesen anhoeren",0],
+ ["✂️ Bastelanleitungen","discoverView","craftCard","basteln bastelanleitung schmetterling rakete minibuch material schere kleber",0],
+ ["🤸 Bewegung & Entspannung","discoverView","movementCard","bewegung entspannung atmen atemuebung kuscheltier baum spiel tanzen",0],
  ["➕ Lernspiele","discoverView","mathQuestion","mathe lernen sprache deutsch kinderrechte quiz",0],
  ["💬 Feedback für alle","discoverView","feedbackCard","feedback rueckmeldung meinung verbessern kinder eltern betreuer mitarbeiter leitung praktikanten idee problem essen app",0],
  ["🗳️ Umfragen","moreView","polls","umfrage abstimmung",0],
@@ -415,7 +418,7 @@ var CARD_ORDER={
  membersView:["Mitglieder & Anwesenheit","Anwesenheit heute","Kommt mein Kind","Abwesenheit","Einwilligungen","Betreuung & Abholung","Geburtstagskalender"],
  moreView:["Aufgaben für","Dienstplan","Umfragen","Material- & Einkaufsliste","Fundbüro","Dokumente","Team-Nachweise","Stunden","Vorfall","Tagesabschluss"],
  clubView:["Hausaufgabenhilfe","Kreativangebote","Was gibt es zu essen","Ausleihliste","Sprechtag","Kinderwunschbox","Wetter","Spenden","Notfall","Monatsbericht"],
- discoverView:["Felix-Freunde","Feedback","Turniere","Musik & Tanz","Vorlese","Bilderbuch","Bewegung","Sprachspiele","Mathe","Kinderrechte","Ehrenamtliche Mitarbeiter suchen","Praktikanten","Schulkooperationen","Sponsoren","Belohnungs","Putz","Reparaturliste","Erste-Hilfe","Jahreskalender"],
+ discoverView:["Felix-Freunde","Feedback","Turniere","Musik & Tanz","Vorlese","Bilderbuch","Bastel","Bewegung","Sprachspiele","Mathe","Kinderrechte","Ehrenamtliche Mitarbeiter suchen","Praktikanten","Schulkooperationen","Sponsoren","Belohnungs","Putz","Reparaturliste","Erste-Hilfe","Jahreskalender"],
  settingsView:["Mein Konto","Sprache & Barrierefreiheit","Automatische Erinnerungen","Push-Benachrichtigungen","App installieren","Offline","Meine Daten & Datenschutz","Hilfe & Anleitung","Export","Felix Kids Club App"]};
 var _sortedViews={};
 function sortViewCards(viewId){
@@ -3239,7 +3242,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=68").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=69").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
