@@ -418,6 +418,11 @@ function render(){
  setHtml(el("sessionInfo"),profile?("✅ <b>"+esc(profile.display_name)+"</b> ("+esc(displayRoleName(profile))+") · Status: <b>"+esc({approved:"freigegeben",pending:"wartet auf Freigabe",rejected:"abgelehnt/gesperrt"}[profile.status]||profile.status)+"</b>"+(profile.clubcard_code?"<br>⭐ Dein automatisch vergebener Clubkarten-Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+(!profile.clubcard_code?"<br>⭐ Dein Clubkarten-Code wird automatisch vergeben.":"")+(profile.status==="pending"?"<br>⏳ Wartet auf Freigabe durch die Leitung. Bis dahin keine Daten sichtbar.":"")):"Nicht eingeloggt.");
  el("logoutBtn").disabled=!session;
  var loggedIn=!!session,approved=!!(profile&&profile.status==="approved");
+ /* Vor Login/Freigabe: schoene Info-Startseite, keine internen Daten. */
+ if(el("guestWelcome"))el("guestWelcome").hidden=approved;
+ if(el("roleHomeCard"))el("roleHomeCard").hidden=!approved;
+ if(el("todayCard"))el("todayCard").hidden=!approved;
+ document.querySelectorAll(".home-more").forEach(function(n){n.hidden=!approved;});
  el("authTitle").textContent=!loggedIn?"🔐 Registrierung & Login":(approved?"👤 Mein Konto":(profile&&profile.status==="rejected"?"🔒 Konto gesperrt":"⏳ Konto wartet auf Freigabe"));
  el("authIntro").hidden=loggedIn;
  el("supaStatus").hidden=approved;
@@ -1134,6 +1139,8 @@ var _busyActions={};
 document.addEventListener("click",function(ev){
  var t=ev.target&&ev.target.closest?ev.target:(ev.target&&ev.target.parentElement);
  if(!t||!t.closest)return;
+ var gr=t.closest("[data-guest-role]");if(gr){var rv=gr.dataset.guestRole;if(rv!=="leitung"&&el("regRole")){el("regRole").value=rv;el("regRole").dispatchEvent(new Event("change",{bubbles:true}));}var ac=el("authCard");if(ac)ac.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ var gs=t.closest("[data-guest-scroll]");if(gs){var target=gs.dataset.guestScroll==="login"?el("loginId"):el("regName");if(target){target.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){try{target.focus({preventScroll:true});}catch(e){}},450);}return;}
  var goto=t.closest("[data-goto]");if(goto){goToView(goto.dataset.goto,goto.dataset.anchor);return;}
  var qr=t.closest("[data-qr]");if(qr){el("qrCode").value=qr.dataset.qr;return;}
  var tpl=t.closest("[data-template]");

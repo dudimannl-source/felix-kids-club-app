@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=53"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=53"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=54"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=54"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -17,6 +17,33 @@
 </div>
 <main>
 <section id="home" class="active">
+<div class="card guest-welcome" id="guestWelcome">
+<div class="guest-hero"><img class="guest-logo" src="felix-logo.png" alt="Felix Kids Club Logo" width="1800" height="860">
+<h2>👋 Willkommen im Felix Kids Club!</h2>
+<p class="guest-lead">Ein Ort zum Lachen, Spielen, Entdecken und Freunde finden – in Solingen.</p>
+<p class="guest-free">🎉 Alles kostenlos · Spenden freiwillig</p></div>
+<div class="guest-times">
+<div class="guest-time"><span>🟢</span><b>Offene Tür</b><strong>Mi &amp; Do<br>15:00–18:00 Uhr</strong><small>für alle Kinder</small></div>
+<div class="guest-time pink"><span>👧</span><b>Mädchen-Tag</b><strong>Freitag<br>16:00–18:00 Uhr</strong><small>nur für Mädchen</small></div>
+<div class="guest-time blue"><span>📍</span><b>Hier sind wir</b><strong>Breidbacher Tor 9<br>42651 Solingen</strong><small>einfach vorbeikommen</small></div>
+</div>
+<h3 class="guest-h">Für wen ist die App?</h3>
+<p class="small">Tippe auf deine Gruppe – dann ist sie bei der Registrierung schon ausgewählt.</p>
+<div class="guest-grid">
+<button type="button" class="guest-info turquoise" data-guest-role="kind"><span class="guest-icon">🧒</span><b>Kinder ab 11</b><small>Clubkarte &amp; Stempel sehen, Termine, Freunde und moderierter Chat.</small><em>Als Kind registrieren →</em></button>
+<button type="button" class="guest-info green" data-guest-role="eltern"><span class="guest-icon">👨‍👩‍👧</span><b>Eltern</b><small>Nur das eigene Kind sehen, Termine, Anmeldung, Stempelstand und Einwilligungen.</small><em>Als Eltern registrieren →</em></button>
+<button type="button" class="guest-info orange" data-guest-role="mitarbeiter"><span class="guest-icon">🙋</span><b>Ehrenamtliche Mitarbeiter</b><small>Anwesenheit &amp; Stempel scannen, Aufgaben, Dienstplan und Angebote.</small><em>Als Mitarbeiter registrieren →</em></button>
+<button type="button" class="guest-info dark" data-guest-role="leitung"><span class="guest-icon">⭐</span><b>Leitung</b><small>Felix &amp; Sybila leiten den Club, Co-Leitung Dustin. Konten freigeben und alles im Blick.</small><em>Wird vergeben – nicht selbst registrierbar</em></button>
+<button type="button" class="guest-info teal" data-guest-role="betreuer"><span class="guest-icon">🏠</span><b>Betreuer / Wohngruppen</b><small>Nur zugeordnete Kinder, Abholung, Termine und wichtige Hinweise.</small><em>Als Betreuer registrieren →</em></button>
+<button type="button" class="guest-info lightorange" data-guest-role="praktikant"><span class="guest-icon">🎓</span><b>Praktikanten</b><small>Aufgaben, Dienstplan und Angebote – nach Freigabe durch die Leitung.</small><em>Als Praktikant registrieren →</em></button>
+</div>
+<div class="guest-rules">
+<div><h3>🎂 Altersregeln</h3><ul><li><b>Unter 11:</b> kein eigenes Konto – über das Elternkonto.</li><li><b>11–15:</b> eigenes Konto nur mit Elternzustimmung.</li><li><b>Ab 16:</b> keine Elternzustimmung nötig.</li></ul></div>
+<div><h3>🪪 Clubkarte &amp; Stempel</h3><p>Jede Zielgruppe bekommt eine eigene Clubkarte mit Code und QR-Code. <b>Stempel gibt es nur Mi &amp; Do bei der Offenen Tür</b> – alle Kinder bekommen am selben Tag dasselbe Zeichen. Bei 30 Stempeln sucht Felix ein Geschenk aus. 🎁</p></div>
+</div>
+<p class="guest-safe">🔒 Ohne Anmeldung siehst du nur diese Informationen – keine Kinderdaten und keine internen Bereiche. Nach der Registrierung gibt die Leitung dein Konto frei.</p>
+<div class="guest-cta"><button type="button" class="purple" data-guest-scroll="register">✍️ Jetzt registrieren</button><button type="button" class="green" data-guest-scroll="login">🔐 Einloggen</button></div>
+</div>
 <div class="card pinned-card" id="pinnedCard"><h2>📌 Wichtige Mitteilung</h2><div id="pinnedList"></div><details id="pinnedForm" class="more-tiles"><summary>➕ Neue Mitteilung (nur ehrenamtliche Mitarbeiter)</summary><label>Mitteilungstext</label><textarea id="pinnedText" rows="2" placeholder="z. B. Heute geschlossen / Ausflug Treffpunkt 14:30"></textarea><button type="button" id="pinnedBtn" class="purple">📌 Mitteilung oben anheften</button><p id="pinnedInfo" class="small" aria-live="polite"></p></details></div>
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
 <details class="more-tiles"><summary>➕ Alle Bereiche</summary><div id="allAreas" class="area-grid"></div></details></div>
@@ -537,5 +564,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Karte</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Medien</button><button type="button" data-view="moreView" hidden>Mehr</button><button type="button" data-view="clubView" hidden>Angebote</button><button type="button" data-view="discoverView" hidden>Entdecken</button>
 </nav>
-<script src="config.js?v=53"></script><script src="app.js?v=53"></script>
+<script src="config.js?v=54"></script><script src="app.js?v=54"></script>
 </body></html>
