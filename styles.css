@@ -594,7 +594,7 @@ body.dark .guest-welcome{background:#1e1e1e}
 nav[hidden]{display:none!important}
 #waitingView .event{font-size:18px;line-height:1.55;padding:18px}
 
-/* Registrierung v56: 3 klare Schritte */
+/* Registrierung v57: 3 klare Schritte */
 .reg-step{border:2px solid #ffe0b2;background:#fffdf7;border-radius:18px;padding:16px 18px;margin:16px 0}
 body.dark .reg-step{background:#242424}
 .reg-step h3{margin:0 0 10px;font-size:21px;display:flex;align-items:center;gap:10px}
@@ -605,3 +605,11 @@ body.dark .reg-hint{color:#cfd8dc;background:#263238}
 .reg-submit{width:100%;font-size:21px;padding:18px;margin:6px 0}
 #registerView input,#registerView select{font-size:17px;padding:13px}
 #registerView label{font-size:16px;font-weight:700}
+
+/* v57 Sortierung */
+.area-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px}
+.area-btn small{font-weight:500;font-size:13px;opacity:.75}
+.contents-card{padding:14px 16px}
+.contents-chips{display:flex;flex-wrap:wrap;gap:8px}
+.contents-chip{background:#e0f2f1;color:#263238;border:2px solid #80cbc4;border-radius:999px;padding:8px 14px;font-size:15px;min-height:44px}
+body.dark .contents-chip{background:#2a2a2a;color:#fff;border-color:#555}

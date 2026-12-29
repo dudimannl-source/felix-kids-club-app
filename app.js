@@ -246,13 +246,13 @@ var NAV_BY_ROLE={
  ehrenamt:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","myCardView","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
- kind:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Spiele & Geschichten","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
+ kind:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Freunde & Spiele","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
  eltern:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  betreuer:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  monika:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
  micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Moderation","discoverView","friendsCard"]]};
-TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Moderation","discoverView","friendsCard"]];
+ admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Spiele","discoverView","friendsCard"]]};
+TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Spiele","discoverView","friendsCard"]];
 TILES.yvonne=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.mitarbeiter;TILES.praktikant=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["✅","Aufgaben & Dienstplan","moreView","tasks"],["📅","Termine","eventsView","events"],["💬","Team-Chat","chatView","messages"],["🧑‍🤝‍🧑","Team","teamView","teamList"]];
 
@@ -274,10 +274,9 @@ var AREA_SEARCH=[
  ["📅 Termine","eventsView","events","termine termin ausflug ferien anmeldung",0],
  ["💬 Chat","chatView","messages","chat nachrichten moderation",0],
  ["🧑‍🤝‍🧑 Freunde","discoverView","friendsCard","freunde folgen nachrichten profilkarte kinder erwachsene mitarbeiter ehrenamtlich",0],
- ["⭐ Clubkarte","cardView","stamps","clubkarte stempel punkte",0],
+ ["⭐ Clubkarte & Stempel","cardView","stamps","clubkarte stempel punkte",0],
  ["📷 Fotos & Videos","mediaView","gallery","fotos videos galerie medien",0],
- ["🌈 Spiele & Geschichten","discoverView","storyText","spiele geschichten entdecken quiz",0],
- ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybila dustin monika micha yvonne",0],
+ ["🌈 Freunde & Spiele","discoverView","storyText","spiele geschichten entdecken quiz",0],
  ["📊 Excel-Export","settingsView","exportXlsx","excel export anmeldungen xlsx csv",1],
  ["❓ Hilfe","settingsView","helpGuide","hilfe anleitung erklaerung",0],
  ["📌 Mitteilung","home","pinnedCard","mitteilung wichtig ankuendigung geschlossen",0],
@@ -288,7 +287,26 @@ var AREA_SEARCH=[
  ["🛡️ Team-Nachweise","moreView","qualCard","fuehrungszeugnis erste hilfe kinderschutz hygiene frist ablauf",1],
  ["⏱️ Stunden","moreView","hoursCard","stunden ehrenamtliche mitarbeiter praktikant zeit nachweis",0],
  ["🌙 Tagesabschluss","moreView","closeCard","tagesabschluss checkliste ende raeume licht tueren",1],
- ["⚙️ Einstellungen","settingsView","","einstellungen sprache dark mode push offline leichte sprache ruhezeit",0]];
+ ["🎨 Kreativangebote","clubView","creativeList","kreativ basteln malen angebot",0],
+ ["🍳 Koch- und Backplan","clubView","cookingList","kochen backen essen plan",0],
+ ["🎲 Ausleihliste","clubView","lendingList","ausleihen spiel geraet liste",0],
+ ["💡 Kinderwunschbox","clubView","wishList","wunsch wunschbox idee",0],
+ ["🏆 Turniere","discoverView","tournamentList","turnier wettkampf",0],
+ ["🎵 Musik & Tanz","discoverView","musicList","musik tanzen",0],
+ ["📖 Geschichten","discoverView","storyText","geschichte vorlesen bilderbuch malvorlage",0],
+ ["➕ Lernspiele","discoverView","mathQuestion","mathe lernen sprache deutsch kinderrechte quiz",0],
+ ["💬 Feedback","discoverView","feedbackCard","feedback rueckmeldung meinung verbessern",0],
+ ["🗳️ Umfragen","moreView","polls","umfrage abstimmung",0],
+ ["📄 Dokumente","moreView","documents","dokumente vorlagen dateien",0],
+ ["🎂 Geburtstage","membersView","","geburtstag geburtstagskalender",0],
+ ["🪪 Clubkarte drucken","membersView","clubcardDesigner","clubkarte drucken karte erstellen foto",0],
+ ["🏖️ Ferienprogramm","eventsView","","ferien ferienprogramm anmeldung",0],
+ ["🌍 Sprache","settingsView","language","sprache deutsch englisch tuerkisch arabisch barrierefreiheit grosse schrift dunkel",0],
+ ["🔔 Erinnerungen","settingsView","reminderList","erinnerung push benachrichtigung ruhezeit",0],
+ ["📲 App installieren","settingsView","installCard","installieren app startbildschirm offline",0],
+ ["🔐 Datenschutz","settingsView","","datenschutz meine daten loeschung auskunft foto widerruf",0],
+ ["🧑‍🤝‍🧑 Team","teamView","teamList","team felix sybila dustin monika micha yvonne leitung co-leitung",0],
+ ["⚙️ Einstellungen","settingsView","","einstellungen mein konto sprache push offline",0]];
 var GREET={kind:["Hallo! 🌈","Hier ist deine Felix-App. Große Buttons, Clubkarte, Spiele und Termine."],
  eltern:["Willkommen im Felix Kids Club","Übersicht für Eltern: eigenes Kind, Termine, Anmeldung und Sprechtag."],
  betreuer:["Willkommen","Bereich für Betreuer/Wohngruppen: nur zugeordnete Kinder, Abholung und Termine."],
@@ -314,7 +332,7 @@ function scrollToAnchor(anchorId){
 /* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
    oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
    noetig, um wieder auf die Startseite zu kommen. */
-var VIEW_TITLES={welcomeView:"👋 Willkommen",loginView:"🔐 Einloggen",registerView:"✍️ Registrieren",waitingView:"⏳ Freigabe",home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos & Videos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🧑‍🤝‍🧑 Freunde / Entdecken",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
+var VIEW_TITLES={welcomeView:"👋 Willkommen",loginView:"🔐 Einloggen",registerView:"✍️ Registrieren",waitingView:"⏳ Freigabe",home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte & Stempel",mediaView:"📷 Fotos & Videos",moreView:"✅ Aufgaben & Organisation",clubView:"🎨 Angebote & Hilfe",discoverView:"🌈 Freunde & Spiele",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
 var currentViewId="welcomeView",navStack=[],_justRegistered=false;
 function isApproved(){return !!(profile&&profile.status==="approved");}
 function guestHomeId(){return isApproved()?"home":(session||_justRegistered?"waitingView":"welcomeView");}
@@ -387,6 +405,36 @@ var I18N={
 function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
  document.querySelectorAll("[data-i18n]").forEach(function(n){var k=n.dataset.i18n;if(dict[k])n.textContent=dict[k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){var k=n.dataset.i18nPh;if(dict[k])n.placeholder=dict[k];});}
+
+/* v57 Sortierung: lange Bereiche in fester Reihenfolge + Inhalts-Chips
+   oben, damit man alles findet. Keine Funktion wird entfernt. */
+var CARD_ORDER={
+ membersView:["Mitglieder & Anwesenheit","Anwesenheit heute","Kommt mein Kind","Abwesenheit","Einwilligungen","Betreuung & Abholung","Geburtstagskalender"],
+ moreView:["Aufgaben für","Dienstplan","Umfragen","Material- & Einkaufsliste","Fundbüro","Dokumente","Team-Nachweise","Stunden","Vorfall","Tagesabschluss"],
+ clubView:["Hausaufgabenhilfe","Kreativangebote","Koch- & Backplan","Ausleihliste","Sprechtag","Kinderwunschbox","Wetter","Spenden","Notfall","Monatsbericht"],
+ discoverView:["Felix-Freunde","Feedback","Turniere","Musik & Tanz","Vorlese","Bilderbuch","Bewegung","Sprachspiele","Mathe","Kinderrechte","Ehrenamtliche Mitarbeiter suchen","Praktikanten","Schulkooperationen","Sponsoren","Belohnungs","Putz","Reparaturliste","Erste-Hilfe","Jahreskalender"],
+ settingsView:["Mein Konto","Sprache & Barrierefreiheit","Automatische Erinnerungen","Push-Benachrichtigungen","App installieren","Offline","Meine Daten & Datenschutz","Hilfe & Anleitung","Export","Felix Kids Club App"]};
+var _sortedViews={};
+function sortViewCards(viewId){
+ var sec=el(viewId);if(!sec||_sortedViews[viewId])return;_sortedViews[viewId]=1;
+ var order=CARD_ORDER[viewId]||[];
+ var cards=Array.prototype.slice.call(sec.children).filter(function(n){return n.classList&&n.classList.contains("card");});
+ function rank(card){var h=card.querySelector("h2");var t=h?h.textContent:"";
+  for(var i=0;i<order.length;i++)if(t.indexOf(order[i])>=0)return i;return order.length;}
+ cards.sort(function(a,b){return rank(a)-rank(b);});
+ cards.forEach(function(c,i){
+  if(!c.id)c.id=viewId+"-card-"+(i+1);
+  sec.appendChild(c);});
+ if(cards.length>4){
+  var nav=document.createElement("div");nav.className="card contents-card";
+  nav.innerHTML="<h2>🧭 Inhalt</h2><p class=\"small\">Antippen springt direkt dorthin.</p><div class=\"contents-chips\">"+
+   cards.map(function(c){var h=c.querySelector("h2");return '<button type="button" class="contents-chip" data-goto="'+viewId+'" data-anchor="'+c.id+'">'+esc(h?h.textContent.trim():c.id)+"</button>";}).join("")+"</div>";
+  var first=sec.firstChild;
+  if(viewId==="settingsView"&&el("authCard")&&el("authCard").parentNode===sec)sec.insertBefore(nav,el("authCard").nextSibling);
+  else sec.insertBefore(nav,first);
+ }
+}
+function sortAllViews(){Object.keys(CARD_ORDER).forEach(sortViewCards);}
 function renderSection(id){
  var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:function(){renderAccounts();renderSettings();},myCardView:renderMyCard};
  if(map[id])map[id]();
@@ -416,10 +464,10 @@ function render(){
  var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
  allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
  var allBox=el("allAreas");if(allBox)allBox.className="";
- if(allBox){var labels={teamView:"🧑‍🤝‍🧑 Team",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",cardView:"⭐ Clubkarte",mediaView:"📷 Fotos",moreView:"✅ Mehr & Aufgaben",clubView:"🎨 Angebote",discoverView:"🌈 Entdecken",eventsView:"📅 Termine",chatView:"💬 Chat",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
+ if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"]};
   var views=(r?NAV_BY_ROLE[r]:["teamView","settingsView"]).filter(function(v){return v!=="home";});
-  var groups=[["⭐ Wichtig",["myCardView","eventsView","chatView","cardView","qrView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","teamView","discoverView"]],["🎨 Angebote",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
-  setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'">'+labels[v]+"</button>";}).join("")+"</div>":"";}).join("")); }
+  var groups=[["⭐ Für dich",["myCardView","cardView","qrView"]],["📅 Club & Termine",["eventsView","chatView","teamView"]],["👨‍👩‍👧 Kinder & Familie",["membersView","mediaView","discoverView"]],["🎨 Angebote & Hilfe",["clubView"]],["🧑‍🏫 Team & Organisation",["moreView"]],["⚙️ Konto & Hilfe",["settingsView"]]];
+  setHtml(allBox,groups.map(function(g){var vs=g[1].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<h3 class="area-group">'+g[0]+'</h3><div class="area-grid">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'"><b>'+labels[v][0]+'</b><small>'+labels[v][1]+'</small></button>';}).join("")+"</div>":"";}).join("")); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  var _nav=document.querySelector("nav");if(_nav)_nav.hidden=!isApproved();
  ["globalSearch","searchResults"].forEach(function(i){if(el(i))el(i).hidden=!isApproved();});
@@ -444,6 +492,7 @@ function render(){
     Start, damit Login/Registrierung und Wartestatus sichtbar sind. */
  var authCardEl=el("authCard"),settingsSec=el("settingsView");
  if(authCardEl&&settingsSec&&authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);
+ sortAllViews();
  if(el("myCardHomeCard"))el("myCardHomeCard").hidden=!approved;
  if(el("myCardAccountRow"))el("myCardAccountRow").hidden=!approved;
  if(approved&&el("myCardHomeInfo"))el("myCardHomeInfo").innerHTML="Deine eigene Clubkarte"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+" – länglich, mit großem Logo und Foto rechts. Einfach antippen.";
