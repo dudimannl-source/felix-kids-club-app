@@ -1567,7 +1567,7 @@ function init(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
    if(hadController&&!swReloaded){swReloaded=true;location.reload();}
   });
-  navigator.serviceWorker.register("sw.js?v=94").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=95").then(function(reg){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){});
  }
@@ -1772,7 +1772,7 @@ document.addEventListener("click",function(ev){
  if(b.id==="pinnedDraftBtn"){try{localStorage.setItem("felix-pinned-draft",el("pinnedText").value);el("pinnedInfo").textContent="Entwurf auf diesem Gerät gespeichert.";}catch(e){el("pinnedInfo").textContent="Entwurf konnte nicht gespeichert werden.";}}
  if(b.id==="pinnedDraftLoadBtn"){try{el("pinnedText").value=localStorage.getItem("felix-pinned-draft")||"";el("pinnedInfo").textContent=el("pinnedText").value?"Entwurf geladen.":"Kein Entwurf gespeichert.";}catch(e){}}
  if(b.id==="handoverBoardBtn"){if(!(isStaff()||role()==="praktikant"))return;var ht=el("handoverBoardText").value.trim();if(!ht)return el("handoverBoardInfo").textContent="Bitte Übergabe schreiben.";if(/(\d[\s\/-]?){7,}|@|https?:|passwort/i.test(ht))return el("handoverBoardInfo").textContent="Bitte keine Telefonnummer, E-Mail, Links oder Passwörter schreiben.";b.disabled=true;insert("messages",{author_id:uid(),author_role:role(),channel:"Mitarbeiter",body:"📒 ÜBERGABE: "+ht,status:"approved"},"handoverBoardInfo","Übergabe gespeichert.").then(function(){el("handoverBoardText").value="";return loadAll();}).catch(function(e){el("handoverBoardInfo").textContent=e.message;}).then(function(){b.disabled=false;});}
- if(b.id==="hoursDownloadBtn"){var rows=staffPrefixRows("HOURS:").map(function(t){return parsePrefixed(t,"HOURS:");});if(!isStaff())rows=rows.filter(function(x){return profile&&String(x.name).toLowerCase()===String(profile.display_name).toLowerCase();});var total=rows.reduce(function(a,x){return a+Number(x.amount||0);},0);var txt="Felix Kids Club – Stunden-Nachweis\nName: "+(isStaff()?"Team (alle Einträge)":profile.display_name)+"\nGesamt: "+total.toFixed(2).replace(".",",")+" Stunden\n\n"+rows.map(function(x){return x.date+" · "+x.name+" · "+x.amount+" Std. · "+(x.what||"");}).join("\n")+"\n\nUnterschrift Leitung: ____________________\n";download("felix-stunden-nachweis.txt",txt);el("hoursInfo").textContent="Stunden-Nachweis heruntergeladen.";}
+ if(b.id==="hoursDownloadBtn"){if(!profile)return el("hoursInfo").textContent="Bitte zuerst einloggen.";var rows=staffPrefixRows("HOURS:").map(function(t){return parsePrefixed(t,"HOURS:");});if(!isStaff())rows=rows.filter(function(x){return profile&&String(x.name).toLowerCase()===String(profile.display_name).toLowerCase();});var total=rows.reduce(function(a,x){return a+Number(x.amount||0);},0);var txt="Felix Kids Club – Stunden-Nachweis\nName: "+(isStaff()?"Team (alle Einträge)":profile.display_name)+"\nGesamt: "+total.toFixed(2).replace(".",",")+" Stunden\n\n"+rows.map(function(x){return x.date+" · "+x.name+" · "+x.amount+" Std. · "+(x.what||"");}).join("\n")+"\n\nUnterschrift Leitung: ____________________\n";download("felix-stunden-nachweis.txt",txt);el("hoursInfo").textContent="Stunden-Nachweis heruntergeladen.";}
  if(b.id==="qualBtn"){if(!isStaff())return;var qn=el("qualName").value.trim(),qu=el("qualUntil").value;
   if(!qn||!qu)return el("qualInfo").textContent="Bitte Person und Ablaufdatum eintragen.";
   b.disabled=true;insert("staff_tasks",{task:"QUAL:"+JSON.stringify({name:qn,kind:el("qualKind").value,until:qu}),category:"Nachweise",assigned_name:"Leitung",done:true})
@@ -2494,7 +2494,7 @@ function renderPaperCanvas(d){
  }
  function row(label,value){
   x.fillStyle="#263238";x.font="25px Arial";x.fillText(label,FX,y);
-  var lw=x.measureText(label).width+14;
+  var lw=(x.measureText(label)||{}).width||0+14;
   dotted(FX+lw,FX+FW,y+7);
   x.font="bold 27px Arial";
   x.fillText(String(value||""),FX+lw+8,y,FW-lw-16);
@@ -2502,11 +2502,11 @@ function renderPaperCanvas(d){
  }
  function row2(l1,v1,w1,l2,v2){
   x.fillStyle="#263238";x.font="25px Arial";x.fillText(l1,FX,y);
-  var lw1=x.measureText(l1).width+12;
+  var lw1=(x.measureText(l1)||{}).width||0+12;
   dotted(FX+lw1,FX+w1,y+7);
   x.font="bold 27px Arial";x.fillText(String(v1||""),FX+lw1+8,y,w1-lw1-16);
   x.font="25px Arial";x.fillText(l2,FX+w1+24,y);
-  var lw2=x.measureText(l2).width+12;
+  var lw2=(x.measureText(l2)||{}).width||0+12;
   dotted(FX+w1+24+lw2,FX+FW,y+7);
   x.font="bold 27px Arial";x.fillText(String(v2||""),FX+w1+32+lw2,y,FW-w1-32-lw2);
   y+=42;
@@ -2562,7 +2562,7 @@ function renderPaperCanvas(d){
  /* Krankheiten / Medikamente / Bemerkungen */
  function health(label,value){
   x.fillStyle="#263238";x.font="25px Arial";x.fillText(label,58,y);
-  var lw=x.measureText(label).width+14;
+  var lw=(x.measureText(label)||{}).width||0+14;
   dotted(58+lw,W-58,y+7);
   x.font="bold 25px Arial";x.fillText(String(value||""),66+lw,y,W-140-lw);
   y+=40;
