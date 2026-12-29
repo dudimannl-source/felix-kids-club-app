@@ -628,3 +628,14 @@ body.dark .contents-chip{background:#2a2a2a;color:#fff;border-color:#555}
 .food-status.leer{background:#ffebee;border:3px solid #e53935;color:#b71c1c}
 .food-status-btns{margin:10px 0}.food-status-btns button{font-size:16px;padding:12px 14px;margin:4px 2px}
 button.orange{background:#fb8c00;color:#fff}button.red{background:#e53935;color:#fff}
+
+/* v63 Essensplan Hauptspeise/Salat/Nachtisch */
+.food-parts{display:grid;gap:8px;margin:10px 0}
+.food-part{border-radius:14px;padding:10px 12px;line-height:1.45}
+.food-part-main{background:#fff3e0;border:2px solid #fb8c00}
+.food-part-salad{background:#e8f5e9;border:2px solid #43a047}
+.food-part-dessert{background:#fce4ec;border:2px solid #ec407a}
+.food-part-form{border-radius:16px;padding:12px;margin:12px 0}
+.food-part-form h3{margin:2px 0 8px;font-size:20px}
+.food-allergens{margin:8px 0}.food-allergens summary{cursor:pointer;font-weight:700;padding:8px 0}
+body.dark .food-part-main,body.dark .food-part-salad,body.dark .food-part-dessert{background:#2a2a2a;color:#fff}
