@@ -897,3 +897,12 @@ body.dark .acc-chev{background:#333;border-color:#666}
 .acc-card.acc-closed{box-shadow:0 3px 10px rgba(93,64,28,.08)}
 @media(prefers-reduced-motion:reduce){.acc-chev{transition:none}}
 @media print{.acc-toolbar{display:none}.acc-body[hidden]{display:block!important}.acc-chev{display:none}}
+
+/* ===== v88: Prüfung – Lesbarkeit, Tipp-Ziele, Tastatur ===== */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:999;background:#263238;color:#fff;padding:12px 18px;border-radius:12px;font-weight:900}
+.skip-link:focus{top:12px}
+nav .nav-label{font-size:12px!important}
+.install-row button{min-height:48px}
+.acc-tool{min-height:48px}
+.search-chip{min-height:48px}
+@media print{.skip-link{display:none!important}}
