@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=60"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=60"></head>
+<title>Felix Kids Club App</title><meta name="description" content="Felix Kids Club Solingen: Termine, Clubkarte, Chat und Angebote für Kinder ab 11, Eltern und ehrenamtliche Mitarbeiter. Alles kostenlos."><meta name="theme-color" content="#ff8a00"><link rel="manifest" href="manifest.webmanifest?v=62"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-v10-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v10.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felix Club"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="styles.css?v=62"></head>
 <body>
 <header>
 <img class="logo" width="1800" height="860" src="felix-logo.png" alt="Felix Kids Club Logo">
@@ -111,6 +111,7 @@
 <div class="card role-home" id="roleHomeCard"><h2 id="roleGreeting">Willkommen!</h2><p id="roleIntro" class="small"></p><h3 class="group-title">⭐ Wichtig für dich</h3><div id="roleTiles"></div>
 <details class="more-tiles"><summary>🧭 Alle Bereiche – Überblick</summary><div id="allAreas" class="area-grid"></div></details></div>
 <div class="card" id="myCardHomeCard" hidden><h2>🪪 Meine Clubkarte</h2><p class="small" id="myCardHomeInfo">Deine eigene Clubkarte – länglich, mit großem Logo und Foto rechts.</p><button type="button" id="myCardHomeBtn" class="purple my-card-btn">🪪 Meine Clubkarte anzeigen</button></div>
+<div class="card food-home" id="foodHomeCard"><h2>🍽️ Was gibt es zu essen?</h2><p class="kitchen-hours">👩‍🍳 Küche meistens <b>15:00–17:00 Uhr</b> geöffnet</p><div id="homeFood"></div><button type="button" class="green" data-goto="clubView" data-anchor="cookingCard" style="width:100%;font-size:17px;padding:14px">🍽️ Essensplan ansehen</button></div>
 <div class="card" id="todayCard"><h2>🟢 Heute im Club</h2><div id="todayPresence"></div>
 <h3>🎂 Geburtstage in den nächsten 14 Tagen</h3><div id="upcomingBirthdays"></div>
 <h3>⭐ Mein Stempelstand</h3><div id="myStamps"></div></div>
@@ -331,12 +332,30 @@
 <label>Plätze</label><input id="creativeCapacity" type="number" min="1" max="100" value="12">
 <button type="button" id="addCreative" class="purple">Kreativangebot anlegen</button><p id="creativeInfo" class="small"></p></div>
 
-<div class="card"><h2>🍳 Koch- & Backplan</h2>
-<p class="small">⚠️ Allergie-Warnung: Zutaten immer prüfen. Allergien/Medikamente sehen nur ehrenamtliche Mitarbeiter/Leitung.</p><div id="cookingList"></div>
-<h3>Plan hinzufügen (ehrenamtliche Mitarbeiter)</h3><label>Gericht</label><input id="cookTitle" placeholder="z. B. Gemüsepfanne">
-<label>Termin</label><input id="cookWhen" placeholder="z. B. Mittwoch 16:00 Uhr">
-<label>Zutaten / mögliche Allergene</label><input id="cookIngredients" placeholder="z. B. Mehl (Gluten), Milch, Ei, Nüsse">
-<button type="button" id="addCooking" class="green">Kochplan hinzufügen</button><p id="cookingInfo" class="small" aria-live="polite"></p></div>
+<div class="card" id="cookingCard"><h2>🍽️ Was gibt es zu essen? – Essensplan</h2>
+<p class="kitchen-hours">👩‍🍳 Küche meistens <b>15:00–17:00 Uhr</b> geöffnet. Wenn kein Essen mehr da ist, steht es hier groß.</p>
+<p class="small">Für Kinder, Eltern, Betreuer und Mitarbeiter: Hier steht vorher, was es gibt – mit Allergenen, Zutaten und was mitgebracht werden muss. <b>Alles kostenlos.</b> Bei Allergie bitte immer Team fragen, Angaben können sich ändern.</p>
+<div id="cookingList"></div>
+<details class="more-tiles" id="cookingForm"><summary>➕ Essen eintragen (nur ehrenamtliche Mitarbeiter/Leitung)</summary>
+<label>Gericht / Snack *</label><input id="cookTitle" placeholder="z. B. Gemüsepfanne mit Reis">
+<label>Art</label><select id="cookKind"><option>🍽️ Essen</option><option>🧁 Backen</option><option>🍎 Snack / Obst</option><option>🥤 Getränk</option></select>
+<label>Datum *</label><input id="cookDate" type="date">
+<label>Küche geöffnet von</label><input id="cookTimeFrom" type="time" value="15:00">
+<label>Küche geöffnet bis</label><input id="cookTimeTo" type="time" value="17:00">
+<label>Essen-Status</label><select id="cookStatus"><option value="da">✅ Essen ist da</option><option value="wenig">⚠️ Nur noch wenig da</option><option value="leer">❌ Kein Essen mehr da</option></select>
+<label>Wer kocht / backt?</label><input id="cookWho" placeholder="z. B. Yvonne / Team">
+<label>Ernährung</label><div class="check-grid">
+<label class="check-chip"><input type="checkbox" id="cookVeg"> 🌱 Vegetarisch</label>
+<label class="check-chip"><input type="checkbox" id="cookVegan"> 🌿 Vegan</label>
+<label class="check-chip"><input type="checkbox" id="cookHalal"> ☪️ Halal</label>
+<label class="check-chip"><input type="checkbox" id="cookNoPork"> 🚫 Kein Schweinefleisch</label></div>
+<label>Allergene (14 Hauptallergene, bitte ankreuzen)</label><div class="check-grid"><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Gluten"> Gluten</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Krebstiere"> Krebstiere</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Eier"> Eier</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Fisch"> Fisch</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Erdnüsse"> Erdnüsse</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Soja"> Soja</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Milch/Laktose"> Milch/Laktose</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Schalenfrüchte/Nüsse"> Schalenfrüchte/Nüsse</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Sellerie"> Sellerie</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Senf"> Senf</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Sesam"> Sesam</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Schwefeldioxid/Sulfite"> Schwefeldioxid/Sulfite</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Lupinen"> Lupinen</label><label class="check-chip"><input type="checkbox" class="cookAllergen" value="Weichtiere"> Weichtiere</label></div>
+<label>Zutaten</label><textarea id="cookIngredients" rows="2" placeholder="z. B. Reis, Paprika, Zwiebeln, Öl, Gewürze"></textarea>
+<label>Bitte mitbringen</label><input id="cookBring" placeholder="z. B. nichts / Schürze / Dose für Reste">
+<label>Anmeldung nötig?</label><select id="cookSignup"><option>Nein, einfach kommen</option><option>Ja, bitte beim Team anmelden</option><option>Ja, nur mit Einwilligung Kochen &amp; Essen</option></select>
+<label>Foto vom Essen (freiwillig)</label><input id="cookPhoto" type="file" accept="image/*"><div id="cookPhotoPreview"></div>
+<p class="small">Foto nur vom Essen, keine Kinderfotos. Kosten: kostenlos, Spenden freiwillig.</p>
+<button type="button" id="addCooking" class="green">🍽️ Essen in Plan eintragen</button><p id="cookingInfo" class="small" aria-live="polite"></p></details></div>
 
 <div class="card"><h2>🎲 Ausleihliste</h2><p class="small">Spiele, Bälle und Geräte ausleihen und Rückgabe abhaken.</p>
 <label>Ausgeliehen an</label><input id="lendPerson" placeholder="Name des Kindes / ehrenamtlichen Mitarbeiters">
@@ -594,5 +613,5 @@
 <nav aria-label="Hauptnavigation">
 <button type="button" data-view="home" class="active nav-home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="home">Start</span></button><button type="button" data-view="eventsView" class="nav-events"><span class="nav-icon">📅</span><span class="nav-label">Termine</span></button><button type="button" data-view="qrView" class="nav-qr" title="QR-Check-in" hidden><span class="nav-icon">📷</span><span class="nav-label">QR-Scan</span></button><button type="button" data-view="cardView" class="nav-qr" hidden><span class="nav-icon">⭐</span><span class="nav-label">Stempel</span></button><button type="button" data-view="chatView" class="nav-chat"><span class="nav-icon">💬</span><span class="nav-label">Chat</span></button><button type="button" data-view="settingsView" class="nav-settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="settings">Einstellungen</span></button><button type="button" data-view="myCardView" hidden>Meine Clubkarte</button><button type="button" data-view="teamView" hidden>Team</button><button type="button" data-view="membersView" hidden>Mitglieder</button><button type="button" data-view="mediaView" hidden>Fotos & Videos</button><button type="button" data-view="moreView" hidden>Aufgaben & Organisation</button><button type="button" data-view="clubView" hidden>Angebote & Hilfe</button><button type="button" data-view="discoverView" hidden>Freunde & Spiele</button>
 </nav>
-<script src="config.js?v=60"></script><script src="app.js?v=60"></script>
+<script src="config.js?v=62"></script><script src="app.js?v=62"></script>
 </body></html>

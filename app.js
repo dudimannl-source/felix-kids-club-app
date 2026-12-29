@@ -246,8 +246,8 @@ var NAV_BY_ROLE={
  ehrenamt:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","myCardView","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
- kind:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["💬","Chat","chatView","messages"],["🌈","Freunde & Spiele","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
- eltern:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
+ kind:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["🍽️","Was gibt es zu essen?","clubView","cookingCard"],["💬","Chat","chatView","messages"],["🌈","Freunde & Spiele","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
+ eltern:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["🍽️","Was gibt es zu essen?","clubView","cookingCard"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  betreuer:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  monika:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
  micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
@@ -288,7 +288,8 @@ var AREA_SEARCH=[
  ["⏱️ Stunden","moreView","hoursCard","stunden ehrenamtliche mitarbeiter praktikant zeit nachweis",0],
  ["🌙 Tagesabschluss","moreView","closeCard","tagesabschluss checkliste ende raeume licht tueren",1],
  ["🎨 Kreativangebote","clubView","creativeList","kreativ basteln malen angebot",0],
- ["🍳 Koch- und Backplan","clubView","cookingList","kochen backen essen plan",0],
+ ["🎒 Bitte mitbringen","clubView","cookingCard","mitbringen bring schuerze dose essen",0],
+ ["🍽️ Was gibt es zu essen?","clubView","cookingCard","essen essensplan kochen backen allergene vegetarisch vegan halal mitbringen snack",0],
  ["🎲 Ausleihliste","clubView","lendingList","ausleihen spiel geraet liste",0],
  ["💡 Kinderwunschbox","clubView","wishList","wunsch wunschbox idee",0],
  ["🏆 Turniere","discoverView","tournamentList","turnier wettkampf",0],
@@ -411,7 +412,7 @@ function applyI18n(){var dict=I18N[prefs.language]||I18N.de;
 var CARD_ORDER={
  membersView:["Mitglieder & Anwesenheit","Anwesenheit heute","Kommt mein Kind","Abwesenheit","Einwilligungen","Betreuung & Abholung","Geburtstagskalender"],
  moreView:["Aufgaben für","Dienstplan","Umfragen","Material- & Einkaufsliste","Fundbüro","Dokumente","Team-Nachweise","Stunden","Vorfall","Tagesabschluss"],
- clubView:["Hausaufgabenhilfe","Kreativangebote","Koch- & Backplan","Ausleihliste","Sprechtag","Kinderwunschbox","Wetter","Spenden","Notfall","Monatsbericht"],
+ clubView:["Hausaufgabenhilfe","Kreativangebote","Was gibt es zu essen","Ausleihliste","Sprechtag","Kinderwunschbox","Wetter","Spenden","Notfall","Monatsbericht"],
  discoverView:["Felix-Freunde","Feedback","Turniere","Musik & Tanz","Vorlese","Bilderbuch","Bewegung","Sprachspiele","Mathe","Kinderrechte","Ehrenamtliche Mitarbeiter suchen","Praktikanten","Schulkooperationen","Sponsoren","Belohnungs","Putz","Reparaturliste","Erste-Hilfe","Jahreskalender"],
  settingsView:["Mein Konto","Sprache & Barrierefreiheit","Automatische Erinnerungen","Push-Benachrichtigungen","App installieren","Offline","Meine Daten & Datenschutz","Hilfe & Anleitung","Export","Felix Kids Club App"]};
 var _sortedViews={};
@@ -484,6 +485,7 @@ function render(){
  if(el("pinnedCard"))el("pinnedCard").hidden=!approved;
  if(el("feedbackHomeCard"))el("feedbackHomeCard").hidden=!approved;
  if(el("todayCard"))el("todayCard").hidden=!approved;
+ if(typeof renderHomeFood==="function")renderHomeFood();
  document.querySelectorAll(".home-more").forEach(function(n){n.hidden=!approved;});
  el("authTitle").textContent="👤 Mein Konto";
  el("supaStatus").hidden=approved;
@@ -770,6 +772,59 @@ function renderMore(){
   '<p class="small">Vorlagen herunterladen:</p>'+
   ["Anmeldung","Fotoerlaubnis","Regeln"].map(function(t){return '<button class="secondary" data-template="'+t+'">'+t+"-Vorlage</button>";}).join("");
 }
+
+/* v62 Essensplan Küche 15-17 + Status (v61 Basis): strukturierte Angaben im vorhandenen Kochplan
+   gespeichert (kein neues SQL nötig, alte Einträge bleiben lesbar). */
+var ALLERGENS=["Gluten","Krebstiere","Eier","Fisch","Erdnüsse","Soja","Milch/Laktose","Schalenfrüchte/Nüsse","Sellerie","Senf","Sesam","Schwefeldioxid/Sulfite","Lupinen","Weichtiere"];
+function parseFood(c){
+ var d={kind:"🍽️ Essen",date:"",time:"",timeFrom:"15:00",timeTo:"17:00",status:"da",statusAt:"",who:"",diet:[],allergens:[],ingredients:c.ingredients||"",bring:"",signup:"",photo:""};
+ try{if(String(c.ingredients||"").indexOf("ESSEN1:")===0){var j=JSON.parse(String(c.ingredients).slice(7));Object.keys(d).forEach(function(k){if(j[k]!=null)d[k]=j[k];});}}catch(e){}
+ if(!d.allergens.length&&c.allergy_warning)d.allergens=[String(c.allergy_warning).replace(/^Allergene prüfen:\s*/,"")];
+ if(!d.date&&/^\d{4}-\d{2}-\d{2}/.test(String(c.planned_at||"")))d.date=String(c.planned_at).slice(0,10);
+ return d;
+}
+function foodWhen(c,d){
+ if(d.date){var p=d.date.split("-");var dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  var day=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][dt.getUTCDay()];
+  return day+", "+p[2]+"."+p[1]+"."+p[0]+" · 👩‍🍳 Küche "+(d.timeFrom||"15:00")+"–"+(d.timeTo||"17:00")+" Uhr";}
+ return c.planned_at||"Termin folgt";
+}
+function foodStatusHtml(d){
+ if(d.status==="leer")return '<div class="food-status leer">❌ Kein Essen mehr da'+(d.statusAt?"<br><span>Seit "+esc(d.statusAt)+" Uhr ist das Essen alle.</span>":"")+'</div>';
+ if(d.status==="wenig")return '<div class="food-status wenig">⚠️ Nur noch wenig Essen da – bitte schnell kommen!</div>';
+ return '<div class="food-status da">✅ Essen ist da</div>';
+}
+function foodStatusBtns(c,d){
+ if(!isStaff())return "";
+ function b(st,label,cls){return '<button type="button" class="'+cls+'" data-action="food-status" data-id="'+esc(c.id)+'" data-status="'+st+'"'+(d.status===st?' disabled':'')+'>'+label+'</button>';}
+ return '<div class="food-status-btns"><span class="small"><b>Status setzen (Team):</b></span><br>'+b("da","✅ Essen da","green")+" "+b("wenig","⚠️ Wenig da","orange")+" "+b("leer","❌ Kein Essen mehr","red")+"</div>";
+}
+function foodHtml(c,compact){
+ var d=parseFood(c);
+ var badges=(d.diet||[]).map(function(x){return '<span class="badge green">'+esc(x)+'</span>';}).join(" ");
+ return '<div class="event food-item">'+foodStatusHtml(d)+(d.photo?'<img class="food-photo" src="'+esc(d.photo)+'" alt="Foto vom Essen">':"")+
+  '<b>'+esc(d.kind)+" "+esc(c.title)+'</b><br>📅 '+esc(foodWhen(c,d))+(d.who?" · 👩‍🍳 "+esc(d.who):"")+
+  (badges?"<br>"+badges:"")+
+  (d.allergens&&d.allergens.length?'<br><span class="allergy-warn">⚠️ Allergene: '+esc(d.allergens.join(", "))+'</span>':'<br><span class="small">Allergene: keine angegeben – bei Allergie Team fragen.</span>')+
+  (!compact&&d.ingredients?"<br>🧾 Zutaten: "+esc(d.ingredients):"")+
+  (d.bring?"<br>🎒 Bitte mitbringen: <b>"+esc(d.bring)+"</b>":"<br>🎒 Mitbringen: nichts nötig")+
+  (d.signup?"<br>✍️ Anmeldung: "+esc(d.signup):"")+
+  "<br>💶 Kosten: <b>kostenlos</b>"+
+  foodStatusBtns(c,d)+(isStaff()?actionBtn("delete-cooking",c.id,"Löschen","grey"):"")+"</div>";
+}
+function sortedFood(){
+ return (data.cooking_plans||[]).slice().sort(function(a,b){
+  var da=parseFood(a),db=parseFood(b);
+  return String(da.date||a.planned_at||"9999").localeCompare(String(db.date||b.planned_at||"9999"));});
+}
+function renderHomeFood(){
+ var box=el("homeFood");if(!box)return;
+ var t=today();
+ var rows=sortedFood().filter(function(c){var d=parseFood(c);return !d.date||d.date>=t;});
+ setHtml(box,rows.length?foodHtml(rows[0],true):empty("Noch kein Essen eingetragen. Das Team trägt hier ein, was es gibt."));
+ var card=el("foodHomeCard");if(card)card.hidden=!isApproved();
+}
+var _cookPhotoData="";
 function renderClub(){
  simpleList("tutorList",data.tutoring_bookings,function(b){
   return '<div class="event"><b>'+esc(childName(b.child_id))+"</b> · "+esc(b.subject)+" · "+esc(b.desired_at)+" · "+esc(b.status)+
@@ -783,10 +838,8 @@ function renderClub(){
    " · Warteliste: "+regs.filter(function(r){return r.status==="warteliste";}).length+"<br>"+
    actionBtn("join-creative",o.id,"Kind anmelden","green")+(isStaff()?actionBtn("delete-creative",o.id,"Löschen","grey"):"")+"</div>";
  },"Noch keine Kreativangebote eingetragen.");
- simpleList("cookingList",data.cooking_plans,function(c){
-  return '<div class="event"><b>'+esc(c.title)+"</b> · "+esc(c.planned_at)+"<br>Zutaten: "+esc(c.ingredients)+
-   (c.allergy_warning?"<br>⚠️ "+esc(c.allergy_warning):"")+(isStaff()?actionBtn("delete-cooking",c.id,"Löschen","grey"):"")+"</div>";
- },"Noch kein Koch-/Backplan eingetragen.");
+ setHtml(el("cookingList"),sortedFood().length?sortedFood().map(function(c){return foodHtml(c,false);}).join(""):empty("Noch kein Essen eingetragen. Team kann unten Gericht, Datum, Allergene und Mitbringen eintragen."));
+ renderHomeFood();
  simpleList("lendingList",data.lending_items,function(l){
   return '<div class="event"><b>'+esc(l.name)+"</b> · "+esc(l.status)+(l.borrower_name?" · "+esc(l.borrower_name):"")+(l.due_at?" · Rückgabe: "+esc(l.due_at):"")+
    (isStaff()?(l.status==="verfügbar"?actionBtn("lend",l.id,"Ausleihen","green"):actionBtn("return-lend",l.id,"Rückgabe","secondary")):"")+"</div>";
@@ -1268,6 +1321,11 @@ document.addEventListener("click",function(ev){
     var taken=data.creative_registrations.filter(function(r){return r.offer_id===id&&r.status==="angemeldet";}).length;
     doInsert("creative_registrations",{offer_id:id,child_id:c.id,status:o&&taken>=o.capacity?"warteliste":"angemeldet"},"creativeInfo","Anmeldung gespeichert.");},
   "delete-creative":function(){if(confirm("Angebot löschen?"))removeRow("creative_offers",id).then(loadAll).catch(function(e){alert(e.message);});},
+  "food-status":function(){var c=(data.cooking_plans||[]).filter(function(x){return x.id===id;})[0];if(!c)return;
+    var d=parseFood(c);d.status=b.dataset.status||"da";
+    d.statusAt=d.status==="leer"?new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()):"";
+    doUpdate("cooking_plans",id,{ingredients:"ESSEN1:"+JSON.stringify(d)},"cookingInfo",
+     d.status==="leer"?"❌ Kein Essen mehr da – alle sehen es jetzt (seit "+d.statusAt+" Uhr).":(d.status==="wenig"?"⚠️ Nur noch wenig da – alle sehen es jetzt.":"✅ Essen ist da – alle sehen es jetzt."));},
   "delete-cooking":function(){if(confirm("Kochplan löschen?"))removeRow("cooking_plans",id).then(loadAll).catch(function(e){alert(e.message);});},
   "lend":function(){doUpdate("lending_items",id,{status:"ausgeliehen",borrower_name:el("lendPerson").value.trim()||profile.display_name,due_at:el("lendDue").value.trim(),borrowed_at:new Date().toISOString()},"lendingInfo","Ausleihe gespeichert.");},
   "return-lend":function(){doUpdate("lending_items",id,{status:"verfügbar",borrower_name:null,borrower_child_id:null,due_at:null,returned_at:new Date().toISOString()},"lendingInfo","Rückgabe gespeichert.");},
@@ -1530,10 +1588,23 @@ function bind(){
  on("addCreative","click",function(){if(!isStaff())return el("creativeInfo").textContent="Angebote anlegen nur ehrenamtliche Mitarbeiter/Leitung.";if(!val("creativeTitle"))return el("creativeInfo").textContent="Bitte Titel eintragen.";
   doInsert("creative_offers",{title:val("creativeTitle"),starts_at:val("creativeWhen")||"Termin folgt",
    capacity:Number(el("creativeCapacity").value||12),created_by:uid()},"creativeInfo","Kreativangebot angelegt.");});
- on("addCooking","click",function(){if(!isStaff())return el("cookingInfo").textContent="Kochplan nur ehrenamtliche Mitarbeiter/Leitung.";if(!val("cookTitle"))return el("cookingInfo").textContent="Bitte Gericht eintragen.";
-  var ing=val("cookIngredients");
-  doInsert("cooking_plans",{title:val("cookTitle"),planned_at:val("cookWhen")||"Termin folgt",ingredients:ing,
-   allergy_warning:/gluten|milch|ei|nuss|erdnuss|soja/i.test(ing)?"Allergene prüfen: "+ing:null,created_by:uid()},"cookingInfo","Kochplan gespeichert.");});
+ on("cookPhoto","change",function(){var f=el("cookPhoto").files&&el("cookPhoto").files[0];_cookPhotoData="";el("cookPhotoPreview").innerHTML="";
+  if(!f)return;var img=new Image();img.onload=function(){var cv=document.createElement("canvas");var s=Math.min(1,480/Math.max(img.width,img.height));
+   cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+   _cookPhotoData=cv.toDataURL("image/jpeg",0.72);
+   el("cookPhotoPreview").innerHTML='<img class="food-photo" src="'+_cookPhotoData+'" alt="Foto vom Essen Vorschau">';URL.revokeObjectURL(img.src);};
+  img.src=URL.createObjectURL(f);});
+ on("addCooking","click",function(){if(!isStaff())return el("cookingInfo").textContent="Essen eintragen nur ehrenamtliche Mitarbeiter/Leitung.";
+  if(!val("cookTitle"))return el("cookingInfo").textContent="Bitte Gericht eintragen.";
+  if(!val("cookDate"))return el("cookingInfo").textContent="Bitte Datum wählen, damit Eltern/Kinder vorbereitet sind.";
+  var diet=[];if(el("cookVeg").checked)diet.push("🌱 Vegetarisch");if(el("cookVegan").checked)diet.push("🌿 Vegan");
+  if(el("cookHalal").checked)diet.push("☪️ Halal");if(el("cookNoPork").checked)diet.push("🚫 Kein Schweinefleisch");
+  var allergens=Array.prototype.slice.call(document.querySelectorAll(".cookAllergen:checked")).map(function(x){return x.value;});
+  var payload={kind:el("cookKind").value,date:val("cookDate"),timeFrom:val("cookTimeFrom")||"15:00",timeTo:val("cookTimeTo")||"17:00",status:el("cookStatus").value,statusAt:el("cookStatus").value==="leer"?new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()):"",who:val("cookWho"),diet:diet,
+   allergens:allergens,ingredients:val("cookIngredients"),bring:val("cookBring"),signup:el("cookSignup").value,photo:_cookPhotoData};
+  doInsert("cooking_plans",{title:val("cookTitle"),planned_at:payload.date+" "+payload.timeFrom+"-"+payload.timeTo,
+   ingredients:"ESSEN1:"+JSON.stringify(payload),
+   allergy_warning:allergens.length?"Allergene: "+allergens.join(", "):null,created_by:uid()},"cookingInfo","Essensplan gespeichert – alle sehen es jetzt.");});
  on("addLendItem","click",function(){if(!isStaff())return el("lendingInfo").textContent="Gegenstände nur ehrenamtliche Mitarbeiter/Leitung hinzufügen.";if(!val("newLendItem"))return;
   doInsert("lending_items",{name:val("newLendItem"),status:"verfügbar"},"lendingInfo","Gegenstand hinzugefügt.");el("newLendItem").value="";});
  on("addSprechtag","click",function(){if(!isStaff())return el("sprechtagInfo").textContent="Sprechtag anlegen nur ehrenamtliche Mitarbeiter/Leitung.";

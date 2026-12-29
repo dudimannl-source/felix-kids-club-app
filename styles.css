@@ -613,3 +613,18 @@ body.dark .reg-hint{color:#cfd8dc;background:#263238}
 .contents-chips{display:flex;flex-wrap:wrap;gap:8px}
 .contents-chip{background:#e0f2f1;color:#263238;border:2px solid #80cbc4;border-radius:999px;padding:8px 14px;font-size:15px;min-height:44px}
 body.dark .contents-chip{background:#2a2a2a;color:#fff;border-color:#555}
+
+/* v61 Essensplan */
+.food-item{line-height:1.45}.food-photo{display:block;width:100%;max-width:340px;max-height:220px;object-fit:cover;border-radius:14px;margin:6px 0}
+.allergy-warn{display:inline-block;background:#fff3cd;border:1px solid #e6a700;border-radius:10px;padding:4px 8px;font-weight:700}
+.check-grid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.check-chip{display:flex;align-items:center;gap:6px;background:var(--card,#fff);border:1px solid #ccc;border-radius:999px;padding:8px 12px;font-size:15px}
+.check-chip input{width:20px;height:20px}.food-home{border:2px solid #ffb020}
+
+.kitchen-hours{background:#fff8e1;border:2px solid #ffb020;border-radius:14px;padding:10px 12px;font-size:17px;margin:8px 0}
+.food-status{border-radius:14px;padding:12px 14px;font-size:20px;font-weight:800;margin:6px 0 10px;text-align:center}
+.food-status span{font-size:15px;font-weight:700}
+.food-status.da{background:#e8f5e9;border:2px solid #43a047;color:#1b5e20}
+.food-status.wenig{background:#fff3e0;border:2px solid #fb8c00;color:#e65100}
+.food-status.leer{background:#ffebee;border:3px solid #e53935;color:#b71c1c}
+.food-status-btns{margin:10px 0}.food-status-btns button{font-size:16px;padding:12px 14px;margin:4px 2px}
+button.orange{background:#fb8c00;color:#fff}button.red{background:#e53935;color:#fff}
