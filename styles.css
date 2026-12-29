@@ -728,3 +728,15 @@ body.dark #myCardHomeCard{background:#2a2410}
 .search-chip{box-shadow:0 4px 12px rgba(0,131,143,.16)}
 @media(max-width:560px){.card{border-radius:22px}header{border-radius:0 0 24px 24px}.folder-icon{width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){button,.btn,.folder-arrow{transition:none}}
+
+/* v80 Clubkarten drucken: nur Leitung/Mitarbeiter */
+.print-card-group{border:2px solid var(--border,#d7e3ea);border-radius:18px;padding:10px 12px;margin:12px 0;background:var(--surface,#fff)}
+.print-card-group>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:18px;padding:8px 2px}
+.print-card-item{border-top:1px solid var(--border,#d7e3ea);padding:12px 2px}
+.print-card-head{display:flex;align-items:center;gap:12px}
+.print-card-code{font-weight:900;border:2px solid var(--cc-border,#ff8a00);border-radius:999px;padding:6px 12px;white-space:nowrap;background:#fff;color:#263238}
+.print-card-sides{margin:10px 0}
+.print-card-sides>summary{cursor:pointer;font-weight:800;padding:8px 0}
+.print-card-actions{gap:8px;flex-wrap:wrap}
+.print-card-actions button{flex:1 1 150px;padding:13px 10px}
+body.dark .print-card-group{background:#263238;color:#eceff1}

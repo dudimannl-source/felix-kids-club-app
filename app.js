@@ -242,21 +242,21 @@ var NAV_BY_ROLE={
  kind:["home","myCardView","teamView","eventsView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
  eltern:["home","myCardView","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
  betreuer:["home","myCardView","teamView","eventsView","membersView","chatView","cardView","mediaView","clubView","discoverView","settingsView"],
- mitarbeiter:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- monika:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- micha:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- admin:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
- ehrenamt:["home","myCardView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ mitarbeiter:["home","myCardView","printCardsView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ monika:["home","myCardView","printCardsView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ micha:["home","myCardView","printCardsView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ admin:["home","myCardView","printCardsView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
+ ehrenamt:["home","myCardView","printCardsView","teamView","eventsView","membersView","qrView","chatView","cardView","mediaView","moreView","clubView","discoverView","settingsView"],
  praktikant:["home","myCardView","teamView","eventsView","chatView","moreView","clubView","discoverView","settingsView"]};
 var TILES={
  kind:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🧑‍🤝‍🧑","Freunde","discoverView","friendsCard"],["📅","Termine","eventsView","events"],["🍽️","Was gibt es zu essen?","clubView","cookingCard"],["💬","Chat","chatView","messages"],["🌈","Freunde & Spiele","discoverView","storyText"],["📷","Fotos","mediaView","gallery"],["🎨","Angebote","clubView","tutorList"]],
  eltern:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👨‍👩‍👧","Mein Kind","membersView","members"],["📅","Termine & Anmeldung","eventsView","events"],["🍽️","Was gibt es zu essen?","clubView","cookingCard"],["💬","Nachrichten","chatView","messages"],["🎨","Angebote & Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
  betreuer:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["🏠","Zugeordnete Kinder","membersView","members"],["📅","Termine","eventsView","events"],["💬","Nachrichten","chatView","messages"],["🗣️","Sprechtag","clubView","sprechtagList"],["🧑‍🤝‍🧑","Team kontaktieren","teamView","teamList"],["🌈","Freunde","discoverView","friendsCard"]],
- monika:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
- micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
- admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Spiele","discoverView","friendsCard"]]};
-TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Spiele","discoverView","friendsCard"]];
-TILES.yvonne=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
+ monika:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🖨️","Clubkarten drucken","printCardsView","printCardsCard"],["📚","Nachhilfe-Anfragen","clubView","tutorList"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["✅","Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"]],
+ micha:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🖨️","Clubkarten drucken","printCardsView","printCardsCard"],["📌","Organisation & Aufgaben","moreView","tasks"],["📅","Termine","eventsView","events"],["👥","Mitglieder","membersView","members"],["💬","Chat & Moderation","chatView","moderation"],["🧑‍🏫","Dienstplan","moreView","dutyList"]],
+ admin:[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🖨️","Clubkarten drucken","printCardsView","printCardsCard"],["🛡️","Freigaben","settingsView","accountsSection"],["👥","Mitglieder","membersView","members"],["🎁","Geschenke","cardView","giftTasks"],["✅","Aufgaben","moreView","tasks"],["📊","Monatsbericht","clubView","monthlyReport"],["🧑‍🤝‍🧑","Team","teamView","teamList"],["🌈","Freunde & Spiele","discoverView","friendsCard"]]};
+TILES.mitarbeiter=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["📷","QR scannen","qrView","qrScan"],["🖨️","Clubkarten drucken","printCardsView","printCardsCard"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"],["📅","Termine","eventsView","events"],["🌈","Freunde & Spiele","discoverView","friendsCard"]];
+TILES.yvonne=[["🪪","Meine Clubkarte","myCardView","myCardBox"],["👧","Mädchen-Tag Fr 16–18","eventsView","events"],["📷","QR scannen","qrView","qrScan"],["🖨️","Clubkarten drucken","printCardsView","printCardsCard"],["👥","Mitglieder","membersView","members"],["✅","Aufgaben","moreView","tasks"],["💬","Chat & Moderation","chatView","moderation"],["🎨","Angebote","clubView","tutorList"]];
 TILES.ehrenamt=TILES.mitarbeiter;
 /* v75 Sortierung: Clubkarte, Essen und Feedback stehen als eigene
    Karten auf der Startseite – keine Doppel-Kacheln bei "Wichtig". */
@@ -309,7 +309,7 @@ var AREA_SEARCH=[
  ["🗳️ Umfragen","moreView","polls","umfrage abstimmung",0],
  ["📄 Dokumente","moreView","documents","dokumente vorlagen dateien",0],
  ["🎂 Geburtstage","membersView","","geburtstag geburtstagskalender",0],
- ["🪪 Clubkarte drucken","membersView","clubcardDesigner","clubkarte drucken karte erstellen foto",0],
+ ["🖨️ Clubkarten drucken","printCardsView","printCardsCard","clubkarten drucken alle karten vorderseite rueckseite qr code k01 e01 m01 l01 b01 p01 zielgruppen sortiert leitung mitarbeiter kartendrucker",1],
  ["🏖️ Ferienprogramm","eventsView","","ferien ferienprogramm anmeldung",0],
  ["🌍 Sprache","settingsView","language","sprache deutsch englisch tuerkisch arabisch barrierefreiheit grosse schrift dunkel",0],
  ["🔔 Erinnerungen","settingsView","reminderList","erinnerung push benachrichtigung ruhezeit",0],
@@ -341,7 +341,7 @@ function scrollToAnchor(anchorId){
 /* Navigation 28.12.2026 v17: Zurück + Start immer sichtbar (feste Leiste
    oben), Verlauf fuer Zurück-Knopf und Handy-Zurücktaste. Kein Neustart
    noetig, um wieder auf die Startseite zu kommen. */
-var VIEW_TITLES={welcomeView:"👋 Willkommen",loginView:"🔐 Einloggen",registerView:"✍️ Registrieren",waitingView:"⏳ Freigabe",home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte & Stempel",mediaView:"📷 Fotos & Videos",moreView:"✅ Aufgaben & Organisation",clubView:"🎨 Angebote & Hilfe",discoverView:"🌈 Freunde & Spiele",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte"};
+var VIEW_TITLES={welcomeView:"👋 Willkommen",loginView:"🔐 Einloggen",registerView:"✍️ Registrieren",waitingView:"⏳ Freigabe",home:"🏠 Start",teamView:"🧑‍🤝‍🧑 Team",eventsView:"📅 Termine",membersView:"👥 Mitglieder",qrView:"📷 QR scannen",chatView:"💬 Chat",cardView:"⭐ Clubkarte & Stempel",mediaView:"📷 Fotos & Videos",moreView:"✅ Aufgaben & Organisation",clubView:"🎨 Angebote & Hilfe",discoverView:"🌈 Freunde & Spiele",settingsView:"⚙️ Einstellungen",myCardView:"🪪 Meine Clubkarte",printCardsView:"🖨️ Clubkarten drucken"};
 var currentViewId="welcomeView",navStack=[],_justRegistered=false;
 function isApproved(){return !!(profile&&profile.status==="approved");}
 function guestHomeId(){return isApproved()?"home":(session||_justRegistered?"waitingView":"welcomeView");}
@@ -445,7 +445,7 @@ function sortViewCards(viewId){
 }
 function sortAllViews(){Object.keys(CARD_ORDER).forEach(sortViewCards);}
 function renderSection(id){
- var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:function(){renderAccounts();renderSettings();},myCardView:renderMyCard};
+ var map={home:function(){renderAccounts();renderStats();},teamView:renderTeam,eventsView:renderEvents,membersView:function(){renderMembers();renderCare();renderBirthdays();},qrView:renderQr,chatView:renderChat,cardView:renderCard,mediaView:renderMedia,moreView:renderMore,clubView:renderClub,discoverView:renderDiscover,settingsView:function(){renderAccounts();renderSettings();},myCardView:renderMyCard,printCardsView:renderPrintCards};
  if(map[id])map[id]();
  if(typeof renderFeatures==="function")renderFeatures(id);
 }
@@ -475,10 +475,10 @@ function render(){
  var coreNav=["home","eventsView",isStaff()?"qrView":"cardView","chatView","settingsView"];
  allowed=allowed.filter(function(v){return coreNav.indexOf(v)>=0;});
  var allBox=el("allAreas");if(allBox)allBox.className="";
- if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"]};
+ if(allBox){var labels={teamView:["🧑‍🤝‍🧑 Team","Wer macht was"],membersView:["👥 Mitglieder","Kinder, Anwesenheit, Abholung"],qrView:["📷 QR-Scan","Anwesenheit & Stempel scannen"],cardView:["⭐ Clubkarte & Stempel","Stempelstand und Geschenke"],mediaView:["📷 Fotos & Videos","Nur mit Erlaubnis"],moreView:["✅ Aufgaben & Organisation","Dienstplan, Listen, Dokumente"],clubView:["🎨 Angebote & Hilfe","Nachhilfe, Kreativ, Sprechtag"],discoverView:["🌈 Freunde & Spiele","Freunde, Spiele, Feedback"],eventsView:["📅 Termine","Ausflüge und Ferien"],chatView:["💬 Chat","Nachrichten und Gruppen"],settingsView:["⚙️ Einstellungen","Mein Konto ist hier drin"],myCardView:["🪪 Meine Clubkarte","Deine Karte mit QR-Code"],printCardsView:["🖨️ Clubkarten drucken","Alle Karten · Vorder-/Rückseite · nur Team"]};
   var views=(r?(NAV_BY_ROLE[r]||[]):["teamView","settingsView"]).slice();
   views=views.filter(function(v){return v!=="home";});
-  var groups=[["⭐","Für dich","Deine Karte, Stempel und QR",["myCardView","cardView","qrView"],"folder-yellow"],["📅","Heute & Club","Termine, Chat und Team",["eventsView","chatView","teamView"],"folder-blue"],["👨‍👩‍👧","Kinder & Familie","Kinder, Fotos, Freunde und Spiele",["membersView","mediaView","discoverView"],"folder-green"],["🎨","Angebote & Hilfe","Essen, Nachhilfe, Kreativ und Hilfe",["clubView"],"folder-pink"],["🧑‍🏫","Team & Organisation","Aufgaben, Dienstplan und Listen",["moreView"],"folder-orange"],["⚙️","Konto & Hilfe","Mein Konto, Einstellungen und Hilfe",["settingsView"],"folder-grey"]];
+  var groups=[["⭐","Für dich","Deine Karte, Stempel und QR",["myCardView","cardView","qrView"],"folder-yellow"],["📅","Heute & Club","Termine, Chat und Team",["eventsView","chatView","teamView"],"folder-blue"],["👨‍👩‍👧","Kinder & Familie","Kinder, Fotos, Freunde und Spiele",["membersView","mediaView","discoverView"],"folder-green"],["🎨","Angebote & Hilfe","Essen, Nachhilfe, Kreativ und Hilfe",["clubView"],"folder-pink"],["🧑‍🏫","Team & Organisation","Aufgaben, Dienstplan, Clubkarten drucken",["moreView","printCardsView"],"folder-orange"],["⚙️","Konto & Hilfe","Mein Konto, Einstellungen und Hilfe",["settingsView"],"folder-grey"]];
   setHtml(allBox,'<div class="folder-grid">'+groups.map(function(g,gi){var vs=g[3].filter(function(v){return views.indexOf(v)>=0;});return vs.length?'<details class="folder-card '+g[4]+'"'+(gi===0?" open":"")+'><summary aria-label="Ordner '+g[1]+' öffnen, '+vs.length+' Bereiche"><span class="folder-icon" aria-hidden="true">'+g[0]+'</span><span class="folder-text"><b>'+g[1]+'</b><small>'+g[2]+'</small></span><span class="folder-count" aria-hidden="true">'+vs.length+'</span><span class="folder-arrow" aria-hidden="true">⌄</span></summary><div class="area-grid folder-items">'+vs.map(function(v){return '<button type="button" class="area-btn" data-goto="'+v+'"><b>'+labels[v][0]+'</b><small>'+labels[v][1]+'</small></button>';}).join("")+"</div></details>":"";}).join("")+"</div>"); }
  document.querySelectorAll("nav button").forEach(function(b){b.hidden=allowed.indexOf(b.dataset.view)<0;});
  var _nav=document.querySelector("nav");if(_nav)_nav.hidden=!isApproved();
@@ -507,6 +507,7 @@ function render(){
  if(authCardEl&&settingsSec&&authCardEl.parentNode!==settingsSec)settingsSec.insertBefore(authCardEl,settingsSec.firstChild);
  sortAllViews();
  if(el("myCardHomeCard"))el("myCardHomeCard").hidden=!approved;
+ if(el("printCardsHomeCard"))el("printCardsHomeCard").hidden=!approved||!isStaff();
  if(el("myCardAccountRow"))el("myCardAccountRow").hidden=!approved;
  if(approved&&el("myCardHomeInfo"))el("myCardHomeInfo").innerHTML="Deine eigene Clubkarte"+(profile.clubcard_code?" · Code: <b>"+esc(displayClubCode(profile))+"</b>":"")+" – länglich, mit großem Logo und Foto rechts. Einfach antippen.";
  el("logoutRow").hidden=!loggedIn;
@@ -1518,6 +1519,7 @@ function bind(){
   box.innerHTML=uniq.length?uniq.slice(0,10).map(function(h){return '<button type="button" class="result" data-goto="'+h[1]+'"'+(h[2]?' data-anchor="'+h[2]+'"':"")+">"+esc(h[0])+"</button>";}).join(""):empty("Keine Treffer. Tipp: Essen, Clubkarte, Termine, Feedback oder Hilfe suchen.");
  });
  document.addEventListener("click",function(e){var c=e.target.closest(".search-chip");if(!c)return;var s=el("globalSearch");if(s){s.value=c.dataset.search;s.dispatchEvent(new Event("input",{bubbles:true}));s.focus();}});
+ on("printCardsSearch","input",renderPrintCards);
  on("memberSearch","input",renderMembers);on("memberFilter","change",renderMembers);
  on("birthdayMonth","change",renderBirthdays);on("channel","change",renderChat);
  on("cardChild","change",renderCard);on("storySelect","change",renderDiscover);
@@ -2891,6 +2893,324 @@ function renderMyCard(){
  if(el("myCardEditBtn"))el("myCardEditBtn").hidden=(NAV_BY_ROLE[role()]||[]).indexOf("membersView")<0;
 }
 function openMyCard(){showView("myCardView",true,"myCardBox");}
+/* --- Clubkarten drucken v80: nur Leitung/Mitarbeiter ---
+   Alle fertigen Karten einzeln, sortiert nach Zielgruppen
+   (K/E/M/L/B/P) und Codes. Vorder-/Rueckseite je Karte,
+   QR auf der Rueckseite, Farben wie in der App. */
+var _printCardData={};
+function printCardGroups(){
+ return [["K","🧒 Kinder","kind"],["E","👨‍👩‍👧 Eltern","eltern"],
+  ["M","🙋 Mitarbeiter","mitarbeiter"],["L","⭐ Leitung","leitung"],
+  ["B","🏠 Betreuer / Wohngruppen","betreuer"],["P","🎓 Praktikanten","praktikant"]];
+}
+function printCardCodeNum(code){
+ var m=String(code||"").match(/(\d+)$/);return m?parseInt(m[1],10):9999;
+}
+function collectPrintCards(){
+ var entries=[],linkedChildProfiles={};
+ (data.children||[]).forEach(function(c){
+  if(c.child_profile_id)linkedChildProfiles[c.child_profile_id]=1;
+  entries.push({key:"child:"+c.id,type:"kind",group:"K",child:c,profile:null,
+   code:childClubCode(c),name:((c.first_name||"")+(c.last_name?" "+c.last_name:"")).trim()});
+ });
+ (data.profiles||[]).filter(function(p){return p.status==="approved";}).forEach(function(p){
+  var type=null,group=null;
+  if(isDustinProfile(p)){type="mitarbeiter";group="M";}
+  else if(p.role==="admin"){type="leitung";group="L";}
+  else if(["mitarbeiter","ehrenamt","monika","micha"].indexOf(p.role)>=0){type="mitarbeiter";group="M";}
+  else if(p.role==="eltern"){type="eltern";group="E";}
+  else if(p.role==="betreuer"){type="betreuer";group="B";}
+  else if(p.role==="praktikant"){type="praktikant";group="P";}
+  else if(p.role==="kind"&&!linkedChildProfiles[p.id]){type="kind";group="K";}
+  if(!type)return;
+  var child=null;
+  if(type==="eltern")child=(data.children||[]).filter(function(c){return c.parent_id===p.id;})[0]||null;
+  if(type==="betreuer"){
+   var care=(data.child_care_info||[]).filter(function(x){return x.caregiver_profile_id===p.id;})[0];
+   if(care)child=(data.children||[]).filter(function(c){return c.id===care.child_id;})[0]||null;
+  }
+  if(type==="kind")child={id:"profile:"+p.id,first_name:splitName(p.display_name).first,
+   last_name:p.last_name||splitName(p.display_name).last,birth_year:p.birth_year||null,
+   clubcard_code:p.clubcard_code||"",card_design:p.card_design||"neutral",parent_phone:""};
+  entries.push({key:"profile:"+p.id,type:type,group:group,child:child,profile:p,
+   code:displayClubCode(p),name:fixSybilla(p.display_name||"")+(p.last_name&&String(p.display_name||"").indexOf(p.last_name)<0?" "+p.last_name:"")});
+ });
+ entries.sort(function(a,b){
+  var ga="KEMLBP".indexOf(a.group),gb="KEMLBP".indexOf(b.group);
+  if(ga!==gb)return ga-gb;
+  var na=printCardCodeNum(a.code),nb=printCardCodeNum(b.code);
+  if(na!==nb)return na-nb;
+  return String(a.name).localeCompare(String(b.name),"de");
+ });
+ return entries;
+}
+function buildPrintCardData(e){
+ var p=e.profile,child=e.child,type=e.type;
+ var first="",last="";
+ if(type==="kind"&&child){first=child.first_name||"";last=child.last_name||"";}
+ else if(p){var nm=splitName(fixSybilla(p.display_name||""));first=nm.first;last=p.last_name||nm.last;}
+ var ownCode=e.code||"",childCode=child?childClubCode(child):"";
+ var birthDate=child?birthDateOf(child):"",age=ageFromBirthDate(birthDate);
+ if(age==null&&child&&child.birth_year)age=new Date().getFullYear()-child.birth_year;
+ if(age==null&&p&&p.birth_year)age=new Date().getFullYear()-p.birth_year;
+ var design=child&&child.card_design?child.card_design:(p&&p.card_design?p.card_design:"neutral");
+ var colorKey=type==="kind"?childColorKey(design,age):
+  type==="eltern"?"eltern":type==="leitung"?"leitung":type==="betreuer"?"betreuer":
+  type==="praktikant"?"praktikant":"mitarbeiter";
+ var contact=(type==="mitarbeiter"||type==="leitung")?
+  (loadLocalCardContact(cardPhotoKey(type,child,ownCode))||{}):{};
+ var dn=String(p&&p.display_name||first||"").trim().toLowerCase();
+ var area=(p&&p.card_area)||contact.area||
+  (dn==="dustin"?"Co-Leitung · App":dn==="felix"?"Leitung & Geschenke":
+   isSybillaName(dn)?"2. Leitung":p&&p.role==="monika"?"Nachhilfe":
+   p&&p.role==="micha"?"Organisation":dn==="yvonne"?"Mädchen-Tag":"");
+ var staffRole=type==="leitung"?(isSybillaName(dn)?"2. Leitung":"Leitung"):
+  dn==="dustin"?"Co-Leitung":type==="praktikant"?"Praktikant/in":
+  "Ehrenamtliche/r Mitarbeiter/in";
+ var photo=(p?validCardPhoto(p.photo_url):"")||
+  loadLocalCardPhoto(cardPhotoKey(type,child,ownCode));
+ var childFull=child?((child.first_name||"")+(child.last_name?" "+child.last_name:"")).trim():"";
+ var d={key:e.key,type:type,group:e.group,firstName:first,lastName:last,
+  fullName:(first+(last?" "+last:"")).trim()||e.name,birthDate:birthDate,age:age,
+  design:design,colorKey:colorKey,color:CARD_COLORS[colorKey],
+  parentPhone:child?parentPhoneOf(child):"",ownCode:ownCode,childCode:childCode,
+  childName:childFull,staffRole:staffRole,area:area,
+  contactMobile:contact.mobile||"",contactPhone:contact.phone||"",
+  contactWhatsApp:contact.whatsapp||"",contactEmail:contact.email||"",
+  contactEmail2:contact.email2||"",contactWebsite:contact.website||"",
+  languages:contact.languages||"",availability:contact.availability||"",
+  contactAddress:contact.address||"",contactNote:contact.note||"",
+  photo:photo||"",code:ownCode};
+ if(type==="kind"){
+  d.roleLabel=(design==="junge"?"Junge":design==="maedchen"?"Mädchen":"Kind")+
+   (age!=null?" · "+age+" Jahre":"");
+  d.frontFields=[["Geburtsdatum",birthDate?formatBirthDate(birthDate):"fehlt – bitte eintragen"],
+   ["Telefonnummer der Eltern",d.parentPhone||"fehlt – bitte eintragen"]];
+  d.cardSubtitle="Clubkarte · "+d.roleLabel;d.backTitle="Anwesenheit & Stempel";
+  d.qrPayload=childCode;d.qrLabel="QR = Kind-Code für Anwesenheit & Stempel";
+  d.backLines=["Stempel nur Mi/Do Offene Tür 15–18 Uhr"];
+ }else if(type==="eltern"||type==="betreuer"){
+  d.roleLabel=type==="eltern"?"Elternteil":"Betreuer/in · Wohngruppe";
+  d.frontFields=[[(type==="eltern"?"Eltern von":"Kind"),childFull||"Kind noch nicht verknüpft"],
+   ["Kind-Code",childCode||"wird automatisch vergeben"]];
+  if(d.parentPhone)d.frontFields.push(["Telefon",d.parentPhone]);
+  d.cardSubtitle="Clubkarte · "+d.roleLabel;d.backTitle="Anwesenheit & Stempel";
+  d.qrPayload=childCode||ownCode;
+  d.qrLabel=childCode?("QR = Kind-Code "+childCode+" für Anwesenheit & Stempel"):
+   ("QR = eigener Code "+(ownCode||"")+" (Kind noch nicht verknüpft)");
+  d.backLines=[(type==="eltern"?"Eltern-Code: ":"Betreuer-Code: ")+
+   (ownCode||"wird automatisch vergeben"),"Stempel gibt es nur über den Kind-Code (Mi/Do)"];
+ }else{
+  d.roleLabel=staffRole;
+  d.frontFields=[["Rolle",staffRole],["Bereich",area||"Felix Kids Club Team"],
+   ["Code",ownCode||"wird automatisch vergeben"]];
+  d.cardSubtitle="Clubkarte · "+(type==="leitung"?"Leitung":
+   type==="praktikant"?"Praktikant":"Mitarbeiter");
+  d.backTitle="Wichtige Informationen";d.backLines=[];
+  if(type==="mitarbeiter"||type==="leitung"){
+   d.qrPayload=staffVcard(d);d.qrEc="L";
+   d.qrLabel="QR = Kontaktkarte (vCard) – scannen und Kontakt speichern";
+   if(d.contactMobile&&d.contactWhatsApp&&samePhoneNumber(d.contactMobile,d.contactWhatsApp))
+    d.backLines.push("📱 Handy/WhatsApp: "+d.contactMobile);
+   else{
+    if(d.contactMobile)d.backLines.push("📱 Handy: "+d.contactMobile);
+    if(d.contactWhatsApp)d.backLines.push("💬 WhatsApp: "+d.contactWhatsApp);
+   }
+   if(d.contactPhone&&!samePhoneNumber(d.contactPhone,d.contactMobile))
+    d.backLines.push("☎️ Club: "+d.contactPhone);
+   if(d.contactEmail)d.backLines.push("✉️ "+d.contactEmail);
+   if(d.languages)d.backLines.push("🗣️ "+d.languages);
+   if(d.availability)d.backLines.push("🕐 "+d.availability);
+   if(d.contactWebsite)d.backLines.push("🌐 "+normalizeWebsite(d.contactWebsite).replace(/^https?:\/\//,""));
+   d.backLines.push("🗓️ Mi/Do 15–18 · Fr 16–18");
+   d.backLines.push("📍 "+(d.contactAddress||"Breidbacher Tor 9, Solingen"));
+  }else{
+   d.qrPayload="https://felix-kids-club.github.io/";
+   d.qrLabel="QR = Felix Kids Club App";
+   d.backLines.push("Mi/Do 15–18 · Fr 16–18 · Breidbacher Tor 9, Solingen");
+  }
+ }
+ return d;
+}
+function printCardHeadHtml(d,subtitle){
+ return '<div class="cc-head"><img class="cc-logo" src="felix-logo.png" alt="Felix Kids Club Logo">'+
+  '<div class="cc-head-text"><div class="cc-club">Felix Kids Club</div>'+
+  '<div class="cc-subtitle">'+esc(subtitle)+'</div></div>'+
+  (d.ownCode?'<div class="cc-code-chip">'+esc(d.ownCode)+'</div>':"")+"</div>";
+}
+function printCardPreviewHtml(d){
+ var photoHtml=d.photo?'<img class="cc-photo" alt="Foto auf der Clubkarte" src="'+d.photo+'">':
+  '<div class="cc-emoji" aria-hidden="true">'+
+  (d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":d.type==="betreuer"?"🏠":
+   d.type==="praktikant"?"🎓":"🙋")+"</div>";
+ var fields=(d.frontFields||[]).map(function(f){
+  return '<div class="cc-field"><span>'+esc(f[0])+"</span><b>"+esc(f[1])+"</b></div>";}).join("");
+ var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?
+  (d.ownCode||"Felix Kids Club App"):(d.childCode||d.ownCode);
+ return '<div class="clubcard-preview print-card-preview">'+
+  '<div class="cc-wrap"><div class="side-label">Vorderseite · '+esc(d.color.label)+"</div>"+
+  '<div class="clubcard-side cc-'+d.colorKey+'">'+printCardHeadHtml(d,d.cardSubtitle)+
+  '<div class="cc-body"><div class="cc-main"><div class="clubcard-front-name">'+
+  esc(d.fullName||"Vorname Nachname")+"</div>"+
+  (d.type==="kind"?'<div class="cc-role">'+esc(d.roleLabel)+"</div>":"")+fields+
+  '</div><div class="cc-photo-box">'+photoHtml+"</div></div></div></div>"+
+  '<div class="cc-wrap"><div class="side-label">Rückseite · '+esc(d.qrLabel)+"</div>"+
+  '<div class="clubcard-side cc-'+d.colorKey+'">'+printCardHeadHtml(d,d.backTitle)+
+  '<div class="cc-body cc-body-back'+((d.type==="mitarbeiter"||d.type==="leitung")?" cc-back-staff":"")+
+  " cc-back-"+clubcardBackDensity(d)+'"><div class="cc-qr-box">'+
+  '<canvas data-print-qr="'+esc(d.key)+'" width="348" height="348" aria-label="QR-Code '+
+  esc(d.qrLabel)+'"></canvas><div class="clubcard-back-code">'+esc(backCode)+"</div></div>"+
+  '<div class="cc-back-lines">'+d.backLines.map(function(l){
+   return "<span>"+esc(l)+"</span>";}).join("")+"</div></div></div></div></div>";
+}
+function drawPrintCardQr(canvas,d){
+ if(!canvas||!d||!d.qrPayload)return;
+ var matrix=qrMatrix(d.type==="kind"||d.type==="eltern"||d.type==="betreuer"?
+  d.qrPayload.toUpperCase():d.qrPayload,d.qrEc||"M");
+ if(!matrix)return;
+ var ctx=canvas.getContext("2d"),n=matrix.length,quiet=4,cell=12,size=cell*(n+quiet*2);
+ canvas.width=size;canvas.height=size;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111";
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++)
+  if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+ canvas.style.cursor="zoom-in";canvas.title="QR-Code antippen zum Vergrößern";
+ canvas.onclick=function(){showQrBig(matrix,d);};
+}
+function renderPrintCards(){
+ var box=el("printCardsList");if(!box)return;
+ if(!isStaff()){
+  setHtml(box,empty("Clubkarten drucken sehen nur Leitung und Mitarbeiter."));
+  if(el("printCardsInfo"))el("printCardsInfo").textContent="";
+  return;
+ }
+ var q=el("printCardsSearch")?el("printCardsSearch").value.trim().toLowerCase():"";
+ var entries=collectPrintCards();
+ _printCardData={};
+ entries.forEach(function(e){_printCardData[e.key]=buildPrintCardData(e);});
+ var shown=entries.filter(function(e){
+  return !q||(e.code+" "+e.name+" "+e.group).toLowerCase().indexOf(q)>=0;});
+ if(el("printCardsInfo"))el("printCardsInfo").innerHTML=
+  "<b>"+shown.length+"</b> von "+entries.length+" fertigen Clubkarten · sortiert nach Zielgruppen und Codes.";
+ var html=printCardGroups().map(function(g){
+  var rows=shown.filter(function(e){return e.group===g[0];});
+  return '<details class="print-card-group"'+(rows.length?" open":"")+"><summary>"+
+   "<b>"+g[0]+" · "+esc(g[1])+"</b><span class=\"folder-count\">"+rows.length+"</span></summary>"+
+   (rows.length?rows.map(function(e){
+    var d=_printCardData[e.key],ready=!!d.qrPayload;
+    return '<article class="print-card-item"><div class="print-card-head">'+
+     '<span class="print-card-code cc-'+d.colorKey+'">'+esc(e.code||"Code fehlt")+"</span>"+
+     "<div><b>"+esc(e.name||"Ohne Namen")+"</b><br><span class=\"small\">"+
+     esc(d.color.label)+(ready?"":" · ⚠️ Code fehlt, Druck noch nicht möglich")+"</span></div></div>"+
+     '<details class="print-card-sides"><summary>👀 Vorderseite &amp; Rückseite ansehen</summary>'+
+     '<div data-print-preview="'+esc(e.key)+'"></div></details>'+
+     '<div class="row print-card-actions">'+
+     '<button type="button" class="green" data-print-card="'+esc(e.key)+'" data-side="front"'+
+     (ready?"":" disabled")+">🖨️ Vorderseite drucken</button>"+
+     '<button type="button" class="purple" data-print-card="'+esc(e.key)+'" data-side="back"'+
+     (ready?"":" disabled")+">🖨️ Rückseite drucken</button>"+
+     '<button type="button" class="secondary" data-print-card="'+esc(e.key)+'" data-side="both"'+
+     (ready?"":" disabled")+">🖨️ Beide Seiten drucken</button></div></article>";
+   }).join(""):empty("Noch keine fertige Karte in dieser Zielgruppe."))+"</details>";
+ }).join("");
+ setHtml(box,html);
+ box.querySelectorAll(".print-card-sides").forEach(function(det){
+  det.addEventListener("toggle",function(){
+   if(!det.open)return;
+   var holder=det.querySelector("[data-print-preview]");
+   if(!holder||holder.innerHTML)return;
+   var d=_printCardData[holder.dataset.printPreview];if(!d)return;
+   holder.innerHTML=printCardPreviewHtml(d);
+   drawPrintCardQr(holder.querySelector("canvas[data-print-qr]"),d);
+  });
+ });
+}
+function printCardQrDataUrl(d){
+ var matrix=qrMatrix(d.type==="kind"||d.type==="eltern"||d.type==="betreuer"?
+  d.qrPayload.toUpperCase():d.qrPayload,d.qrEc||"M");
+ if(!matrix)return "";
+ var cv=document.createElement("canvas"),n=matrix.length,quiet=4,cell=12,size=cell*(n+quiet*2);
+ cv.width=size;cv.height=size;
+ var ctx=cv.getContext("2d");
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111";
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++)
+  if(matrix[y][x])ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+ return cv.toDataURL("image/png");
+}
+function printSavedClubcard(key,side){
+ if(!isStaff())return;
+ var d=_printCardData[key];
+ if(!d){renderPrintCards();d=_printCardData[key];}
+ if(!d||!d.qrPayload)return;
+ var w=window.open("","_blank");
+ if(!w)return alert("Druckfenster wurde blockiert. Bitte Pop-ups erlauben.");
+ var col=d.color,backStaff=(d.type==="mitarbeiter"||d.type==="leitung");
+ var backDensity=clubcardBackDensity(d);
+ var qrMm=backStaff?(backDensity==="xdense"?34:backDensity==="dense"?35:36):
+  (d.backLines.length>7?24:d.backLines.length>5?27:d.backLines.length>3?30:33);
+ var backFontPt=backDensity==="xdense"?7.4:backDensity==="dense"?7.9:
+  backDensity==="compact"?8.4:8.8;
+ var css="@page{size:A4;margin:12mm}"+
+  "body{font-family:Arial,sans-serif;margin:0;color:#263238;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
+  ".page{display:flex;flex-direction:column;align-items:center;padding-top:14mm;page-break-after:always;page-break-inside:avoid}"+
+  ".page:last-child{page-break-after:auto}.hint{font-size:12px;color:#666;margin-bottom:8mm;text-align:center}"+
+  ".card{width:100mm;height:60mm;border:1.1mm solid "+col.border+";border-radius:5mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-sizing:border-box}"+
+  ".head{background:"+col.head+";color:"+col.headFg+";display:flex;align-items:center;gap:2.5mm;padding:2mm 3mm;height:15mm;flex:0 0 15mm;box-sizing:border-box;overflow:hidden}"+
+  ".logo{width:20mm;height:11mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.8mm;box-sizing:border-box;flex:0 0 auto}"+
+  ".head-text{min-width:0;flex:1}.club{font-weight:900;font-size:14pt;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+  ".subtitle{font-size:8.5pt;line-height:1.25;margin-top:.6mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+  ".chip{margin-left:auto;font-weight:900;font-size:7.5pt;border:.45mm solid "+col.headFg+";border-radius:999px;padding:.8mm 2mm;white-space:nowrap;flex:0 0 auto}"+
+  ".body{flex:1;min-height:0;display:flex;align-items:stretch;gap:3.5mm;padding:1.5mm 3.5mm;box-sizing:border-box;overflow:hidden}"+
+  ".main{flex:1;min-width:0;align-self:center}.name{font-weight:900;font-size:17pt;line-height:1.12;word-break:break-word;margin-bottom:.8mm}"+
+  ".role{font-weight:800;font-size:11pt;margin-bottom:1.5mm}.field{margin-top:1.2mm}"+
+  ".field span{display:block;font-size:8pt;font-weight:700;color:#607d8b}.field b{font-size:11.5pt;line-height:1.15}"+
+  ".photo{width:33mm;height:40mm;align-self:center;border-radius:3mm;object-fit:cover;object-position:center 18%;border:.7mm solid "+col.border+";box-sizing:border-box}"+
+  ".emoji{width:33mm;height:40mm;align-self:center;border-radius:3mm;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:42pt;box-sizing:border-box}"+
+  ".body-back{flex-direction:column;justify-content:center;gap:.8mm;padding:1.5mm 5mm;text-align:center}"+
+  ".body-back-staff{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:3.5mm;padding:1.4mm 4mm;text-align:left}"+
+  ".qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;min-width:0}"+
+  ".qr{display:block;width:"+qrMm+"mm;height:"+qrMm+"mm;image-rendering:pixelated;background:#fff}"+
+  ".code{font-weight:900;font-size:"+(backStaff?"12":backDensity==="xdense"?"11":"13")+"pt;letter-spacing:.5px;line-height:1.1;white-space:nowrap}"+
+  ".small{font-size:"+backFontPt+"pt;color:#455a64;line-height:1.25;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;row-gap:"+
+  (backDensity==="xdense"?"0.9":backDensity==="dense"?"1.2":"1.6")+"mm;text-align:"+(backStaff?"left":"center")+"}"+
+  ".small span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word}";
+ var head=function(subtitle){
+  return "<div class='head'><img class='logo' src='https://felix-kids-club.github.io/felix-logo.png' alt='Felix Kids Club Logo'>"+
+   "<div class='head-text'><div class='club'>Felix Kids Club</div><div class='subtitle'>"+
+   esc(subtitle)+"</div></div>"+(d.ownCode?"<div class='chip'>"+esc(d.ownCode)+"</div>":"")+"</div>";};
+ var front="<div class='page'><div class='hint'>Vorderseite · "+esc(d.ownCode||d.childCode)+
+  " · "+esc(d.fullName)+" · länglich 100×60 mm quer ("+esc(col.label)+
+  "). Druck auf 100% / tatsächliche Größe, nicht an Seite anpassen.</div>"+
+  "<div class='card'>"+head(d.cardSubtitle)+"<div class='body'><div class='main'>"+
+  "<div class='name'>"+esc(d.fullName||"Vorname Nachname")+"</div>"+
+  (d.type==="kind"?"<div class='role'>"+esc(d.roleLabel)+"</div>":"")+
+  (d.frontFields||[]).map(function(f){
+   return "<div class='field'><span>"+esc(f[0])+"</span><b>"+esc(f[1])+"</b></div>";}).join("")+
+  "</div>"+(d.photo?"<img class='photo' src='"+d.photo+"'>":
+   "<div class='emoji'>"+(d.type==="kind"?"🧒":d.type==="eltern"?"👨‍👩‍👧":
+    d.type==="betreuer"?"🏠":d.type==="praktikant"?"🎓":"🙋")+"</div>")+
+  "</div></div></div>";
+ var backCode=(d.type==="mitarbeiter"||d.type==="leitung"||d.type==="praktikant")?
+  (d.ownCode||"Felix Kids Club App"):d.childCode;
+ var back="<div class='page'><div class='hint'>Rückseite · "+esc(d.ownCode||d.childCode)+
+  " · "+esc(d.fullName)+" · länglich 100×60 mm quer – "+esc(d.qrLabel)+
+  ". Druck auf 100% / tatsächliche Größe.</div>"+
+  "<div class='card'>"+head(d.backTitle)+"<div class='body body-back"+
+  (backStaff?" body-back-staff":"")+"'><div class='qr-box'><img class='qr' src='"+
+  printCardQrDataUrl(d)+"'><div class='code'>"+esc(backCode)+"</div></div>"+
+  "<div class='small'>"+d.backLines.map(function(l){
+   return "<span>"+esc(l)+"</span>";}).join("")+"</div></div></div></div>";
+ w.document.write("<html><head><title>Felix Clubkarte "+esc(d.ownCode||d.childCode)+
+  " "+esc(d.fullName)+"</title><style>"+css+"</style></head><body>"+
+  (side==="front"?front:side==="back"?back:front+back)+
+  "<script>window.onload=function(){window.print()}<\/script></body></html>");
+ w.document.close();
+}
+document.addEventListener("click",function(ev){
+ var b=ev.target&&ev.target.closest?ev.target.closest("[data-print-card]"):null;
+ if(!b||b.disabled)return;
+ printSavedClubcard(b.dataset.printCard,b.dataset.side||"both");
+});
+
 /* --- Hilfe --- */
 function helpHtml(){
  var r=role()||"gast";
@@ -4089,7 +4409,7 @@ document.addEventListener("keydown",function(ev){
 function renderTargetGroups(){
  /* v75: Startseite feste Reihenfolge, Wichtiges oben */
  var home=el("home");
- if(home){["pinnedCard","roleHomeCard","todayCard","foodHomeCard","myCardHomeCard","targetCard","feedbackHomeCard"].forEach(function(id){var n=el(id);if(n&&n.parentNode===home)home.appendChild(n);});
+ if(home){["pinnedCard","roleHomeCard","todayCard","foodHomeCard","myCardHomeCard","printCardsHomeCard","targetCard","feedbackHomeCard"].forEach(function(id){var n=el(id);if(n&&n.parentNode===home)home.appendChild(n);});
   document.querySelectorAll(".home-more").forEach(function(n){home.appendChild(n);});}
  /* Nur eigener Zielgruppen-Bereich sichtbar */
  var r=role(),mine=r==="kind"?"kind":r==="eltern"?"eltern":r==="betreuer"?"betreuer":r==="praktikant"?"praktikant":r==="admin"?"leitung":"mitarbeiter";
