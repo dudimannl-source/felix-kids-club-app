@@ -1344,6 +1344,7 @@ document.addEventListener("click",function(ev){
   "sprechtag-interest":function(){doInsert("consultation_open_interests",{consultation_day_id:id,profile_id:uid(),display_name:el("sprechtagName").value.trim()||profile.display_name,role:role()},"sprechtagInfo","Interesse gespeichert.");},
   "delete-sprechtag":function(){if(confirm("Sprechtag löschen?"))removeRow("consultation_days",id).then(loadAll).catch(function(e){alert(e.message);});},
   "emergency-done":function(){doUpdate("emergency_alerts",id,{done:true,resolved_at:new Date().toISOString()},"emergencyInfo","Notfall als erledigt markiert.");},
+  "delete-incident":function(){if(!isAdmin())return alert("Nur Leitung/Co-Leitung mit Admin-Rechten kann Protokolle löschen.");if(confirm("Protokoll wirklich löschen? Das kann nicht rückgängig gemacht werden."))removeRow("emergency_alerts",id).then(function(){if(el("incidentInfo"))el("incidentInfo").textContent="Protokoll gelöscht.";return loadAll();}).catch(function(e){alert(e.message);});},
   "trip-done":function(){doUpdate("trip_checklist_items",id,{done:true,checked_by:uid(),checked_at:new Date().toISOString()},null,"Abgehakt.");},
   "approve-wish":function(){doUpdate("wish_box",id,{status:"approved",moderated_by:uid()},"wishInfo","Wunsch freigegeben.");},
   "reject-wish":function(){doUpdate("wish_box",id,{status:"rejected",moderated_by:uid()},"wishInfo","Wunsch abgelehnt.");},
@@ -2849,7 +2850,7 @@ function renderConsent(){var box=el("consentSummary");if(!box)return;var n=data.
 function renderIncidents(){var box=el("incidentList");if(!box)return;
  if(!isStaff()){setHtml(box,empty("Nur ehrenamtliche Mitarbeiter."));return;}
  var rows=data.emergency_alerts.filter(function(x){return String(x.note||"").indexOf("VORFALL:")===0;}).slice(0,20);
- setHtml(box,listHtml(rows,function(x){return '<div class="event">🩹 '+esc(String(x.note).replace("VORFALL:","").trim())+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span></div>";},"Noch keine Protokolle."));}
+ setHtml(box,listHtml(rows,function(x){return '<div class="event">🩹 '+esc(String(x.note).replace("VORFALL:","").trim())+'<br><span class="small">'+esc(fmtDate(x.created_at))+"</span>"+(isAdmin()?'<br><button type="button" class="pink" data-act="delete-incident" data-id="'+esc(x.id)+'">🗑️ Protokoll löschen</button>':"")+"</div>";},"Noch keine Protokolle."));}
 
 function checkDueReminders(){if(!window.Notification||Notification.permission!=="granted")return;
  if(typeof inQuietTime==="function"&&inQuietTime())return;
