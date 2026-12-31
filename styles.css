@@ -931,3 +931,15 @@ body.role-praktikant #incidentCard,body.role-praktikant #qualCard,body.role-prak
 body.dark .de-file-name{color:#cfd8dc}
 #guestInstallInfo{font-weight:700;line-height:1.45}
 #guestInfo{font-weight:700;line-height:1.45}
+
+/* v98 Paket 1 */
+.guest-quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.guest-quick button{flex:1 1 42%;min-height:52px;font-size:16px}
+.offer-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.offer-filter{min-height:48px;padding:10px 14px;border-radius:999px}
+.offer-filter.active{outline:3px solid currentColor;font-weight:800}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.offer-item{border:2px solid rgba(0,0,0,.14);border-radius:16px;padding:14px;background:var(--card,#fff);color:inherit}
+body.dark .offer-item{border-color:rgba(255,255,255,.35)}
+.kummer-btn{display:block;text-align:center;font-size:19px;font-weight:800;padding:16px;border-radius:16px;margin:10px 0;background:#fff3cd;color:#3d2e00;border:2px solid #b58900;text-decoration:none}
+body.dark .kummer-btn{background:#3a2f00;color:#ffe082}
