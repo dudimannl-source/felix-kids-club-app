@@ -943,3 +943,37 @@ body.dark .de-file-name{color:#cfd8dc}
 body.dark .offer-item{border-color:rgba(255,255,255,.35)}
 .kummer-btn{display:block;text-align:center;font-size:19px;font-weight:800;padding:16px;border-radius:16px;margin:10px 0;background:#fff3cd;color:#3d2e00;border:2px solid #b58900;text-decoration:none}
 body.dark .kummer-btn{background:#3a2f00;color:#ffe082}
+/* v99 Anmeldung Junge/Mädchen responsive Reparatur */
+#paperFormView,#paperFormCard,.paper-sheet,.paper-main,.paper-fields,.paper-green,.paper-actions{min-width:0;max-width:100%}
+#paperFormCard{overflow:hidden}
+.paper-sheet{overflow:hidden;overflow-wrap:normal;word-break:normal}
+.paper-sheet *{min-width:0}
+.paper-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.paper-mail{justify-self:start}.paper-web{justify-self:end;text-align:right}
+.paper-logo{width:min(190px,100%);max-width:100%}
+.paper-main{grid-template-columns:minmax(0,1fr) minmax(110px,150px)}
+.paper-felixbox{overflow-wrap:break-word}
+.paper-sheet .check{align-items:flex-start;overflow-wrap:normal;word-break:normal}
+.paper-sheet .check>span{flex:1 1 auto;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto;line-height:1.45}
+.paper-green p{overflow-wrap:anywhere;line-height:1.45}
+.paper-actions{grid-template-columns:minmax(0,1fr)}
+.paper-actions button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;hyphens:auto;line-height:1.3;text-align:center}
+.paper-sheet input,.paper-sheet textarea,.paper-sheet canvas{max-width:100%}
+@media(min-width:900px){.paper-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){
+ .paper-head{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"jm logo" "mail web";row-gap:6px}
+ .paper-jm{grid-area:jm}.paper-logo{grid-area:logo;justify-self:center;width:min(170px,52vw)}
+ .paper-mail{grid-area:mail}.paper-web{grid-area:web}
+ .paper-main{grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+ .paper-felixbox{padding:7px;font-size:12px}
+ .paper-title{overflow-wrap:break-word}
+ .paper-actions button{font-size:17px;padding:15px 10px}
+}
+@media(max-width:420px){.paper-main{grid-template-columns:minmax(0,1fr)}.paper-felixbox{min-height:0}.paper-felixbox-space{min-height:24px}}
+@media print{@page{size:A4 portrait;margin:10mm}.paper-sheet{overflow:visible}.paper-actions{display:none!important}.paper-head{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
+
+/* v99 Ganz-App Overflow-Fix */
+.search-chips{grid-template-columns:repeat(5,minmax(0,1fr))}
+.search-chip{min-width:0;max-width:100%;padding-left:4px;padding-right:4px;white-space:normal;overflow-wrap:break-word}
+@media(max-width:640px){.search-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.clubcard{width:min(374px,100%)!important;max-width:100%}
