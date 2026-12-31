@@ -977,3 +977,36 @@ body.dark .kummer-btn{background:#3a2f00;color:#ffe082}
 .search-chip{min-width:0;max-width:100%;padding-left:4px;padding-right:4px;white-space:normal;overflow-wrap:break-word}
 @media(max-width:640px){.search-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .clubcard{width:min(374px,100%)!important;max-width:100%}
+
+/* v100 Anmeldekopf: E-Mail/Webseite nie Buchstabe fuer Buchstabe */
+.paper-head{grid-template-columns:auto minmax(158px,1fr) auto minmax(148px,1fr);grid-template-areas:"jm mail logo web";column-gap:10px;row-gap:6px;width:100%}
+.paper-jm{grid-area:jm;justify-self:start;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;text-align:center;min-width:76px}
+.paper-jm b,.paper-jm small{white-space:nowrap}
+.paper-mail{grid-area:mail}.paper-web{grid-area:web}
+.paper-mail,.paper-web{white-space:nowrap;word-break:keep-all;overflow-wrap:normal;hyphens:none;font-size:clamp(12px,1.8vw,15px);line-height:1.25}
+.paper-logo{grid-area:logo;justify-self:center;width:min(190px,24vw);height:auto}
+.paper-address{white-space:normal;word-break:keep-all;overflow-wrap:normal;hyphens:none;line-height:1.4}
+@media(max-width:760px){
+ .paper-head{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"jm logo" "mail web";column-gap:8px}
+ .paper-jm{min-width:70px;padding:6px 10px 8px}
+ .paper-jm b{font-size:34px}.paper-jm small{font-size:15px}
+ .paper-logo{justify-self:center;width:min(180px,50vw)}
+ .paper-mail{justify-self:start;text-align:left}
+ .paper-web{justify-self:end;text-align:right}
+ .paper-mail,.paper-web{font-size:clamp(11px,3.35vw,14px)}
+ .paper-address{font-size:clamp(11.5px,3.4vw,13px)}
+}
+@media(max-width:380px){
+ .paper-sheet{padding-left:10px;padding-right:10px}
+ .paper-jm{min-width:64px;padding-left:8px;padding-right:8px}
+ .paper-jm b{font-size:30px}.paper-jm small{font-size:14px}
+ .paper-logo{width:min(160px,48vw)}
+ .paper-mail,.paper-web{font-size:11px;letter-spacing:-.2px}
+}
+@media print{
+ .paper-head{grid-template-columns:auto minmax(42mm,1fr) auto minmax(40mm,1fr);grid-template-areas:"jm mail logo web";column-gap:4mm}
+ .paper-mail,.paper-web{font-size:10.5pt;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
+ .paper-logo{width:42mm}
+ .paper-jm{min-width:20mm;white-space:nowrap}
+ .paper-address{font-size:10pt}
+}
